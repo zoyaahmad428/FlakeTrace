@@ -2212,6 +2212,6 @@ own copy of the code, not from the review's description.
   (FT012's schedule) and FT019 (report v2.0 to follow) `Partly`, each naming what is left; the feedback register,
   W31, `ownership-prep.md` (R6) and the dated FYP-1 boundary note on `resource-family-boundaries.md`.
 - **Later the same day (M2's statement):** M3 delivered the corrected worksheet to the supervisor and he accepted it
-  (FT015 `Done`); the supervisor accepted moving the practitioner check (W32, FT018) to Iteration 3.
+  (FT015 `Done`), and its page-8 design table is no longer clipped (FT016 done; FT017 still open); the supervisor accepted moving the practitioner check (W32, FT018) to Iteration 3.
 - **Checked:** every agenda C/D/R row reads "confirmed 2026-12-01"; the remaining "to confirm" phrases are dated
   history (agenda v3 section) or the record of what v1/v4 said. Nothing run (documentation only).
