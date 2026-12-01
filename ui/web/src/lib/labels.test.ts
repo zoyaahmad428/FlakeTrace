@@ -8,7 +8,7 @@ describe("labels for unbuilt parts (spec section 5)", () => {
       remoteSource: "NOT BUILT — NOT IN CURRENT PLAN",
       replay: "IN THE COMMAND LINE ONLY (py -m runner replay, W23) — NOT IN THE UI",
       filesystem: "NOT BUILT YET — PLANNED FOR FYP-II early",
-      runtime: "NOT BUILT — ADR-001's fallback replaced by ADR-015's spike (W34, stretch); awaits the supervisor",
+      runtime: "NOT BUILT — ADR-001's runtime agent not built; ADR-015's intervention check accepted as a spike instead (W34, stretch); awaits the supervisor",
       teardown: "NOT BUILT — NOT IN CURRENT PLAN",
       repair: "NOT BUILT YET — PLANNED FOR FYP-II early, gated",
       verify: "NOT BUILT YET — PLANNED FOR Iteration 3, gated",
