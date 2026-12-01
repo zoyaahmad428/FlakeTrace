@@ -2299,3 +2299,11 @@ own copy of the code, not from the review's description.
   under `opt [policy = ranked]` added; the recording runner named on the `:OrderRunner` lifeline.
 - **Lint and render:** exit 0 for both. **Inspected:** 6a first drew `report` returned and then a `break` for exit
   3 (contradictory) → `alt [report assembled] … [status cannot be reported]`; re-rendered and inspected.
+
+## W38 diagrams, Task 7: search activity diagram (2026-12-02)
+
+- **Both skills invoked, Larman's activity notation applied** (M2: skills and the book's concepts for each diagram).
+  Swimlanes left out with reason (no handoff; 6b shows who); M2 approved.
+- **Lint and render:** exit 0. **Inspected and corrected:** six decisions guarded only one outgoing flow → every
+  flow guarded (`[else]`-style labels); action nodes square → rounded (`roundCorner 25` in this file). Print check:
+  3,537 px tall at dpi 200 scales to about 0.5 on a page, text about 6 pt.

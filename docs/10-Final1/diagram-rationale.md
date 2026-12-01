@@ -205,6 +205,30 @@ search, minimise), `check_deletions` (line 313), final `repeat` (line 329); `run
 `rank_candidates`.
 
 ## 7. Search activity diagram
+
+`diagrams/final/search_activity.puml` → `figures/final/search_activity.png`
+
+**Text summary (alt text).** After choosing the candidate order, order mode runs the original order and, if the
+victim does not fail, shuffled orders; a failure never reproduced ends as NOT_REPRODUCED (or VICTIM_FAILS_ALONE if
+the victim fails on its own). Once reproduced, the victim is run alone; failing alone ends as VICTIM_FAILS_ALONE.
+Otherwise tests are tried one at a time and, with no single polluter, the order is shrunk by delta debugging. Pair
+mode runs the victim alone, then `[candidate, victim]` pairs; no failing pair ends as NOT_REPRODUCED. A budget spent
+during exploration ends as BUDGET_EXHAUSTED with nothing blamed. Otherwise each kept test is removed and re-run, the
+sequence is repeated, and the run ends as POLLUTER_FOUND or INCONSISTENT.
+
+**Rationale.** Larman's activity diagram: rounded actions, decisions and merges as diamonds, a guard on **every**
+outgoing flow, and an activity final node per outcome. No partitions: Larman uses swimlanes where responsibility
+passes between participants, and here every action is FlakeTrace's; which module does what is diagram 6b. A
+budget can stop any exploration step; UML's interruptible region cannot be drawn in PlantUML, so it is one guarded
+decision after exploration, matching the `BudgetExhausted` handler around search and shrinking. The five end states
+are the runner's statuses; the verdict is decided from them in diagram 8. **Changed since the Mid:** decisions were
+hexagons with text inside and several branches had no guard; pair mode, shuffled orders as a loop, the budget stop
+and the deletion checks are Iteration 2 work.
+
+**Trace to code.** `runner/diagnose.py` `run_steps` (search mode, policy), `_steps` (reproduce, shuffle loop, alone,
+`find_polluter`, minimise, `BudgetExhausted`), `_pair_steps` (alone, `find_pair`), `_certify` (`check_deletions`,
+`repeat`, `POLLUTER_FOUND` / `INCONSISTENT`).
+
 ## 8. Outcome decision activity diagram
 ## 9. Report data model
 ## 10. Data flow diagram (context and level 1)

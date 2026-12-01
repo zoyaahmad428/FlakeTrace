@@ -1,0 +1,68 @@
+@startuml search_activity
+!include style.iuml
+skinparam roundCorner 25
+
+start
+:Choose the candidate order (policy);
+if () then ([search mode = order])
+  :Run the original order;
+  if () then ([not reproduced])
+    while () is ([shuffles left])
+      :Run a shuffled order;
+    endwhile ([reproduced or none left])
+  else ([reproduced])
+  endif
+  if () then ([never reproduced])
+    :Run the victim alone n times;
+    if () then ([fails alone])
+      :VICTIM_FAILS_ALONE;
+      stop
+    else ([passes])
+      :NOT_REPRODUCED\n(BUDGET_EXHAUSTED if cut);
+      stop
+    endif
+  else ([reproduced])
+  endif
+  :Run the victim alone n times;
+  if () then ([fails alone])
+    :VICTIM_FAILS_ALONE;
+    stop
+  else ([passes])
+  endif
+  :Search one test at a time;
+  if () then ([no single polluter])
+    :Shrink with delta debugging;
+  else ([one polluter found])
+  endif
+else ([search mode = pairs])
+  :Run the victim alone n times;
+  if () then ([fails alone])
+    :VICTIM_FAILS_ALONE;
+    stop
+  else ([passes])
+  endif
+  :Try [candidate, victim] pairs;
+  if () then ([no pair fails])
+    :NOT_REPRODUCED\n(BUDGET_EXHAUSTED if cut);
+    stop
+  else ([a pair fails])
+  endif
+endif
+if () then ([budget spent during exploration])
+  :BUDGET_EXHAUSTED\n(nothing blamed);
+  stop
+else ([within budget])
+endif
+if () then ([polluters kept])
+  :Remove each kept test\nand re-run m times;
+else ([none kept])
+endif
+:Repeat the sequence n times\n(as the budget allows);
+if () then ([polluters remain])
+  :POLLUTER_FOUND;
+  stop
+else ([none])
+  :INCONSISTENT;
+  stop
+endif
+@enduml

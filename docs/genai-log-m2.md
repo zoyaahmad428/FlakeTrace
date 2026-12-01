@@ -1587,3 +1587,16 @@ order, activation bars. **Corrected:** four omissions M2 questioned; a contradic
 6–11; read the diff; ran the commit myself. **Limits:** early-stop decisions shown in diagram 7, not here.
 
 Ownership checkpoint: why the budget `break` comes after exploration and not inside the deletion checks.
+
+## 2026-12-02 — W38 diagram 7: search activity diagram
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the search control flow with real decision diamonds. **Kept:** order and pair mode branches, the budget
+stop, five runner end states, every flow guarded. **Corrected:** unguarded bypass flows and square actions after the
+first render. **What I changed:** Asked for Larman's concepts to be applied to every diagram and why no swimlanes;
+approved; read the diff; ran the commit myself. **Limits:** the budget interruption is drawn as one decision, not an
+interruptible region.
+
+Ownership checkpoint: why the budget stop sits after exploration; where the verdict is decided.
