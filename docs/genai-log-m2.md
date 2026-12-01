@@ -1424,10 +1424,24 @@ a feedback-register paragraph; W41/W41b/W41c in the plan; the new Final date and
 the plan and the demo plan; a new "Waiting on you" list for M1 and M3. **Rejected:** editing M1's and M3's own
 files (the A5 table, the protocol, the bundle README, their evidence logs) — left as handover items; copying his
 document into the repository. **Wrong at first:** one anchor text did not match and the edit stopped before
-writing anything; corrected. **What I changed:** *to fill in.*
+writing anything; corrected. **What I changed:** Received his response and brought it in myself; kept every disposition "to confirm", none moved to Done; read every change; ran the commit myself.
 
 Ownership checkpoint: why FJ-03 is not evidence of class grouping (JUnit 3 runs per method); what the integrity
 hash actually covers (around a diagnosis, top-level `target/` and `.git/` excluded).
+
+## 2026-12-01 — The UI's runtime-evidence label (M1's A4 note)
+
+**Tool:** Claude Code (Claude Opus 5.5), test-driven-development · **Level:** L3 · **Branch:** `m2/runtime-label`
+
+**Asked:** act on M1's note from her A4 check (#194): the UI label said ADR-001's runtime fallback was "replaced by"
+ADR-015's spike. **Checked first:** `docs/04-Implementation/evidence-collector.md` §3a says ADR-015's check was
+accepted **instead**, as a spike, and that **neither is built**; "replaced" reads as if runtime observation were no
+longer needed, but FJ-03 is a case only runtime observation could resolve. **Kept:** M1's wording, word for word,
+in `ui/web/src/lib/labels.ts` and its test. **What I changed:** Created the branch from an up-to-date `main`; chose
+to land it before the 2 Dec freeze; read the diff; ran the commit myself. **Limits:** a label only; nothing about
+runtime evidence is built, and the older spec and plan files keep the old wording as history.
+
+Ownership checkpoint: why "replaced" overclaimed; what ADR-001's runtime agent would do and why it is not built.
 
 ## 2026-12-01 — W41b, M2's part: replay steps
 
