@@ -1,9 +1,8 @@
 # The supervisor's response of 30 November 2026, and what we do about it
 
-*v1 · 2026-12-01 · written by M2 with Claude ([[genai-log-m2]]) · Status: `RECORDED`. Everything in his
-response is a **recommendation**: his own text says the decisions and dates belong in
-[[10-Final1/supervisor-agenda]] **after confirmation**. Until he confirms, every row below stays
-"recommended 30 Nov, to confirm". Nothing moves to `Done` on this note alone.*
+*v1 · 2026-12-01 · written by M2 with Claude ([[genai-log-m2]]) · Status: `CONFIRMED 2026-12-01`. He confirmed every
+recommendation and suggested reply below on 2026-12-01 (WhatsApp, to M2); the approval record is
+[[10-Final1/supervisor-agenda]] v5. Until then (v1) each row read "recommended 30 Nov, to confirm".*
 
 **Source:** "FlakeTrace response review", 30 November 2026, R20261123 follow-up, supervisor copy
 (received by M2 2026-12-01; kept in the team's claude.ai project, not in the repository). It reviews
@@ -31,7 +30,7 @@ decisions, deletion, replay), all passing. Live demo, individual ownership, the 
 Our internal **code and evidence freeze stays 2 December**; the extra days go to the report, the
 deck and rehearsal ([[10-Final1/iteration-2-plan]] W41, W33).
 
-## Corrections he recommends accepting (to confirm)
+## Corrections he recommends accepting (confirmed 2026-12-01)
 
 | Finding | His recommended disposition | The boundary to state, from now on |
 | --- | --- | --- |
@@ -57,7 +56,7 @@ deck and rehearsal ([[10-Final1/iteration-2-plan]] W41, W33).
 | FJ-03 claim (C3) | "**Given only the target test as input, pair mode constructed a reproducing pair.**" Show the unconstrained and the 400-invocation experiments **separately**; label saved runs on screen | M2 (deck, demo), M3 (protocol) |
 | Bundle instructions (FT009 setup clarity) | Fastjson checkout path, pinned checkout steps, JDK 8, Python command | M3 (`eval/bundles/README.md`), M2 (replay steps) |
 
-## His suggested answers to our decision boxes (to confirm)
+## His suggested answers to our decision boxes (confirmed 2026-12-01)
 
 Recorded in [[10-Final1/supervisor-agenda]] v4, one line each: C1–C4, D1–D6, R1–R6. The ones that
 change our work:

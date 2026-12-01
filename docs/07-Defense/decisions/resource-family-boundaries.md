@@ -2,6 +2,12 @@
 
 **Status:** `COMMITTED` · **Owner:** Member 1
 
+> **FYP-1 boundary, decided 2026-12-01** (panel action A10; the supervisor's confirmation, WhatsApp, to M2;
+> [[10-Final1/supervisor-agenda]] D2–D3): **static fields and system properties** are the demonstrated FYP-1
+> boundary, for trusted projects. **Filesystem paths are not built yet** — a later stage (FYP-2), kept visible,
+> as is runtime evidence. The table below is the full committed design, not what FYP-1 delivers. *Note added by
+> M2 with M1's agreement.*
+
 ---
 
 ## The decision

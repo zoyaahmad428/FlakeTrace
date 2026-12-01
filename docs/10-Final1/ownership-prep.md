@@ -3,6 +3,10 @@
 *v1 · 2026-11-13 · Status: preparation sheet. The questions are the supervisor's own, from the
 Mid meeting briefing and the contribution review.*
 
+**R6 (supervisor, confirmed 2026-12-01):** internal to the team. Before the Final, each member gives the
+other two a short explanation of their own work, discusses one small change to it, and says how they
+validated tool-assisted work. The supervisor does not observe it.
+
 ## Why this matters more than any feature
 
 - The Mid review found substantive work from all three of us and still wrote, for each:

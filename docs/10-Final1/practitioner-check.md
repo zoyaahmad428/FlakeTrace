@@ -1,6 +1,6 @@
 # W32 — Java/Maven practitioner workflow check (FT018)
 
-*v2 · 2026-11-22 · Status: `READY EXCEPT PARTICIPANT` (M1). **No practitioner has been
+*v2 · 2026-11-22 · Status: `READY EXCEPT PARTICIPANT` (M1). **Moved to Iteration 3 (FYP-2), accepted by the supervisor 2026-12-01** (to M2): nothing here is needed for the Final. **No practitioner has been
 contacted and no session has been held.** The acceptance task (M3) was supplied on 2026-11-21, and
 the case (M2) on 2026-11-21 as a committed F1 bundle (both below). Verifier: M3
 ([[10-Final1/iteration-2-plan]]).*

@@ -2201,3 +2201,17 @@ own copy of the code, not from the review's description.
   her empty clone in #197 was her own mistake, not a missing step. Her own record in [[evidence-m1]] is the
   closing evidence for W41b; not yet written at the time of this entry.
 - `grep` for "nine fixture" and "real polluter" in the A5 table and the protocol → only the dated correction note.
+
+## Recording the supervisor's confirmation (2026-12-01)
+
+- **Requirement:** record the supervisor's confirmation of his 30 Nov recommendations and replies, given to M2 on
+  2026-12-01 by WhatsApp (not in the repository), including A10; R6 is internal to the team (M2's statement of what he
+  said); M1 agreed to the dated note on her resource-boundary page.
+- **Changed:** agenda v5 (15 rows confirmed; R6 internal); the response note `CONFIRMED 2026-12-01`; action register v5:
+  FT003, FT004, FT005, FT010, FT006/FT021 and A10 `Done` at his stated scope; FT009 (setup clarity), FT007/FT012
+  (FT012's schedule) and FT019 (report v2.0 to follow) `Partly`, each naming what is left; the feedback register,
+  W31, `ownership-prep.md` (R6) and the dated FYP-1 boundary note on `resource-family-boundaries.md`.
+- **Later the same day (M2's statement):** M3 delivered the corrected worksheet to the supervisor and he accepted it
+  (FT015 `Done`), and its page-8 design table is no longer clipped (FT016 done; FT017 still open); the supervisor accepted moving the practitioner check (W32, FT018) to Iteration 3.
+- **Checked:** every agenda C/D/R row reads "confirmed 2026-12-01"; the remaining "to confirm" phrases are dated
+  history (agenda v3 section) or the record of what v1/v4 said. Nothing run (documentation only).
