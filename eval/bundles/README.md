@@ -40,6 +40,50 @@ the certificate idea made concrete: the report is the output, the record is the 
 `verify` is the checker, and a wrong count in the runner cannot hide behind a correct-looking
 summary.
 
+## Replaying a committed bundle, step by step (W41b)
+
+*Added 2026-12-01 by M2 with M3's agreement, from M1's four unclear points in her W36 repeat
+([[evidence-m1]], #197). A committed bundle's own `replay.md` cannot be edited (its checksum
+protects it), so read this first.*
+
+1. **Python 3.11 or later**, run from the FlakeTrace folder. On Windows use `py -3.11` wherever a
+   command says `python`, unless plain `py` is already 3.11 or later (`py --version`).
+2. **A fixture bundle** (F1–F4, N1–N4): the subject is FlakeTrace's own fixture, so
+   `--project fixtures/od-fixture`. Any JDK 8 or later.
+3. **A fastjson FJ-03 bundle:** make the subject checkout at the recorded commit, from the
+   FlakeTrace folder (or use your own clone at that commit and give its path instead):
+
+   ```
+   git clone https://github.com/alibaba/fastjson.git CHECKOUT
+   git -C CHECKOUT checkout e05e9c5e4be580691cc55a59f3256595393203a1
+   ```
+
+   Check that `CHECKOUT/pom.xml` exists before replaying; `replay` refuses a folder without one.
+   `CHECKOUT` and `CHECKOUT/.` in a bundle's `replay.md` mean the same folder.
+4. **JDK 8 for FJ-03** (fastjson does not build on later JDKs here). Put its `bin` first on PATH and
+   point `JAVA_HOME` at it — the runner calls `java` from PATH, and Maven uses `JAVA_HOME`. In cmd:
+
+   ```
+   set JAVA_HOME=C:\path\to\jdk8
+   set PATH=%JAVA_HOME%\bin;%PATH%
+   java -version
+   ```
+
+   The FJ-03 bundles were made with `JAVA_TOOL_OPTIONS=-Duser.timezone=UTC -Duser.language=en
+   -Duser.country=US`; set the same to match the recorded environment (`replay` shows environment
+   differences but does not judge the verdict on them).
+5. **Check, then replay** (the bundle folder name has a `#`, so keep the quotes):
+
+   ```
+   python -m eval.bundle verify "eval/bundles/<bundle folder>"
+   python -m runner replay "eval/bundles/<bundle folder>" --project "CHECKOUT"
+   ```
+
+   Exit 0 means the same verdict; 4 a different one; 2 the bundle cannot be replayed (for
+   example an `UNRESOLVED` report, which blames nothing to re-check); 1 a tool failed (Maven or the
+   JVM) — read the error above it. A half-unzipped JDK, for example, fails fastjson's compile with
+   "cannot access … ct.sym".
+
 ## What's here so far
 
 **Two F1 bundles, kept deliberately, not a duplicate to clean up.** M2 asked whether to keep

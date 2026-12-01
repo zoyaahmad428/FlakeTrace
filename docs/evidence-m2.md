@@ -2143,3 +2143,33 @@ own copy of the code, not from the review's description.
 - **Not checked by me:** his "24 merged PRs" count between 23 Nov and `0be72a5`, and his reading of the revised Mid
   PDF's front matter (R1). Both recorded as his findings, to check before we quote them.
 - **Not run:** any Java/Maven command (documentation change only).
+
+## W41 wording and W41b bundle README, in M3's and joint files (2026-12-01)
+
+- **Requirement:** the supervisor's 30 Nov response (W41, W41b); M3 agreed to M2 editing her A5 table, the
+  real-case protocol and `eval/bundles/README.md` (stated by M2, 2026-12-01).
+- **Found before editing:** M1's FT006 FJ-03 entry (`evidence-m1.md`) already says "JUnit 3 only, so it does not
+  exercise class-grouped lifecycle" — no change. "No bundle bytes changed" and the PR count occur nowhere in the
+  repository (only in our 28 Nov reply). The protocol's "real polluter" overclaim was in two places, not one.
+- **Changed:** A5 "eight fixture cases" + the 12-row breakdown; protocol C3 wording (lines 12 and 118), "five
+  budgeted bundles" and separate experiments; feedback register FT006 line bounded; README section "Replaying a
+  committed bundle, step by step".
+- **Checked by following the new README literally** in a fresh clone of `main` (`e5cb29b`) in the scratchpad,
+  Windows 11, Python 3.14.0:
+  `git clone https://github.com/alibaba/fastjson.git CHECKOUT` → exit 0, 3,249 files, 21.9 s;
+  `git -C CHECKOUT checkout e05e9c5…` → `HEAD is now at e05e9c5e4`; `CHECKOUT/pom.xml` present; status clean.
+  `python -m eval.bundle verify` on FJ-03 seed 1 (`20261127T104310Z-…`) → `OK`, exit 0.
+  `python -m runner replay` on F1 (`20261121T184546Z-…`) with `--project fixtures/od-fixture` → verdict `same`,
+  exit 0, JDK `1.8.0_512 -> 21.0.9 DIFFERENT` (shown, not judged).
+- **FJ-03 replay, README steps 4–5 typed in cmd:** Temurin JDK 8u514 downloaded from Adoptium into the scratchpad
+  (with M2's permission), SHA-256 `c26f8d03…8a47` matching Adoptium's; `set JAVA_HOME`, `set PATH`, `JAVA_TOOL_OPTIONS`
+  as written. **First attempt failed, exit 1:** `cannot access java.io.Writer … ct.sym (The system cannot find the
+  file specified)` — only 24 of the zip's 446 files had been extracted (my setup, not FlakeTrace). Re-extracted
+  (446/446), same commands → `verify` OK; `replay` verdict `CANDIDATE (NO_SUPPORTED_RESOURCE_EVIDENCE)` **same**,
+  polluter `SerializeWriterTest_14#test_writer_1` same, sequence 20/20, alone 20/20, deletion `NEEDED`, JDK
+  `1.8.0_502 -> 1.8.0_514` and tool commit DIFFERENT (shown, not judged); exit 0; 0 Maven errors. The exit-1 case
+  was added to the README.
+- **M1, 2026-12-01 (as she reported to M2):** she followed the new README section on her laptop and it worked;
+  her empty clone in #197 was her own mistake, not a missing step. Her own record in [[evidence-m1]] is the
+  closing evidence for W41b; not yet written at the time of this entry.
+- `grep` for "nine fixture" and "real polluter" in the A5 table and the protocol → only the dated correction note.

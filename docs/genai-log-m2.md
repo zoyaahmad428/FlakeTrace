@@ -1428,3 +1428,19 @@ writing anything; corrected. **What I changed:** *to fill in.*
 
 Ownership checkpoint: why FJ-03 is not evidence of class grouping (JUnit 3 runs per method); what the integrity
 hash actually covers (around a diagnosis, top-level `target/` and `.git/` excluded).
+
+## 2026-12-01 — W41 wording and the W41b bundle README (M3's files, with her agreement)
+
+**Tool:** Claude Code (Claude Opus 5.5), brainstorming · **Level:** L3 · **Branch:** `docs/w41-wording`
+
+**Asked:** do M3's W41 wording and W41b README items and M1's FT006 wording item, in one PR. **Checked first:**
+M1's entry already bounded (no edit to her file); "no bundle bytes changed" not in the repository; a second
+"real polluter" in the protocol. **Kept:** the A5, protocol, feedback-register and README edits, each dated and
+naming M3's agreement. **Wrong at first:** the README's two cmd lines lost their backslashes (`	`, `` read as
+escapes by the edit script); found by reading the result, fixed. **What I changed:** Got M3's agreement for her files;
+decided to do this in one PR; created the branch; read the diff; ran the commit myself. **Limits:** the FJ-03
+replay was run by us on one machine (`same`, exit 0, after one failed attempt from a half-extracted JDK); M1's own
+follow-without-help check is still the closing evidence.
+
+Ownership checkpoint: why the committed bundles' `replay.md` cannot be edited; why "constructed a reproducing pair"
+and not "found the real polluter".
