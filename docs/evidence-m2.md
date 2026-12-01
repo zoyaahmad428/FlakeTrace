@@ -2153,3 +2153,21 @@ own copy of the code, not from the review's description.
   `Tests 1 failed | 3 passed (4)` (the wording test, as predicted).
 - **After:** `npx vitest run` → `Tests 61 passed (61)`; `npx tsc --noEmit` → exit 0; `npx vite build` → built.
 - **Not done:** not clicked in a browser (W33 rehearsal).
+
+## W41b, M2's part: replay steps (2026-12-01)
+
+- **Requirement:** the supervisor's FT009 setup clarity (W41b) and M1's four unclear points from her W36 repeat
+  (#197): what `CHECKOUT` is (`--project "CHECKOUT/."`), how to get the subject at one commit, which JDK, `py` that
+  is not 3.11; plus her note that the OS row said `same` for `Windows-11 -> Windows-10`.
+- **Checked first:** Interface 8 asks `replay.md` for "the exact commands to check and re-run it" (no contract
+  change); R4 wants each row `same` or `DIFFERENT`, so the OS row keeps `same` and the explanation goes on its own
+  line. The runner calls `java` from PATH (`order_runner._tool`) and Maven uses `JAVA_HOME`.
+- **Test first:** 4 new tests and one changed assertion → `py -3 -m unittest runner.tests.test_bundle
+  runner.tests.test_replay` → `Ran 45 tests`, `FAILED (failures=5)`, as predicted. One of my new tests was itself
+  wrong (two bundles into one folder, correctly refused); fixed. After the change: `Ran 45 tests ... OK`.
+- **Real run (Windows 11, JDK 21.0.9):** F1 `diagnose --bundle` → exit 0; its `replay.md` names JDK 21 and Python
+  3.11+, no clone lines (fixture); `python -m eval.bundle verify` → OK; `runner replay` → verdict `same`, exit 0.
+- **Full suite, as CI runs it:** every `runner/tests/test_*.py` → `Ran 426 tests in 986.041s OK`;
+  `eval.tests.test_committed_bundles` → OK (all committed bundles unchanged).
+- **Not run:** an outside-subject bundle end to end (would need a fastjson diagnosis; covered by the unit tests).
+  Committed bundles unchanged (their bytes are checksummed).

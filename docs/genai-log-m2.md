@@ -1442,3 +1442,20 @@ to land it before the 2 Dec freeze; read the diff; ran the commit myself. **Limi
 runtime evidence is built, and the older spec and plan files keep the old wording as history.
 
 Ownership checkpoint: why "replaced" overclaimed; what ADR-001's runtime agent would do and why it is not built.
+
+## 2026-12-01 — W41b, M2's part: replay steps
+
+**Tool:** Claude Code (Claude Opus 5.5), test-driven-development · **Level:** L3 · **Branch:** `m2/w41b-replay-clarity`
+
+**Asked:** make the replay steps followable without help (FT009 setup clarity), from M1's four unclear points in
+#197 and her OS-line note. **Kept:** `_replay_md` gives the two `git` commands for an outside subject, writes
+`CHECKOUT` at the clone's root, names the recorded JDK major version with PATH and `JAVA_HOME`, asks for Python 3.11+;
+`compare` adds one line explaining a Windows 10/11 name difference. **Rejected:** changing the OS row's mark itself
+(R4 allows only `same`/`DIFFERENT`); editing committed bundles (checksummed) or M3's `eval/bundles/README.md`.
+**Wrong at first:** one new test wrote two bundles into one folder. **What I changed:** Chose the design that fixes
+the generator rather than only the README; created the branch; read the diff; ran the commit myself. **Limits:**
+only bundles made from now on carry the new steps; the 29 committed ones rely on M3's README; an outside-subject
+bundle was not made end to end.
+
+Ownership checkpoint: why committed bundles cannot be edited; why the OS row stays `same`; why both PATH and
+`JAVA_HOME`.

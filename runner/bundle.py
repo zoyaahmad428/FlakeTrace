@@ -118,18 +118,29 @@ def _replay_md(header: dict, folder_name: str, out_folder, repository: Optional[
     parent = Path(out_folder)
     bundle = f"{(Path('eval/bundles') if parent.is_absolute() else parent).as_posix()}/{folder_name}"
     commit = header.get("project_commit")
+    module_path = None if module_path in ("", ".") else module_path
+    clone = ""
     if repository == "fixture":
         project = module_path or "."
         subject = f"The subject is FlakeTrace's own {module_path or 'repository'}"
     else:
         project = f'"CHECKOUT/{module_path}"' if module_path else '"CHECKOUT"'
         subject = f"CHECKOUT is your clone of {clean_url(repository) if repository else 'the subject'} at commit {commit}"
+        if repository:
+            clone = ("   To make it here, or give the path of your own clone at that commit instead of CHECKOUT:\n\n"
+                     f"       git clone {clean_url(repository)} CHECKOUT\n"
+                     f"       git -C CHECKOUT checkout {commit}\n\n")
+    java = str((header.get("jvm") or {}).get("java.version") or "")
+    major = java.split(".")[1] if java.startswith("1.") else java.split(".")[0]
+    jdk = (f"   The bundle was recorded on JDK {major}: put that JDK's `bin` first on PATH and set JAVA_HOME to it\n"
+           "   (the runner calls `java` from PATH; Maven uses JAVA_HOME).\n") if major else ""
     return (f"# Check and re-run this bundle\n\n"
             f"Made with FlakeTrace commit: {header.get('tool_commit')}\n"
             f"Subject commit: {commit}\n\n"
             "1. Use any FlakeTrace commit that has eval/bundle.py (for example the current main); `replay` prints\n"
-            f"   any difference from the commit above. {subject}.\n"
-            "   Run them from the FlakeTrace folder (on Windows, `py` instead of `python`).\n"
+            f"   any difference from the commit above. {subject}.\n" + clone + jdk +
+            "   Run every command from the FlakeTrace folder, with Python 3.11 or later as `python` (on Windows,\n"
+            "   `py -3.11`, or `py` if it is already 3.11 or later).\n"
             f"2. Recount the evidence from the record alone:\n\n"
             f'       python -m eval.bundle verify "{bundle}"\n\n'
             f"3. Re-run the kept sequence, the victim alone and the deletion checks:\n\n"

@@ -104,6 +104,8 @@ def compare(old_report: dict, new_report: dict, old_manifest: dict, new_manifest
                         ("lifecycle:", ("parameters", "lifecycle"))):
         old, new = get(old_manifest, *keys), get(new_manifest, *keys)
         lines.append(_row(label, old, new, same=_same_os(old, new) if label == "OS:" else None))
+        if label == "OS:" and old != new and _same_os(old, new):
+            lines.append('             (same build; Python names Windows 11 "Windows-10", so only the build is compared)')
     return lines, same
 
 
