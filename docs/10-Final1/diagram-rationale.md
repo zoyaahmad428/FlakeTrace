@@ -176,7 +176,34 @@ existed; the budget and recording wrappers, bundles, replay's bundle check and t
 `eval/schema_validator.py` `validate_report`; `runner/bundle.py` `write_bundle`, `read_bundle`; `eval/bundle.py` ·
 5c `ui/web/src/lib/api.ts`, `state.tsx`, `screens/Source.tsx`, `screens/Target.tsx`; `ui/server.py`.
 
-## 6. `diagnose` interaction (sequence) diagram
+## 6. `diagnose` design sequence diagrams (6a, 6b)
+
+`diagrams/final/diagnose_sequence.puml` (6a), `diagnosis_steps.puml` (6b) → `figures/final/`
+
+**Text summary (alt text).** *6a:* the Developer asks the CLI to diagnose a victim; the CLI calls Diagnosis
+(detailed in 6b), analyses each polluter–victim pair for evidence, and asks Report assembly for the report; if it is
+assembled, the CLI writes it next to the execution record, optionally writes a bundle, and exits 0; if the status
+cannot be reported it exits 3. *6b:* Diagnosis copies and hashes the project, lists the test methods, ranks candidates
+when the policy is `ranked`, then either reproduces the failure in order mode (original then shuffled orders, the
+victim alone, a one-by-one polluter search, delta debugging when no single polluter suffices) or searches
+`[candidate, victim]` pairs; a spent budget stops exploration with nothing blamed; it then removes each kept test and
+re-runs (deletion checks), repeats the kept sequence, and checks the project is unchanged before deleting the copy.
+Every run goes through `OrderRunner`, which counts and records it.
+
+**Rationale.** Larman's design interaction diagram, started by the actor (the co-supervisor's comment), with an
+**interaction use** (`ref`) splitting the overview from the detail so each stays one abstraction level and readable.
+Lifelines are the components of diagram 5; activation bars show which object is in control. The `break [budget
+spent]` sits after exploration because the verification reserve (3n, ADR-014) keeps the deletion checks and final
+repeats affordable. The early stops (victim fails alone, never reproduced) are decisions, shown in the activity
+diagram (7), not here. **Changed since the Mid:** the Mid sequence had no actor, started at `cli.py`, had no budget,
+pair mode, policy, deletion checks or workspace copy, and used file names as lifelines.
+
+**Trace to code.** 6a `runner/cli.py` (`diagnose`, `analyse_pair` loop at line 225, `assemble_report` at 141,
+`UnhandledStatus` → exit 3 at 142–147, `write_bundle` at 157) · 6b `runner/diagnose.py` `diagnose` (workspace copy,
+integrity, `prepare_runner`), `run_steps` (budget, `BudgetedRunner`, pair mode), `_steps` (reproduce, shuffle, alone,
+search, minimise), `check_deletions` (line 313), final `repeat` (line 329); `runner/policy.py` `choose_order` →
+`rank_candidates`.
+
 ## 7. Search activity diagram
 ## 8. Outcome decision activity diagram
 ## 9. Report data model

@@ -2289,3 +2289,13 @@ own copy of the code, not from the review's description.
   CLI on top; 5c three attempts overprinted labels ("HealthDiagnosis jobs") with two layout engines (dot, smetana) →
   stopped tweaking and simplified the design: the backend's nine endpoints shown as one **HTTP API** interface,
   endpoints by screen in the rationale table. All three now legible; inspected.
+
+## W38 diagrams, Task 6: diagnose design sequence (6a, 6b) (2026-12-01)
+
+- **Both skills invoked at the start** (M2's instruction for diagrams 6–11). UML skill: sequence diagram, one
+  abstraction level per view → 6a/6b split by `ref`; selected collaborators. PlantUML skill: declare participants,
+  close every fragment, no tabs/NBSP (checked: 0), `ref over`, activation bars.
+- **Sketch revised after M2's challenge:** report-file writing, exit 3 (`UnhandledStatus`), and `rank_candidates`
+  under `opt [policy = ranked]` added; the recording runner named on the `:OrderRunner` lifeline.
+- **Lint and render:** exit 0 for both. **Inspected:** 6a first drew `report` returned and then a `break` for exit
+  3 (contradictory) → `alt [report assembled] … [status cannot be reported]`; re-rendered and inspected.

@@ -1575,3 +1575,15 @@ Asked why the CLI and web UI were left out and had both added; approved the thre
 myself. **Limits:** selected collaborators only; the UI's not-built screens omitted.
 
 Ownership checkpoint: why the budget and recording runners provide and require the same interface.
+
+## 2026-12-01 — W38 diagram 6: diagnose design sequence
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the design sequence with the actor first. **Kept:** 6a overview and 6b detail joined by `ref`, real call
+order, activation bars. **Corrected:** four omissions M2 questioned; a contradictory return-then-break in 6a.
+**What I changed:** Questioned each omission and had three added; required both skills to be applied to diagrams
+6–11; read the diff; ran the commit myself. **Limits:** early-stop decisions shown in diagram 7, not here.
+
+Ownership checkpoint: why the budget `break` comes after exploration and not inside the deletion checks.
