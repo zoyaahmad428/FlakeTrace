@@ -1508,3 +1508,18 @@ conventions are applied from Claude's knowledge and secondary sources until chec
 notation rules, not whether a diagram matches the code.
 
 Ownership checkpoint: why aggregation is left out but composition can stay; what a layered package diagram shows.
+
+## 2026-12-01 — W38 diagram 1: use case diagram
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** redo the use case diagram in Larman's notation. **Kept:** 6 user-goal use cases, Developer and Reviewer,
+Maven & JDK as a secondary actor, one «extend», one «include», a use case brief table. **Corrected:** the first sketch
+had only 4 use cases (M2 asked why; `--bundle` and report validation were missing); arrowheads on actor lines;
+the skill's `..|>` for «extend». **What I changed:** Asked for the count to be re-checked; chose to leave the
+evaluation scripts out (A); approved the sketch; read the diff; ran the commit myself. **Limits:** the Reviewer is
+a role (team member, supervisor, panel), not a separate user type in the code; Larman's notation applied from
+Claude's knowledge until checked against the book.
+
+Ownership checkpoint: why the Mid's UC2–UC5 were not use cases; the difference between «include» and «extend».

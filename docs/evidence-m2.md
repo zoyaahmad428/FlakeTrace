@@ -2228,3 +2228,15 @@ own copy of the code, not from the review's description.
   originals untouched (chapters still use them until W38).
 - **Not done:** the plan's report-build check. Files were only copied, so the build cannot change; a local
   `latexmk` on a copy exited 12 with 0 LaTeX errors in its log, cause not found — left to the PR's CI build.
+
+## W38 diagrams, Task 1: use case diagram (2026-12-01)
+
+- **Sketch approved by M2** after one revision (4 → 6 use cases: UC5 «extend» for `--bundle`, UC6 «include» for
+  validation found in `ui/web/src/screens/Source.tsx:69` and `ui/server.py` `report_problem`); evaluation scripts
+  left out (`eval/tools/*` call themselves one-off scripts) — M2's choice A; CI actor dropped.
+- **Lint:** `lint_diagrams.py .../use_cases.puml` → exit 0. **Render:** PlantUML 1.2026.10 + Graphviz 16.1.2 →
+  exit 0, `figures/final/use_cases.png`. **Inspected:** first render had arrowheads on actor associations
+  (non-standard); changed to plain lines, re-rendered, inspected again.
+- **Trace:** every use case and actor mapped to a file/function (in `docs/10-Final1/diagram-rationale.md`).
+- **Ruling:** the PlantUML skill's reference draws «extend» as `..|>` (realization arrowhead); UML and Larman use a
+  dashed open arrow from extension to base, so `..>` with the «extend» label is used.
