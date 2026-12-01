@@ -2154,6 +2154,54 @@ own copy of the code, not from the review's description.
 - **After:** `npx vitest run` → `Tests 61 passed (61)`; `npx tsc --noEmit` → exit 0; `npx vite build` → built.
 - **Not done:** not clicked in a browser (W33 rehearsal).
 
+## W41b, M2's part: replay steps (2026-12-01)
+
+- **Requirement:** the supervisor's FT009 setup clarity (W41b) and M1's four unclear points from her W36 repeat
+  (#197): what `CHECKOUT` is (`--project "CHECKOUT/."`), how to get the subject at one commit, which JDK, `py` that
+  is not 3.11; plus her note that the OS row said `same` for `Windows-11 -> Windows-10`.
+- **Checked first:** Interface 8 asks `replay.md` for "the exact commands to check and re-run it" (no contract
+  change); R4 wants each row `same` or `DIFFERENT`, so the OS row keeps `same` and the explanation goes on its own
+  line. The runner calls `java` from PATH (`order_runner._tool`) and Maven uses `JAVA_HOME`.
+- **Test first:** 4 new tests and one changed assertion → `py -3 -m unittest runner.tests.test_bundle
+  runner.tests.test_replay` → `Ran 45 tests`, `FAILED (failures=5)`, as predicted. One of my new tests was itself
+  wrong (two bundles into one folder, correctly refused); fixed. After the change: `Ran 45 tests ... OK`.
+- **Real run (Windows 11, JDK 21.0.9):** F1 `diagnose --bundle` → exit 0; its `replay.md` names JDK 21 and Python
+  3.11+, no clone lines (fixture); `python -m eval.bundle verify` → OK; `runner replay` → verdict `same`, exit 0.
+- **Full suite, as CI runs it:** every `runner/tests/test_*.py` → `Ran 426 tests in 986.041s OK`;
+  `eval.tests.test_committed_bundles` → OK (all committed bundles unchanged).
+- **Not run:** an outside-subject bundle end to end (would need a fastjson diagnosis; covered by the unit tests).
+  Committed bundles unchanged (their bytes are checksummed).
+
+## W41 wording and W41b bundle README, in M3's and joint files (2026-12-01)
+
+- **Requirement:** the supervisor's 30 Nov response (W41, W41b); M3 agreed to M2 editing her A5 table, the
+  real-case protocol and `eval/bundles/README.md` (stated by M2, 2026-12-01).
+- **Found before editing:** M1's FT006 FJ-03 entry (`evidence-m1.md`) already says "JUnit 3 only, so it does not
+  exercise class-grouped lifecycle" — no change. "No bundle bytes changed" and the PR count occur nowhere in the
+  repository (only in our 28 Nov reply). The protocol's "real polluter" overclaim was in two places, not one.
+- **Changed:** A5 "eight fixture cases" + the 12-row breakdown; protocol C3 wording (lines 12 and 118), "five
+  budgeted bundles" and separate experiments; feedback register FT006 line bounded; README section "Replaying a
+  committed bundle, step by step".
+- **Checked by following the new README literally** in a fresh clone of `main` (`e5cb29b`) in the scratchpad,
+  Windows 11, Python 3.14.0:
+  `git clone https://github.com/alibaba/fastjson.git CHECKOUT` → exit 0, 3,249 files, 21.9 s;
+  `git -C CHECKOUT checkout e05e9c5…` → `HEAD is now at e05e9c5e4`; `CHECKOUT/pom.xml` present; status clean.
+  `python -m eval.bundle verify` on FJ-03 seed 1 (`20261127T104310Z-…`) → `OK`, exit 0.
+  `python -m runner replay` on F1 (`20261121T184546Z-…`) with `--project fixtures/od-fixture` → verdict `same`,
+  exit 0, JDK `1.8.0_512 -> 21.0.9 DIFFERENT` (shown, not judged).
+- **FJ-03 replay, README steps 4–5 typed in cmd:** Temurin JDK 8u514 downloaded from Adoptium into the scratchpad
+  (with M2's permission), SHA-256 `c26f8d03…8a47` matching Adoptium's; `set JAVA_HOME`, `set PATH`, `JAVA_TOOL_OPTIONS`
+  as written. **First attempt failed, exit 1:** `cannot access java.io.Writer … ct.sym (The system cannot find the
+  file specified)` — only 24 of the zip's 446 files had been extracted (my setup, not FlakeTrace). Re-extracted
+  (446/446), same commands → `verify` OK; `replay` verdict `CANDIDATE (NO_SUPPORTED_RESOURCE_EVIDENCE)` **same**,
+  polluter `SerializeWriterTest_14#test_writer_1` same, sequence 20/20, alone 20/20, deletion `NEEDED`, JDK
+  `1.8.0_502 -> 1.8.0_514` and tool commit DIFFERENT (shown, not judged); exit 0; 0 Maven errors. The exit-1 case
+  was added to the README.
+- **M1, 2026-12-01 (as she reported to M2):** she followed the new README section on her laptop and it worked;
+  her empty clone in #197 was her own mistake, not a missing step. Her own record in [[evidence-m1]] is the
+  closing evidence for W41b; not yet written at the time of this entry.
+- `grep` for "nine fixture" and "real polluter" in the A5 table and the protocol → only the dated correction note.
+
 ## Recording the supervisor's confirmation (2026-12-01)
 
 - **Requirement:** record the supervisor's confirmation of his 30 Nov recommendations and replies, given to M2 on

@@ -189,7 +189,7 @@ class TestBundle(unittest.TestCase):
         self.assertIn(f'python -m runner replay "eval/bundles/{name}" --project fixtures/od-fixture', text)
         self.assertIn("any FlakeTrace commit that has eval/bundle.py", text)
         self.assertNotIn("Check out FlakeTrace at the commit above", text)
-        self.assertIn("Run them from the FlakeTrace folder (on Windows, `py` instead of `python`)", text)
+        self.assertIn("Run every command from the FlakeTrace folder", text)
         commands = [line for line in text.splitlines() if line.lstrip().startswith("python ")]
         self.assertEqual(len(commands), 2)
         self.assertFalse(any("<" in line or ">" in line for line in commands), commands)
@@ -213,6 +213,36 @@ class TestBundle(unittest.TestCase):
         folder = write_bundle(self.tmp / "other", self.report, self.record, paths={PROJECT: "<project>"}, home=HOME,
                               user="alice", repository="https://github.com/x/y", module_path="core")
         self.assertIn('--project "CHECKOUT/core"', (folder / "replay.md").read_text(encoding="utf-8"))
+
+    def test_replay_md_at_the_clone_root_says_checkout_not_checkout_dot(self):
+        """M1's W36 repeat (#197), point 1: the FJ-03 bundles said --project "CHECKOUT/."."""
+        text = (self.write(repository="https://github.com/alibaba/fastjson", module_path=".")
+                / "replay.md").read_text(encoding="utf-8")
+        self.assertIn('--project "CHECKOUT"\n', text)
+        self.assertNotIn("CHECKOUT/.", text)
+
+    def test_replay_md_gives_the_commands_to_make_the_checkout(self):
+        """M1's W36 repeat (#197), point 2: no document said how to get the subject at one commit."""
+        text = (self.write(repository="https://github.com/alibaba/fastjson", module_path=None)
+                / "replay.md").read_text(encoding="utf-8")
+        self.assertIn("    git clone https://github.com/alibaba/fastjson CHECKOUT\n", text)
+        self.assertIn("    git -C CHECKOUT checkout abc\n", text)
+        fixture = write_bundle(self.tmp / "fixture", self.report, self.record, paths={PROJECT: "<project>"},
+                               home=HOME, user="alice", repository="fixture", module_path="fixtures/od-fixture")
+        self.assertNotIn("git clone", (fixture / "replay.md").read_text(encoding="utf-8"))
+
+    def test_replay_md_names_the_recorded_jdk_and_the_python(self):
+        """M1's W36 repeat (#197), points 3 and 4: which JDK, and `py` that is not 3.11."""
+        text = (self.write() / "replay.md").read_text(encoding="utf-8")
+        self.assertIn("recorded on JDK 8", text)
+        self.assertIn("JAVA_HOME", text)
+        self.assertIn("Python 3.11 or later", text)
+        self.assertIn("`py -3.11`", text)
+        newer = dict(header(), jvm=dict(header()["jvm"], **{"java.version": "21.0.9"}))
+        self.record.write_text(json.dumps(newer) + "\n", encoding="utf-8")
+        folder = write_bundle(self.tmp / "jdk21", self.report, self.record, paths={PROJECT: "<project>"}, home=HOME,
+                              user="alice", repository="fixture", module_path="fixtures/od-fixture")
+        self.assertIn("recorded on JDK 21", (folder / "replay.md").read_text(encoding="utf-8"))
 
     def test_reset_assumptions_is_the_adr_text(self):
         adr = next((REPO / "docs" / "03-Design" / "decisions").glob("ADR-012-*.md")).read_text(encoding="utf-8")

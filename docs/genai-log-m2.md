@@ -1443,6 +1443,39 @@ runtime evidence is built, and the older spec and plan files keep the old wordin
 
 Ownership checkpoint: why "replaced" overclaimed; what ADR-001's runtime agent would do and why it is not built.
 
+## 2026-12-01 — W41b, M2's part: replay steps
+
+**Tool:** Claude Code (Claude Opus 5.5), test-driven-development · **Level:** L3 · **Branch:** `m2/w41b-replay-clarity`
+
+**Asked:** make the replay steps followable without help (FT009 setup clarity), from M1's four unclear points in
+#197 and her OS-line note. **Kept:** `_replay_md` gives the two `git` commands for an outside subject, writes
+`CHECKOUT` at the clone's root, names the recorded JDK major version with PATH and `JAVA_HOME`, asks for Python 3.11+;
+`compare` adds one line explaining a Windows 10/11 name difference. **Rejected:** changing the OS row's mark itself
+(R4 allows only `same`/`DIFFERENT`); editing committed bundles (checksummed) or M3's `eval/bundles/README.md`.
+**Wrong at first:** one new test wrote two bundles into one folder. **What I changed:** Chose the design that fixes
+the generator rather than only the README; created the branch; read the diff; ran the commit myself. **Limits:**
+only bundles made from now on carry the new steps; the 29 committed ones rely on M3's README; an outside-subject
+bundle was not made end to end.
+
+Ownership checkpoint: why committed bundles cannot be edited; why the OS row stays `same`; why both PATH and
+`JAVA_HOME`.
+
+## 2026-12-01 — W41 wording and the W41b bundle README (M3's files, with her agreement)
+
+**Tool:** Claude Code (Claude Opus 5.5), brainstorming · **Level:** L3 · **Branch:** `docs/w41-wording`
+
+**Asked:** do M3's W41 wording and W41b README items and M1's FT006 wording item, in one PR. **Checked first:**
+M1's entry already bounded (no edit to her file); "no bundle bytes changed" not in the repository; a second
+"real polluter" in the protocol. **Kept:** the A5, protocol, feedback-register and README edits, each dated and
+naming M3's agreement. **Wrong at first:** the README's two cmd lines lost their backslashes (`	`, `` read as
+escapes by the edit script); found by reading the result, fixed. **What I changed:** Got M3's agreement for her files;
+decided to do this in one PR; created the branch; read the diff; ran the commit myself. **Limits:** the FJ-03
+replay was run by us on one machine (`same`, exit 0, after one failed attempt from a half-extracted JDK); M1's own
+follow-without-help check is still the closing evidence.
+
+Ownership checkpoint: why the committed bundles' `replay.md` cannot be edited; why "constructed a reproducing pair"
+and not "found the real polluter".
+
 ## 2026-12-01 — Recording the supervisor's confirmation
 
 **Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3 · **Branch:** `docs/supervisor-confirmation`

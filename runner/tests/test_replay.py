@@ -104,6 +104,18 @@ class TestOsRow(unittest.TestCase):
     def test_same_windows_build_under_two_names_is_the_same(self):
         self.assertTrue(self.os_line("Windows-11-10.0.26300-SP0", "Windows-10-10.0.26300-SP0").endswith("same"))
 
+    def test_says_why_two_names_are_the_same(self):
+        """M1's W36 repeat (#197): "Windows-11 -> Windows-10 ... same" read as a bug; the row stays `same` (R4)."""
+        report = a_report()
+        lines, _ = compare(report, report,
+                           dict(MANIFEST, environment=dict(MANIFEST["environment"], os="Windows-11-10.0.26300-SP0")),
+                           dict(MANIFEST, environment=dict(MANIFEST["environment"], os="Windows-10-10.0.26300-SP0")))
+        after = lines[next(i for i, line in enumerate(lines) if line.startswith("OS:")) + 1]
+        self.assertIn("same build", after)
+        self.assertIn('"Windows-10"', after)
+        plain, _ = compare(report, report, MANIFEST, MANIFEST)
+        self.assertFalse(any("same build" in line for line in plain), plain)
+
     def test_a_different_build_or_system_is_different(self):
         self.assertTrue(self.os_line("Windows-11-10.0.26300-SP0", "Windows-11-10.0.26100-SP0").endswith("DIFFERENT"))
         self.assertTrue(self.os_line("Windows-11-10.0.26300-SP0", "Linux-6.8.0-x86_64").endswith("DIFFERENT"))

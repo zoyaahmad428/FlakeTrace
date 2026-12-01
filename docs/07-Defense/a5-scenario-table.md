@@ -4,11 +4,13 @@
 Status: `DRAFT`, then the supervisor's acceptance ([[10-Final1/action-register]] A5, W40). Existing evidence
 only -- every row below is from a real run already recorded; nothing here was run new for this table.*
 
-**Short answer.** FlakeTrace has been exercised on nine fixture scenarios covering four scenario kinds
+**Short answer.** FlakeTrace has been exercised on **eight** fixture cases (F1–F4, N1–N4) covering four scenario kinds
 (single-polluter, multi-polluter, reorder-dependent, and three kinds of negative control), two resource
 kinds (static field, system property), two FT005 controls that test the resource check's own honesty, and
 one real project (fastjson FJ-03) through both search modes. One real case; whether that is enough for
 FYP-1, and the bounded resource-kind question (A10), are for the supervisor to decide -- not claimed here.
+The table's 12 rows are those 8 fixture cases, the 2 FT005 controls, and FJ-03 in 2 search modes. *(Corrected
+2026-12-01 from "nine fixture scenarios", per the supervisor's 30 Nov response; edited by M2 with M3's agreement.)*
 
 ## The scenario table
 

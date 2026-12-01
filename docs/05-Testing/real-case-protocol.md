@@ -9,8 +9,8 @@ polluter) — **fixed by M2 2026-11-20** (PR #110, [[00-Meta/risk-register]]), u
 `original`, `ranked` and `random` (five seeds) all give the identical real verdict at the
 identical real cost, and the real package-scope search confirms order mode cannot discover or
 construct a failing order for this case. **Step 9 done 2026-11-22** (M2, independent repeat,
-identical result). **ADR-016's pair mode now reaches FJ-03's real polluter directly from the
-victim alone** (M2, PR #160) — the live ranked-vs-original comparison in pair mode is W35's
+identical result). **Given only the target test as input, pair mode (ADR-016) constructed a
+reproducing pair** (M2, PR #160; `CANDIDATE`, not `VERIFIED`) — the live ranked-vs-original comparison in pair mode is W35's
 open item. The choice of case and the comparator are Member 3's to confirm; the supervisor
 asked to see "a feasible case and protocol" at the next review (FT008).*
 
@@ -115,7 +115,7 @@ mode*: FlakeTrace cannot discover or construct a failing **order** for FJ-03. It
 FJ-03 is unreachable from the victim alone — [ADR-016](../03-Design/decisions/ADR-016-reproduction-fallback-pair-search.md)'s
 pair mode (`--search pairs`) searches `[candidate, victim]` **pairs** instead of orders,
 including candidates after the victim (524 of them, the same count item 5's offline comparison
-uses), and finds the real polluter directly: `CANDIDATE`, `SerializeWriterTest_14#test_writer_1`
+uses), and constructs a reproducing pair: `CANDIDATE`, `SerializeWriterTest_14#test_writer_1`
 at pair position 368 of 524 (M2, PR #160) — matching the POC's own position exactly.
 
 **The live `original`/`ranked`/`random` comparison in pair mode — done 2026-11-22 (M3, ADR-016's
@@ -187,6 +187,11 @@ within the same 400 here, at the same cost. **M3's independent repeat, 2026-11-2
 `SerializeWriterTest_14#test_writer_2`, 184 of 400 invocations, 61 of 524 pairs tried,
 **identical** to M2's own run. Bundle `eval/bundles/20261127T130117Z-...`, `eval.bundle verify`
 -> OK.
+
+**Five budgeted bundles** in all: M2's four above plus M3's seed-2 repeat. These 400-invocation runs and
+the unconstrained runs above are separate experiments; quote each with its own budget, in test-method
+invocations. *(Count and wording added 2026-12-01 per the supervisor's 30 Nov response; edited by M2
+with M3's agreement.)*
 
 **Lead:** M3 · **Execution compatibility:** M2 · **Resource coverage:** M1 ·
 **Independent repeat:** M1 or M2 · **Work package:** W26, W39
