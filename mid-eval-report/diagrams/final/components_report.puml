@@ -11,7 +11,7 @@ component "Statistics" as Stats
 component "Schema validation" as Schema
 component "Bundle storage" as Store
 component "Bundle check" as Check
-component "javap" as Javap <<secondary>>
+component "javap" as Javap <<external>>
 
 () "diagnose" as IDiag
 () "analyse_pair\nreport_fields" as IEvid

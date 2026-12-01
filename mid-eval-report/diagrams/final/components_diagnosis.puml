@@ -14,7 +14,7 @@ component "Budgeted runner" as Bud
 component "Recording runner" as Rec
 component "JVM order runner" as Jvm
 component "Evidence extraction" as Evid
-component "Maven & JDK" as Tools <<secondary>>
+component "Maven & JDK" as Tools <<external>>
 
 () "OrderRunner" as OR1
 () "OrderRunner" as OR2

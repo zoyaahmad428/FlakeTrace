@@ -1667,3 +1667,16 @@ graph to Iteration 3 and failure signatures to Iteration 2, and to check the cod
 size 5.1 pt. **Limits:** "first to last merge" shows when code landed, not effort; partial rows are judged by M2.
 
 Ownership checkpoint: why each feature's status is what it is, and which PR shows it.
+
+## 2026-12-02 — W38 diagrams: final review
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** review all diagrams against Larman (over the co-supervisor), the co-supervisor's comments, the skills,
+visibility. **Kept:** `+` visibility in the data model, `sd` frames and a found message in 6a/6b, «external» on
+components. **Rejected:** a 16 pt font for the domain model and architecture (broke the layouts); landscape pages
+instead. **What I changed:** asked for visibility to be checked under Larman's rule; decided on the landscape
+placement. **Limits:** Larman's conventions are applied from memory; checked against the book by M2.
+
+Ownership checkpoint: why an unmarked attribute reads as private in Larman; what a found message is.

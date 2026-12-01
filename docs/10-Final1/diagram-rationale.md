@@ -384,3 +384,20 @@ dropped (not features); larger text (6.1 pt printed).
 `RunTally` (#103) · `runner/bundle.py`, `replay.py` (#142, #143) · `Dockerfile` (#153) · `ui/` (#99) · `eval/stats.py`,
 `eval/tools/fj03_rank_compare.py` (#150). Not in the code: sandbox, dynamic collection, resource graph, certificate,
 repair verification, a threat-model document. FYP-2 items: `docs/10-Final1/iteration-2-plan.md` "After the Final".
+
+## Final review (2026-12-02)
+
+All 12 diagrams were reviewed against Larman (who overrides), the co-supervisor's comments, the handbook, and the
+uml-and-software-architecture-visualization and plantuml skills' checks. Changes made:
+
+| Diagram | Finding | Change |
+| --- | --- | --- |
+| 9a, 9b data model | No visibility shown: in Larman's DCD convention an attribute without a mark reads as private, but these are public report fields (JSON keys, dataclass fields) | `+` on every attribute, printed as text (`classAttributeIconSize 0`); enumeration values unmarked |
+| 6a, 6b design sequence | 6b began with an activation and no incoming message; titles instead of UML frames | Frames `sd diagnose` and `sd Diagnosis steps`; 6b has a found message `diagnose(...)` in and returns `runs`, matching 6a's `ref` |
+| 5a, 5b components | «secondary» is an actor stereotype, used on components | «external» on Maven & JDK and javap |
+| 3 domain model, 4 logical architecture | Print at 5.4 and 5.6 pt on a portrait page (below the 6 pt rule); a larger font broke both approved layouts | Unchanged; **placed on a landscape page in the report** (about 7.8 and 8.0 pt) |
+
+Checked and unchanged: no aggregation; each composition justified; the domain model has no visibility, types or
+methods (Larman: conceptual classes); every SSD and design sequence starts from the actor or a found message; every
+activity decision is a diamond with guards; the DFDs have no entity-to-store flows; all other figures print at 6 pt
+or more on a portrait page.

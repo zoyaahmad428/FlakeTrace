@@ -2361,3 +2361,16 @@ own copy of the code, not from the review's description.
   hashes in `runner/integrity.py` since #11; project copy in `runner/workspace.py` (#104).
 - **Render:** `py -3 mid-eval-report/scripts/gantt.py` → 2,220 × 2,406 px at 300 dpi; smallest text 6.1 pt at 16 cm.
   First render 5.1 pt and a label overlapping the plot → larger fonts, wider name column, single-letter months.
+
+## W38 diagrams: final whole-branch review (2026-12-02)
+
+- **Lint and tests:** `py -3 mid-eval-report/scripts/lint_diagrams.py mid-eval-report/diagrams/final/*.puml` → exit
+  0; `py -3 -m unittest mid-eval-report/scripts/test_lint_diagrams.py` → OK.
+- **Staleness:** every source re-rendered; only the files changed by this review differ from the commit.
+  Limitation found: rendering all `.puml` files in **one** PlantUML call breaks the `@startdot` DFDs (error at
+  line 48, wrong output); rendered one file at a time they match the commit exactly. Render one file per call.
+- **Print sizes** (portrait, 16 × 23 cm): all at 6 pt or more except the domain model (5.4) and logical architecture
+  (5.6); a 16 pt font raised them to 6.2/6.1 but broke both layouts (overprinted multiplicities, tangled
+  dependencies), so the edit was removed; landscape placement gives about 7.8 and 8.0 pt.
+- **Fixes:** visibility `+` in 9a/9b (6.3 and 6.8 pt), `sd` frames and a found message in 6a/6b (7.0 and 6.1 pt),
+  «external» in 5a/5b. Each re-rendered and inspected.

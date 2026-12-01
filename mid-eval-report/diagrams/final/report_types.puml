@@ -1,5 +1,6 @@
 @startuml report_types
 !include style.iuml
+skinparam classAttributeIconSize 0
 hide empty methods
 hide empty members
 skinparam nodesep 30
@@ -7,27 +8,27 @@ skinparam ranksep 40
 
 package "Value types" {
 class TestId <<datatype>> {
-  class : String
-  method : String
+  +class : String
+  +method : String
 }
 class CodeLocation <<datatype>> {
-  class : String
-  method : String
-  bytecode_offset : Integer
+  +class : String
+  +method : String
+  +bytecode_offset : Integer
 }
 class CandidateCount <<datatype>> {
-  total : Integer
-  tried : Integer
+  +total : Integer
+  +tried : Integer
 }
 abstract class SharedResource <<datatype>> {
-  kind : String
+  +kind : String
 }
 class StaticField <<datatype>> {
-  class : String
-  field : String
+  +class : String
+  +field : String
 }
 class SystemProperty <<datatype>> {
-  key : String
+  +key : String
 }
 
 }

@@ -1,7 +1,7 @@
 @startuml diagnose_sequence
 !include style.iuml
 hide footbox
-title 6a  diagnose: overview
+mainframe sd diagnose
 
 actor Developer as dev
 participant ":CLI" as cli

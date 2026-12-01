@@ -1,7 +1,7 @@
 @startuml diagnosis_steps
 !include style.iuml
 hide footbox
-title 6b  Diagnosis steps
+mainframe sd Diagnosis steps
 
 participant ":Diagnosis" as diag
 participant ":Workspace" as ws
@@ -12,6 +12,7 @@ participant ":Deletion checks" as del
 participant ":Verifier" as ver
 participant ":OrderRunner\n(budgeted, recording)" as run
 
+[-> diag : diagnose(...)
 activate diag
 diag -> ws : copy and hash the project
 diag -> run : list test methods
@@ -46,5 +47,6 @@ end
 diag -> ver : repeat(kept sequence, n)
 ver -> run : run_ordered(sequence) x n
 diag -> ws : check the project is unchanged, delete the copy
+[<-- diag : runs
 deactivate diag
 @enduml
