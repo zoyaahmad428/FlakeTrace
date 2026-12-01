@@ -3692,3 +3692,43 @@ docs/10-Final1/genai-register.md | grep "^[+-]" | grep -v "^+++\|^---" | grep -v
 output (every changed line is an M3 row); level breakdown after the change: 19/19 M3 rows L3 in
 the Mid register, 40/40 in the Final-1 register, 14/14 `(LN)` headers in the log all `(L3)`.
 No genai-register row added for this update itself, per the task's own rule 6.
+
+## 2026-12-01 -- M2's follow-up: genai-log-m3.md's remaining 4-element gaps
+
+M2 checked `genai-log-m3.md` on `main` after #196 and found the levels were right but the log
+itself still fell short of the team's L3 rule: 35 of 59 entries had no explicit "What I changed"
+line, 44 didn't state a level at all (the earlier task only fixed headers that already carried
+one), and none had a "Limits" line. Fixed all three, plus his recommended top-of-file disclosure
+line, in `docs/genai-log-m3.md` only.
+
+Added `(L3)` to the 45 headings that lacked a level marker (the 14 already-`(L3)` ones left
+alone -- all 59 now read `(L3)`). Added a `**What I changed:**` line to every entry that lacked
+one, each pulled from that entry's own existing narrative (what was kept, rejected, or actually
+run) rather than invented after the fact. Added a `**Limits:**` line to all 59 entries, each
+sourcing the real, already-documented limitation for that specific piece of work rather than a
+generic disclaimer (e.g. the W27 entry's limit is the scoped-reproducibility-not-hardened-sandbox
+point already in that same entry; the W35 entry's limit forward-references its own later
+six-to-four-polluter correction rather than leaving the old number unqualified). Added the
+member's own line at the top of the file: Mid Table 9 (as submitted) lists L2x18/L1x1; report
+v2.0 shows L3.
+
+Did the file edits with a fork (background agent, same session, same context) to keep the raw
+59-entry/2217-line file out of the main conversation; reviewed its diff myself afterward rather
+than taking its report on faith -- spot-checked three entries end to end (one from the earliest,
+already-structured period; one from the 2026-11-21+ narrative period; the final entry), and found
+and fixed three places where it had added `**What I changed:**` directly after a "Verified:"
+line with no blank line between them (a Markdown paragraph-break bug, not a content error).
+
+Separately, before this: checked the supervisor's 2026-12-01 review-package zip against M3's own
+`docs/07-Defense/a5-scenario-table.md` (it flagged "nine fixture scenarios" as wrong; real count
+is eight, F1-F4 + N1-N4). M2 had already fixed this upstream in the 18 commits pulled just before
+this task, so the local attempt was reverted rather than committed, to avoid conflicting with his
+already-merged wording.
+
+**Verified:** `grep -c "^## "`, `grep -c "(L3)$"`, `grep -c "**Limits:**"` and
+`grep -c "**What I changed"` on `docs/genai-log-m3.md` all return 59 (one of each per entry, no
+duplicates, none missing); `grep -no "L1\|L2"` finds only the top-of-file Mid-disclosure line and
+the FT015 entry's historical description of the worksheet's own self-contradicting cell (both
+correctly left as real level mentions, not stray markers); `grep -in "to fill in"` -> no output;
+`git status --short` shows only `docs/genai-log-m3.md` changed; `file docs/genai-log-m3.md` still
+reports CRLF line terminators after every edit, including the three blank-line fixes.
