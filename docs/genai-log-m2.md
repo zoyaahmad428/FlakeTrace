@@ -1548,3 +1548,17 @@ read the diff; ran the commit myself. **Limits:** Larman's composition rule take
 specification until checked in the book.
 
 Ownership checkpoint: why Run–Test outcome is a composition but Project–Test is not.
+
+## 2026-12-01 — W38 diagram 4: layered logical architecture
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the architecture in layers, as the co-supervisor and Larman ask. **Kept:** five layers of packages,
+dependencies read from the imports, two upward dependencies shown and labelled, a module table. **Corrected:** two
+layouts before the layers stacked. **What I changed:** Chose A (show the two deviations, refactor in FYP-2); asked
+whether the skills were being used properly, which added text summaries and tables to diagrams 1–4; read the diff;
+ran the commit myself. **Limits:** placement of packages in layers is a judgement (e.g. `eval/baseline.py` as the core
+test model); the two deviations remain in the code.
+
+Ownership checkpoint: what relaxed layering allows; why the web UI does not import the runner.

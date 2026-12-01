@@ -2258,3 +2258,14 @@ own copy of the code, not from the review's description.
   overprinted their labels) → curved routing with explicit directions; re-rendered: every label and multiplicity
   legible, no overlaps, some line crossings remain.
 - **Trace:** each class to its module (rationale file). No code names in the diagram.
+
+## W38 diagrams, Task 4: layered logical architecture (2026-12-01)
+
+- **Dependencies read from code:** every `from|import runner|eval|evidence|ui` line in `runner/*.py`, `eval/*.py`,
+  `evidence/extract.py`, `ui/server.py`. Found two upward dependencies: `runner/replay.py` → `runner/cli.py`
+  (`_environment_text`, `_subject`, `resource_fields`), `eval/report.py` → `runner/diagnose.py` (`DiagnosisRuns`).
+  M2 chose A: draw them and state them, no refactor before the freeze.
+- **Lint and render:** exit 0. **Three renders:** (1) inner package aliases shown as titles and the layers scattered
+  → (2) titles fixed, layers in a diagonal → (3) hidden links pin the grid: layers stacked top to bottom, all labels
+  legible; the layers remain slightly offset and two relaxed arrows curve round the side (accepted).
+- **Checks (UML skill quality reference):** text summary and a layer/package/module table in the rationale.

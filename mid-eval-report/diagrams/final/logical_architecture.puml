@@ -1,0 +1,101 @@
+@startuml logical_architecture
+!include style.iuml
+top to bottom direction
+skinparam ranksep 55
+
+package "UI" as UI {
+  package "Web UI" as WebUI {
+  }
+  package "HTTP backend" as Backend {
+  }
+  package "Command-line interface" as CLI {
+  }
+}
+
+package "Application" as APP {
+  package "Diagnosis" as Diag {
+  }
+  package "Replay" as Replay {
+  }
+  package "Bundle check" as Check {
+  }
+}
+
+package "Domain" as DOM {
+  package "Search" as Search {
+  }
+  package "Minimisation" as Min {
+  }
+  package "Deletion checks" as Del {
+  }
+  package "Verification" as Ver {
+  }
+  package "Budget and policy" as Budget {
+  }
+  package "Outcome decision" as Outcome {
+  }
+  package "Report assembly" as ReportA {
+  }
+  package "Evidence extraction" as Evid {
+  }
+  package "Core test model" as Core {
+  }
+}
+
+package "Technical services" as TS {
+  package "Test execution" as Exec {
+  }
+  package "Recording" as Rec {
+  }
+  package "Workspace and integrity" as Work {
+  }
+  package "Bundle storage" as Store {
+  }
+  package "Schema validation" as Schema {
+  }
+}
+
+package "External" as EXT {
+  package "Maven" as Maven {
+  }
+  package "JVM" as JVM {
+  }
+  package "javap" as Javap {
+  }
+}
+
+WebUI .right.> Backend : HTTP
+Backend .right.> CLI : runs as subprocess
+UI .down.> APP
+APP .down.> DOM
+DOM .down.> TS
+TS .down.> EXT
+UI ..> DOM
+UI ..> TS
+APP ..> TS
+Evid ..> Javap
+
+Replay ..> CLI : uses helpers
+ReportA ..> Diag : uses DiagnosisRuns
+
+Diag -[hidden]right- Replay
+Replay -[hidden]right- Check
+Search -[hidden]right- Min
+Min -[hidden]right- Del
+Del -[hidden]right- Ver
+Ver -[hidden]right- Budget
+Outcome -[hidden]right- ReportA
+ReportA -[hidden]right- Evid
+Evid -[hidden]right- Core
+Search -[hidden]down- Outcome
+Exec -[hidden]right- Rec
+Rec -[hidden]right- Work
+Work -[hidden]right- Store
+Store -[hidden]right- Schema
+Maven -[hidden]right- JVM
+JVM -[hidden]right- Javap
+Backend -[hidden]down- Replay
+Replay -[hidden]down- Del
+Outcome -[hidden]down- Work
+Work -[hidden]down- JVM
+@enduml

@@ -1,6 +1,6 @@
 # Diagram rationale — FYP-1 Final report (W38)
 
-*v0 · 2026-12-01 · M2 · Status: `IN PROGRESS`. Two or three lines per diagram, placed under the
+*v0 · 2026-12-01 · M2 · Status: `IN PROGRESS`. Per diagram: a text summary (the figure's alt text), two or three lines of rationale, placed under the
 figure in report v2.0: what it shows, which design decision it reflects, and what changed since the
 Mid. Design: `docs/superpowers/specs/2026-12-01-report-diagrams-design.md`. Sources in
 `mid-eval-report/diagrams/final/`, PNGs in `mid-eval-report/figures/final/`; the Mid versions are
@@ -9,6 +9,8 @@ kept in `diagrams/mid/` and `figures/mid/`.*
 ## 1. Use case diagram
 
 `diagrams/final/use_cases.puml` → `figures/final/use_cases.png`
+
+**Text summary (alt text).** Use case diagram: a Developer diagnoses an order-dependent test (optionally packaging the evidence as a bundle) and reviews the report; a Reviewer reviews reports (each validated against the schema), checks bundles and replays them; Maven & JDK support diagnosis and replay.
 
 **Rationale.** The diagram shows who uses FlakeTrace and for which goal, as Larman draws it: user-goal use
 cases inside the system boundary, primary actors on the left, the supporting system (Maven & JDK) on the
@@ -41,6 +43,8 @@ are new since the Mid (ADR-013, the web UI).
 `diagrams/final/ssd_diagnose.puml`, `ssd_review.puml`, `ssd_check.puml`, `ssd_replay.puml` →
 `figures/final/ssd_*.png`
 
+**Text summary (alt text).** Four system sequence diagrams: the actor sends one system event (diagnose, list and open a report, verify, replay) to FlakeTrace as a black box; FlakeTrace runs test orders on Maven & JDK where needed and returns a report, a verdict comparison or an error with its exit code.
+
 **Rationale.** One SSD per use case worked on in Iteration 2 (UC1–UC4), Larman's practice: the actor and
 FlakeTrace as a black box, the system events the actor sends, and what comes back, with `alt`, `loop`,
 `opt` and `break` for the real branches. Included and extending use cases sit inside their base SSD (UC5
@@ -59,6 +63,32 @@ SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool f
 
 `diagrams/final/domain_model.puml` → `figures/final/domain_model.png`
 
+**Text summary (alt text).** Domain model of order-dependent test diagnosis: a Diagnosis of a victim Test performs Runs of Test orders within a Budget, checks each kept polluter with a Deletion check, and is concluded by a Report that cites static overlaps on shared resources; an Evidence bundle packages the Report with the Execution record of the Runs.
+
+**Associations.**
+
+| From | Association | To | Multiplicity |
+| --- | --- | --- | --- |
+| Project | contains | Test | 1 — 1..* |
+| Test order | lists | Test | * — 1..* |
+| Run | executes | Test order | * — 1 |
+| Run | ◆ composed of | Test outcome | 1 — 1..* |
+| Test outcome | is of | Test | * — 1 |
+| Test outcome | fails with | Failure signature | 1 — 0..1 |
+| Diagnosis | for victim | Test | * — 1 |
+| Diagnosis | blames | Test | * — 0..* |
+| Diagnosis | performs | Run | 1 — 1..* |
+| Diagnosis | is limited by | Budget | 1 — 1 |
+| Diagnosis | compares against | Failure signature | * — 0..1 |
+| Diagnosis | ◆ composed of | Deletion check | 1 — 0..* |
+| Deletion check | removes | Test | * — 1 |
+| Report | concludes | Diagnosis | 1 — 1 |
+| Report | cites | Static overlap | 1 — 0..* |
+| Static overlap | on | Shared resource | * — 1 |
+| Static overlap | may write (polluter) / may read (victim) | Test | * — 1 each |
+| Evidence bundle | packages | Report; Execution record | 1 — 1 each |
+| Execution record | records | Run | 1 — 1..* |
+
 **Rationale.** The concepts of order-dependent test diagnosis and how they relate, in Larman's form: conceptual
 classes with attributes but no types or methods, associations named with a reading direction and
 multiplicities. **No aggregation** (UML gives it no defined meaning). **Composition twice**, each passing the
@@ -75,6 +105,34 @@ Diagnosis, Budget: `runner/diagnose.py`, `runner/budget.py` · Deletion check: `
 Evidence bundle, Execution record: `runner/bundle.py`, `runner/recording.py`.
 
 ## 4. Logical architecture (layers)
+
+`diagrams/final/logical_architecture.puml` → `figures/final/logical_architecture.png`
+
+**Text summary (alt text).** Layered package diagram: UI (web UI, HTTP backend, command-line interface) above
+Application (diagnosis, replay, bundle check) above Domain (search, minimisation, deletion checks, verification,
+budget and policy, outcome decision, report assembly, evidence extraction, core test model) above Technical
+services (test execution, recording, workspace and integrity, bundle storage, schema validation) above the
+external tools (Maven, JVM, javap). Dependencies point down; two point up and are labelled.
+
+**Rationale.** Larman's logical architecture: layers as UML packages, each using only layers below it (relaxed
+layering, so the UI may use Domain and Technical services directly). Major packages only; their sub-components
+are diagram 5. The web UI never imports Python code: the HTTP backend runs the command line as a subprocess
+(ADR-009), so the CLI is the single authority. Every dependency drawn was read from the modules' `import`
+statements. **Two known deviations**, shown and kept for FYP-2 rather than refactored a day before the freeze:
+Replay uses three helpers from the command-line interface (`runner/replay.py` imports `runner/cli.py`), and Report
+assembly uses the `DiagnosisRuns` type from Diagnosis (`eval/report.py` imports `runner/diagnose.py`). The CLI also
+does some application work itself (assembling the report). **Changed since the Mid:** the Mid architecture was a
+flat component diagram mixing built and planned parts (dynamic evidence, evidence store, repair modules); it is
+replaced by layers with built parts only, and gains the web UI, replay, bundles, budget and policy.
+
+| Layer | Package | Modules |
+| --- | --- | --- |
+| UI | Web UI · HTTP backend · Command-line interface | `ui/web/` · `ui/server.py` · `runner/cli.py`, `runner/__main__.py` |
+| Application | Diagnosis · Replay · Bundle check | `runner/diagnose.py` · `runner/replay.py` · `eval/bundle.py` |
+| Domain | Search · Minimisation · Deletion checks · Verification · Budget and policy · Outcome decision · Report assembly · Evidence extraction · Core test model | `runner/search.py`, `orders.py` · `minimise.py` · `deletion.py` · `verify.py` · `budget.py`, `policy.py` · `eval/outcome.py`, `stats.py` · `eval/report.py` · `evidence/extract.py` · `eval/baseline.py` |
+| Technical services | Test execution · Recording · Workspace and integrity · Bundle storage · Schema validation | `runner/order_runner.py`, `harness/`, `discovery.py` · `recording.py` · `workspace.py`, `integrity.py` · `runner/bundle.py` · `eval/schema_validator.py` |
+| External | Maven · JVM · javap | called by Test execution and Evidence extraction |
+
 ## 5. Component views per layer
 ## 6. `diagnose` interaction (sequence) diagram
 ## 7. Search activity diagram
