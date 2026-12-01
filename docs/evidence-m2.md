@@ -2279,3 +2279,13 @@ own copy of the code, not from the review's description.
   unmarked box in SSD-1 and SSD-4 → «secondary», as in the use case diagram. The new label moved the domain-model
   layout so two multiplicities touched → *Project* placed above *Test*; re-rendered, all labels legible.
 - **Lint and render:** exit 0 for `domain_model`, `ssd_diagnose`, `ssd_replay`; PNGs inspected.
+
+## W38 diagrams, Task 5: component views 5a–5c (2026-12-01)
+
+- **Scope approved by M2** after challenge: three views. The command-line interface added to 5b (it imports 11
+  modules and joins the two subsystems) and the web UI view 5c added — Claude's first sketch had left both out on weak
+  grounds. Interfaces read from code (`grep` of the public functions and classes).
+- **Lint and render:** exit 0 for all three. **Layout:** 5a vertical → left to right; 5b one row ~3,900 px →
+  CLI on top; 5c three attempts overprinted labels ("HealthDiagnosis jobs") with two layout engines (dot, smetana) →
+  stopped tweaking and simplified the design: the backend's nine endpoints shown as one **HTTP API** interface,
+  endpoints by screen in the rationale table. All three now legible; inspected.

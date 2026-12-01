@@ -1,0 +1,31 @@
+@startuml components_webui
+!include style.iuml
+skinparam componentStyle uml2
+
+component "Web UI" as Web {
+  component "Source screen" as Src
+  component "Target screen" as Tgt
+  component "Run state" as State
+  component "Result screens" as Res
+}
+
+() "HTTP API" as IApi
+component "HTTP backend" as Back
+() "verify_bundle" as IVer
+() "validate_report" as IVal
+component "Bundle check" as Check
+component "Schema validation" as Schema
+component "Command-line interface" as CLI
+
+Tgt .right.> State : starts a run
+Res .left.> State : reads the report
+Src -down-( IApi
+Tgt -down-( IApi
+State -down-( IApi
+IApi -down- Back
+Back -down-( IVer
+Back -down-( IVal
+IVer -down- Check
+IVal -down- Schema
+Back .right.> CLI : runs as subprocess
+@enduml

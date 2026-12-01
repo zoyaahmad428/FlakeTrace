@@ -133,7 +133,49 @@ replaced by layers with built parts only, and gains the web UI, replay, bundles,
 | Technical services | Test execution · Recording · Workspace and integrity · Bundle storage · Schema validation | `runner/order_runner.py`, `harness/`, `discovery.py` · `recording.py` · `workspace.py`, `integrity.py` · `runner/bundle.py` · `eval/schema_validator.py` |
 | External | Maven · JVM · javap | called by Test execution and Evidence extraction |
 
-## 5. Component views per layer
+## 5. Component views (5a, 5b, 5c)
+
+`diagrams/final/components_diagnosis.puml`, `components_report.puml`, `components_webui.puml` →
+`figures/final/components_*.png`
+
+**Text summary (alt text).** *5a:* the Diagnosis component (search, minimisation, deletion checks, verification,
+policy) provides `diagnose` and requires `OrderRunner`, provided by a budgeted runner that requires `OrderRunner` from
+a recording runner, which requires it from the JVM order runner, which builds and runs tests with Maven & JDK;
+policy requires `rank_candidates` from evidence extraction. *5b:* the command-line interface requires `diagnose`,
+`analyse_pair`/`report_fields`, `assemble_report` and `write_bundle`; report assembly requires `decide` and
+`validate_report`; outcome decision requires `wilson_interval`; bundle check requires `read_bundle`, `decide` and
+`validate_report`; evidence extraction reads class files with javap. *5c:* the web UI's source screen, target screen
+and run state require the HTTP API provided by the HTTP backend, which requires `verify_bundle` and `validate_report`
+and runs the command-line interface as a subprocess.
+
+**Rationale.** UML component diagrams one level below the layers (the co-supervisor's "major components → sub-
+components"), with provided (ball) and required (socket) interfaces named after the real functions. *5a* shows the
+central design choice of the runner: every test run goes through one interface, `OrderRunner.run_ordered`, and the
+budget ledger (ADR-014) and the execution record (ADR-013) are added as wrappers that provide and require the same
+interface, so search, minimisation and deletion checks never know whether they are counted or recorded. *5b* shows
+the command-line interface as the integrator that joins diagnosis, evidence and report (the "CLI does controller
+work" deviation of diagram 4, made visible). *5c* shows ADR-009: the web UI reaches FlakeTrace only through the HTTP
+API, and the backend never imports the diagnosis code; it runs the command line as a subprocess, so the CLI stays the
+single authority. The Repair, Verify and EvoSuite screens show only "not built" labels and are left out. Only
+selected collaborators are drawn (private helpers omitted). **Changed since the Mid:** no component-level views
+existed; the budget and recording wrappers, bundles, replay's bundle check and the web UI are Iteration 2 work.
+
+**HTTP API, by screen.**
+
+| Required by | Endpoints |
+| --- | --- |
+| Run state | `GET /api/health`, `POST /api/diagnose`, `GET /api/jobs/{id}` |
+| Target screen | `GET /api/reports` |
+| Source screen | `GET /api/bundles`, `GET /api/bundles/{name}`, `GET /api/reports`, `GET /api/reports/{name}`, `POST /api/validate`, `POST /api/check-bundle` |
+
+**Trace to code.** 5a `runner/diagnose.py` `diagnose`, `run_steps`; `search.py` `find_polluter`, `find_pair`;
+`minimise.py` `ddmin`; `deletion.py` `check_deletions`; `verify.py` `repeat`; `policy.py`; `budget.py` `BudgetedRunner`;
+`recording.py` `RecordingRunner`; `order_runner.py` `OrderRunner`; `eval/baseline.py` `OrderRunner` (Protocol);
+`evidence/extract.py` `rank_candidates` · 5b `runner/cli.py`; `evidence/extract.py` `analyse_pair`, `report_fields`;
+`eval/report.py` `assemble_report`; `eval/outcome.py` `decide`; `eval/stats.py` `wilson_interval`;
+`eval/schema_validator.py` `validate_report`; `runner/bundle.py` `write_bundle`, `read_bundle`; `eval/bundle.py` ·
+5c `ui/web/src/lib/api.ts`, `state.tsx`, `screens/Source.tsx`, `screens/Target.tsx`; `ui/server.py`.
+
 ## 6. `diagnose` interaction (sequence) diagram
 ## 7. Search activity diagram
 ## 8. Outcome decision activity diagram

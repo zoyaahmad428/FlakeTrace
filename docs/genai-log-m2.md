@@ -1562,3 +1562,16 @@ ran the commit myself. **Limits:** placement of packages in layers is a judgemen
 test model); the two deviations remain in the code.
 
 Ownership checkpoint: what relaxed layering allows; why the web UI does not import the runner.
+
+## 2026-12-01 — W38 diagram 5: component views
+
+**Tool:** Claude Code (Claude Opus 5.5), brainstorming, plantuml, uml-and-software-architecture-visualization ·
+**Level:** L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** sub-component views below the layers. **Kept:** 5a (the `OrderRunner` wrapper chain), 5b (evidence and
+report, CLI as integrator), 5c (web UI over one HTTP API). **Corrected:** Claude's first sketch left out the CLI and
+the web UI; four API interfaces that would not lay out cleanly became one, with an endpoint table. **What I changed:**
+Asked why the CLI and web UI were left out and had both added; approved the three views; read the diff; ran the commit
+myself. **Limits:** selected collaborators only; the UI's not-built screens omitted.
+
+Ownership checkpoint: why the budget and recording runners provide and require the same interface.
