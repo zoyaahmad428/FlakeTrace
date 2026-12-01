@@ -2250,3 +2250,11 @@ own copy of the code, not from the review's description.
 - **Lint and render:** all four exit 0. **Inspected and corrected:** SSD-1's input rejection drawn after the loop
   (it happens before any run) → `alt [input accepted] … [input rejected]` with a tool failure as `break` inside the
   loop; SSD-2 and SSD-3 `else` operands had no guard → guards added. Re-rendered and inspected.
+
+## W38 diagrams, Task 3: domain model (2026-12-01)
+
+- **Sketch approved by M2** (two compositions kept, concepts unchanged).
+- **Lint and render:** exit 0. **First render unreadable** (orthogonal routing; eight associations into *Test*
+  overprinted their labels) → curved routing with explicit directions; re-rendered: every label and multiplicity
+  legible, no overlaps, some line crossings remain.
+- **Trace:** each class to its module (rationale file). No code names in the diagram.

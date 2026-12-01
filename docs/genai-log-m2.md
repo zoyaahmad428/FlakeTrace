@@ -1535,3 +1535,16 @@ whether an SSD is only for UC1 and what the Mid had; chose all four; approved ea
 myself. **Limits:** SSDs show system events, not every CLI flag; exit 3 omitted by design.
 
 Ownership checkpoint: the difference between an SSD and a design sequence diagram; why the CLI and the UI share one SSD.
+
+## 2026-12-01 — W38 diagram 3: domain model
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the domain model in Larman's notation. **Kept:** 14 conceptual classes, named associations with
+multiplicities, no aggregation, two justified compositions. **Corrected:** the first layout's overprinted labels.
+**What I changed:** Asked how the aggregation/composition rule was decided; approved the sketch with both compositions;
+read the diff; ran the commit myself. **Limits:** Larman's composition rule taken from secondary sources and the UML
+specification until checked in the book.
+
+Ownership checkpoint: why Run–Test outcome is a composition but Project–Test is not.

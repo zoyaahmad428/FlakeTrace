@@ -1,0 +1,76 @@
+@startuml domain_model
+!include style.iuml
+hide methods
+hide empty members
+skinparam nodesep 60
+skinparam ranksep 70
+
+class Project
+class Test {
+  class name
+  method name
+}
+class "Test order" as Order
+class Run {
+  lifecycle
+}
+class "Test outcome" as Outcome {
+  passed
+}
+class "Failure signature" as Signature {
+  exception type
+  frames
+}
+class Diagnosis {
+  search mode
+  repeat count
+}
+class Budget {
+  invocation limit
+  reserve
+}
+class "Deletion check" as Deletion {
+  status
+}
+class Report {
+  verdict
+  reasons
+}
+class "Static overlap" as Overlap {
+  level
+  mechanism
+}
+class "Shared resource" as Resource {
+  kind
+  name
+}
+class "Evidence bundle" as Bundle
+class "Execution record" as Record
+
+Project "1" -left- "1..*" Test : contains >
+Order "*" -up- "1..*" Test : lists >
+Run "*" -right- "1" Order : executes >
+' composition: a test outcome exists only inside the run that produced it
+Run "1" *-down- "1..*" Outcome
+Outcome "*" -up- "1" Test : is of >
+Outcome "1" -right- "0..1" Signature : fails with >
+
+Diagnosis "*" -down- "1" Test : for victim >
+Diagnosis "*" -down- "0..*" Test : blames >
+Diagnosis "1" -left- "1..*" Run : performs >
+Diagnosis "1" -up- "1" Budget : is limited by >
+Diagnosis "*" -- "0..1" Signature : compares against >
+' composition: a deletion check belongs to one diagnosis and has no meaning outside it
+Diagnosis "1" *-right- "0..*" Deletion
+Deletion "*" -down- "1" Test : removes >
+
+Report "1" -down- "1" Diagnosis : concludes >
+Report "1" -right- "0..*" Overlap : cites >
+Overlap "*" -right- "1" Resource : on >
+Overlap "*" -- "1" Test : may write (polluter) >
+Overlap "*" -- "1" Test : may read (victim) >
+
+Bundle "1" -right- "1" Report : packages >
+Bundle "1" -down- "1" Record : packages >
+Record "1" -down- "1..*" Run : records >
+@enduml

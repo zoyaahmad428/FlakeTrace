@@ -56,6 +56,24 @@ and the rest; exit 3 (a guard that should never fire, claims ledger G6) is left 
 SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool failure).
 
 ## 3. Domain model
+
+`diagrams/final/domain_model.puml` → `figures/final/domain_model.png`
+
+**Rationale.** The concepts of order-dependent test diagnosis and how they relate, in Larman's form: conceptual
+classes with attributes but no types or methods, associations named with a reading direction and
+multiplicities. **No aggregation** (UML gives it no defined meaning). **Composition twice**, each passing the
+lifetime test: a *Test outcome* exists only inside the *Run* that produced it; a *Deletion check* belongs to
+one *Diagnosis* (ADR-011). Everything else is a plain association ("if in doubt, leave it out"): a test belongs
+to a project but is shared by many orders and runs; a report exists without a bundle. **Changed since the Mid:**
+the Mid model used composition and aggregation five times, carried code names in brackets
+(`[DiagnosisRuns]`, `[RunOutcome]`), and had no budget, deletion check, bundle or static-overlap concepts;
+those come from ADR-010, ADR-011, ADR-013 and ADR-014, all built in Iteration 2.
+
+**Trace to code.** Test, Test order, Run, Test outcome, Failure signature: `eval/baseline.py`, `runner/order_runner.py` ·
+Diagnosis, Budget: `runner/diagnose.py`, `runner/budget.py` · Deletion check: `runner/deletion.py` · Report:
+`eval/report.py`, `eval/schema/report.schema.json` · Static overlap, Shared resource: `evidence/extract.py` ·
+Evidence bundle, Execution record: `runner/bundle.py`, `runner/recording.py`.
+
 ## 4. Logical architecture (layers)
 ## 5. Component views per layer
 ## 6. `diagnose` interaction (sequence) diagram
