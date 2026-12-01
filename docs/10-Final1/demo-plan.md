@@ -5,7 +5,14 @@
 demo needs (branch `m2/ui-demo`); step 5 is FJ-03 in pair mode from its committed bundle, because the v1 step
 ("`original` against `ranked`") cannot run: FJ-03 is `NOT_REPRODUCED` in order mode and `ranked = original` on it.*
 
-15 minutes for presentation and demo together. The panel scores implementation progress (25),
+> **Format changed (2026-12-01, M2):** the supervisor's 30 Nov response gives the Final as **9–10 December, 5–7
+> minutes of uninterrupted slides, then a live demo** ([[10-Final1/supervisor-response-2026-11-30]]). The running
+> order below was planned for 15 minutes together and **must be re-timed before rehearsal** (W33): the slides carry
+> the story; the live demo shows steps 1–2 and one adverse case. Also from his response: label every saved run on
+> screen as saved; show FJ-03's unconstrained and 400-invocation experiments **separately**; say "given only the
+> target test as input, pair mode constructed a reproducing pair"; keep a labelled backup video.
+
+*Original plan:* 15 minutes for presentation and demo together. The panel scores implementation progress (25),
 demo quality and robustness (15) and testing (10) largely from what it sees here.
 
 **What the panel should leave believing:** the tool tells the truth about what it established, it

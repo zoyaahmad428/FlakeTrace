@@ -93,6 +93,15 @@ endpoint is `CANDIDATE`, so "certified" is wrong; corrected in the claims ledger
 protocol and M3's log are W37. **FT011/FT017/FT022:** current artefacts (architecture, figures,
 report, poster, deck) not yet supplied — W38. **FT018:** still no session — W32.
 
+*Supervisor's response of 30 November (added 2026-12-01, M2; [[10-Final1/supervisor-response-2026-11-30]]):*
+he **recommends accepting**, each at a stated scope and still to confirm: FT003, FT004, FT010, FT005,
+FT006 and FT021 (both with revised wording), FT009 (compatibility and M1's two replays; setup clarity
+stays open) and FT007 (invocation budget). The 23 Nov compatibility risk is resolved: 29/29 committed
+bundles pass the current checker. Still open on his reading: current figures, report v2.0, poster and
+deck; FT018; FT016 and attestations; worksheet delivery; freeze, rehearsal and backup video. **New:**
+the Final is **9–10 December**, 5–7 minutes of slides then a live demo; the revised Mid PDF he has
+shows **no abstract** in its front matter (R1) — W41c.
+
 ## Decisions only the supervisor can make
 
 Tracked with their answers in [[10-Final1/supervisor-agenda]].

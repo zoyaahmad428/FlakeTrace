@@ -19,7 +19,7 @@ here.
   and the presentation accurate.**
 - The FT003/FT004/FT010 corrections are to be kept visible as regressions, and the claim described
   as bounded to the stated run rule — not proof for every subset or future stochastic outcome.
-- **Tentative FYP-1 Final: 4 December 2026** (not yet announced). Rehearse a **15-minute** group
+- **Tentative FYP-1 Final: 4 December 2026** (not yet announced). *Superseded 2026-12-01: 9–10 December, 5–7 minutes of slides then a live demo ([[10-Final1/supervisor-response-2026-11-30]]).* Rehearse a **15-minute** group
   presentation with balanced participation.
 - The 43% / conditional 68% scope figures are **our** unweighted inventory, not an approved result.
   The 60% gate needs his scope and weights decision first.
