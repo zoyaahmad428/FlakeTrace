@@ -1489,4 +1489,6 @@ empty; caught before running. **What I changed:** Got the confirmation from the 
 agreement for her page; said R6 is internal; read the diff; ran the commit myself. **Limits:** the confirmation is
 a WhatsApp message, not in the repository; the records quote it as received by M2.
 
+Added the same day: M3's worksheet delivered and accepted (FT015 `Done`) and W32 moving to Iteration 3 with the supervisor's acceptance.
+
 Ownership checkpoint: why FT009 stays `Partly` although the supervisor accepted most of it.
