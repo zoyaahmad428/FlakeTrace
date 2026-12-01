@@ -1,0 +1,26 @@
+@startuml ssd_diagnose
+!include style.iuml
+hide footbox
+title SSD-1  UC1 Diagnose an order-dependent test
+
+actor Developer as dev
+participant ":FlakeTrace" as sys
+participant "Maven & JDK" as tools
+
+dev -> sys : diagnose(project, victim, options)
+alt input accepted
+  loop until a verdict is decided or the budget is spent
+    sys -> tools : build and run a test order
+    tools --> sys : test outcomes
+    break Maven or the JVM failed
+      sys --> dev : error message, exit 1
+    end
+  end
+  sys --> dev : report(verdict, reasons, polluters), exit 0
+  opt bundle requested
+    sys --> dev : bundle folder
+  end
+else input rejected
+  sys --> dev : error message, exit 2
+end
+@enduml

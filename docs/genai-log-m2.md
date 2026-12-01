@@ -1523,3 +1523,15 @@ a role (team member, supervisor, panel), not a separate user type in the code; L
 Claude's knowledge until checked against the book.
 
 Ownership checkpoint: why the Mid's UC2–UC5 were not use cases; the difference between «include» and «extend».
+
+## 2026-12-01 — W38 diagram 2: system sequence diagrams
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** SSDs in Larman's notation. **Kept:** four SSDs (UC1–UC4), black-box system, real exit codes, UC5/UC6 as
+fragments. **Corrected:** the input rejection's position in SSD-1; unguarded `else` operands. **What I changed:** Asked
+whether an SSD is only for UC1 and what the Mid had; chose all four; approved each sketch; read the diff; ran the commit
+myself. **Limits:** SSDs show system events, not every CLI flag; exit 3 omitted by design.
+
+Ownership checkpoint: the difference between an SSD and a design sequence diagram; why the CLI and the UI share one SSD.

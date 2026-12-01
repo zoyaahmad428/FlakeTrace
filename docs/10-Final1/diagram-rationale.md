@@ -36,7 +36,25 @@ are new since the Mid (ADR-013, the web UI).
 `replay`, `runner/replay.py` `replay` · Maven & JDK `runner/order_runner.py` (`mvn`, `java`), `evidence/extract.py`
 (`javap`).
 
-## 2. System sequence diagram — Diagnose an order-dependent test
+## 2. System sequence diagrams (SSD-1 to SSD-4)
+
+`diagrams/final/ssd_diagnose.puml`, `ssd_review.puml`, `ssd_check.puml`, `ssd_replay.puml` →
+`figures/final/ssd_*.png`
+
+**Rationale.** One SSD per use case worked on in Iteration 2 (UC1–UC4), Larman's practice: the actor and
+FlakeTrace as a black box, the system events the actor sends, and what comes back, with `alt`, `loop`,
+`opt` and `break` for the real branches. Included and extending use cases sit inside their base SSD (UC5
+as `opt [bundle requested]` in SSD-1, UC6 as the schema `alt` in SSD-2). Messages are system operations,
+not screens: the CLI and the web UI raise the same events. **Changed since the Mid:** the Mid had no SSD
+(Table 1a lists one for the Mid); its only sequence diagram was a design-level one without an actor, now
+diagram 6. "options" in SSD-1 groups `--search`, `--budget-invocations`, `--policy`, `--scope`, `--seed`
+and the rest; exit 3 (a guard that should never fire, claims ledger G6) is left out.
+
+**Trace to code.** SSD-1 `runner/cli.py` `diagnose` (exit 0 report, 2 input, 1 tool failure),
+`runner/bundle.py` `write_bundle` · SSD-2 `ui/server.py` `/api/bundles`, `open_bundle`, `/api/validate`
+(`report_problem`) · SSD-3 `eval/bundle.py` `_main` (exit 0 OK, 1 problems), `ui/server.py` `check_bundle` ·
+SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool failure).
+
 ## 3. Domain model
 ## 4. Logical architecture (layers)
 ## 5. Component views per layer

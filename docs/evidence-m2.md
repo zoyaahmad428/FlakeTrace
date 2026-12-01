@@ -2240,3 +2240,13 @@ own copy of the code, not from the review's description.
 - **Trace:** every use case and actor mapped to a file/function (in `docs/10-Final1/diagram-rationale.md`).
 - **Ruling:** the PlantUML skill's reference draws «extend» as `..|>` (realization arrowhead); UML and Larman use a
   dashed open arrow from extension to base, so `..>` with the «extend» label is used.
+
+## W38 diagrams, Task 2: system sequence diagrams SSD-1 to SSD-4 (2026-12-01)
+
+- **Scope approved by M2:** one SSD per Iteration 2 use case (UC1–UC4); the Mid had none (searched the Mid
+  chapters and `docs/08-MidEval/`: no "system sequence" or "SSD").
+- **Facts checked:** `runner/cli.py` diagnose exits 0/1/2; `eval/bundle.py` `_main` exits 0/1 (2 for usage);
+  `runner/replay.py` exits 0/4/2/1; `ui/server.py` `open_bundle` verifies on open, `/api/validate` checks a local file.
+- **Lint and render:** all four exit 0. **Inspected and corrected:** SSD-1's input rejection drawn after the loop
+  (it happens before any run) → `alt [input accepted] … [input rejected]` with a tool failure as `break` inside the
+  loop; SSD-2 and SSD-3 `else` operands had no guard → guards added. Re-rendered and inspected.

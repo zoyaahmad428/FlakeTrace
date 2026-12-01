@@ -1,0 +1,15 @@
+@startuml ssd_check
+!include style.iuml
+hide footbox
+title SSD-3  UC3 Check an evidence bundle
+
+actor Reviewer as rev
+participant ":FlakeTrace" as sys
+
+rev -> sys : verify(bundle folder)
+alt checksums, schema and recount all agree
+  sys --> rev : "OK", exit 0
+else a check failed
+  sys --> rev : problems, exit 1
+end
+@enduml
