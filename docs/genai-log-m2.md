@@ -1442,3 +1442,18 @@ to land it before the 2 Dec freeze; read the diff; ran the commit myself. **Limi
 runtime evidence is built, and the older spec and plan files keep the old wording as history.
 
 Ownership checkpoint: why "replaced" overclaimed; what ADR-001's runtime agent would do and why it is not built.
+
+## 2026-12-01 — Recording the supervisor's confirmation
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3 · **Branch:** `docs/supervisor-confirmation`
+
+**Asked:** record that the supervisor confirmed his 30 Nov replies and A10 (WhatsApp, today), with R6 internal to
+us. **Kept:** agenda v5, the response note's status, action register v5 (six rows `Done`, three `Partly` with what is
+left), the feedback register line, W31, R6 in the ownership prep, and a dated boundary note on M1's page.
+**Rejected:** marking FT009, FT007/FT012 or FT019 `Done` — he kept FT009's setup clarity open, and FT012 and FT019 close
+only when report v2.0 shows them. **Wrong at first:** the edit script would have left A10's source in brackets
+empty; caught before running. **What I changed:** Got the confirmation from the supervisor myself; got M1's
+agreement for her page; said R6 is internal; read the diff; ran the commit myself. **Limits:** the confirmation is
+a WhatsApp message, not in the repository; the records quote it as received by M2.
+
+Ownership checkpoint: why FT009 stays `Partly` although the supervisor accepted most of it.
