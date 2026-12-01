@@ -1640,3 +1640,16 @@ level 1 means; asked for level 2 to be drawn; agreed the notation and tool; read
 **Limits:** only process 1 has a level 2; DFDs are not in Larman, so the notation comes from structured analysis.
 
 Ownership checkpoint: what balancing between levels means; why entities never write to stores directly.
+
+## 2026-12-02 — W38 diagram 11: deployment diagram
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml, brainstorming · **Level:**
+L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** the deployment diagram the handbook requires. **Kept:** developer machine with browser, Vite, Python, JDK and
+Docker Engine → container; GitHub with repository and Actions; node-to-node paths with protocols. **Corrected:** paths
+to artifacts, a broken label split into stray shapes, a crossing arrow. **What I changed:** Asked for a brainstorm on
+where the container goes and chose B (nested); read the diff; ran the commit myself. **Limits:** "Windows 11 or Linux"
+describes the members' machines; macOS was not tried.
+
+Ownership checkpoint: why the container sits inside the developer machine; why paths join nodes, not artifacts.

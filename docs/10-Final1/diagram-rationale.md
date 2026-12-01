@@ -329,4 +329,31 @@ Mid "evidence data flow" was an activity diagram; there was no DFD.
 · D5 `runner/budget.py`.
 
 ## 11. Deployment diagram
+
+`diagrams/final/deployment.puml` → `figures/final/deployment.png`
+
+**Text summary (alt text).** On the developer's machine, a web browser talks HTTP to the Vite dev server (Node.js),
+which serves the web UI and proxies `/api` to the HTTP backend on 127.0.0.1:8765 (Python); the backend runs the
+runner as a subprocess, and the runner starts one fresh JVM per test order (JDK 8+ and Maven, with the test harness)
+and reads and writes the project copy, records and bundles. Alternatively the same runner runs inside the pinned
+Docker container `flaketrace:w27` (Maven 3.9.9, Temurin JDK 8, Python 3) on the machine's Docker Engine, sharing only
+the bundles folder by bind mount. The machine pushes to the GitHub repository over HTTPS; a push triggers the CI jobs
+on GitHub Actions.
+
+**Rationale.** Required by the handbook (Table 1a, Maintenance phase: "Deployment Diagram"). Larman's deployment
+notation: nodes as 3-D boxes, «device» for hardware, «executionEnvironment» for software that hosts software (browser,
+Node.js, Python, JDK, Docker Engine, container, GitHub Actions), artifacts inside the nodes they are deployed on, and
+communication paths between nodes labelled with their protocol; the backend running the runner is an artifact
+dependency «subprocess». The container is nested inside Docker Engine inside the developer machine because an
+execution environment must sit on a device, and it ran on members' laptops (W27: built by M3, run by M1 on Docker
+Desktop/WSL2). The native path and the container path are **alternatives**, not used together; the container's point
+is its own pinned toolchain, independent of the host JDK. CI runs FlakeTrace's own tests, not user diagnoses. Only
+built configurations are drawn: no hosted server and no hardened sandbox (FYP-2). **Changed since the Mid:** the Mid
+report had no deployment diagram; the web UI, the Docker image and the extra CI jobs are Iteration 2 work.
+
+**Trace to code.** `ui/web/vite.config.*` (port 5174, `/api` proxy to 127.0.0.1:8765) · `ui/server.py` (`HOST`,
+`PORT = 8765`, subprocess) · `ui/start.cmd` · `runner/order_runner.py` (Maven, `java` subprocesses) ·
+`evidence/extract.py` (`javap`) · `Dockerfile` (base image, Python, entry point) · `.github/workflows/ci.yml`
+(jobs, JDK 8, Python 3.11, Node 22), `report.yml`.
+
 ## 12. Gantt, plan vs actual

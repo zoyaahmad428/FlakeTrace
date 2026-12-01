@@ -2338,3 +2338,15 @@ own copy of the code, not from the review's description.
   (about 6.0–6.4 pt), level 2 2,451 × 3,332 (about 7.7 pt). All inspected.
 - **Corrected while checking DFD rules:** an entity-to-store flow (target project → project copy) and a missing
   ranking flow (2 → 1) in level 1.
+
+## W38 diagrams, Task 11: deployment diagram (2026-12-02)
+
+- **Both skills invoked, Larman's deployment notation applied.** Facts read from `Dockerfile`, `.github/workflows/`,
+  `ui/server.py`, `ui/start.cmd`, `ui/web/vite.config`.
+- **Container placement brainstormed with M2:** options A (separate, no device — breaks the nesting rule), B (nested
+  in the developer machine), C (two diagrams); M2 chose B.
+- **Renders and fixes:** paths first drawn to artifacts, one crossing the Python node's title → paths node to node,
+  backend → runner as a «subprocess» dependency; an edit script turned `
+` into real line breaks and PlantUML drew the
+  fragments as stray actors → file rewritten; the CI trigger crossed a node title → pointed at the node. Final 2,535 ×
+  1,893 px, about 6.0 pt. Lint 0, render 0; inspected.

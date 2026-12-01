@@ -1,0 +1,41 @@
+@startuml deployment
+!include style.iuml
+skinparam nodesep 40
+skinparam ranksep 60
+
+node "Developer machine\n(Windows 11 or Linux)" <<device>> as dev {
+  node "Web browser" <<executionEnvironment>> as browser
+  node "Node.js (Vite dev server)" <<executionEnvironment>> as node {
+    artifact "web UI\n(ui/web)" as webui
+  }
+  node "Python 3.11+" <<executionEnvironment>> as py {
+    artifact "HTTP backend\n(ui/server.py)" as backend
+    artifact "runner, eval,\nevidence" as cli
+  }
+  node "JDK 8+ and Maven" <<executionEnvironment>> as jdk {
+    artifact "FtHarness\n(test harness)" as harness
+  }
+  artifact "project copy,\nrecords, bundles" as files
+  node "Docker Engine\n(Docker Desktop / WSL2)" <<executionEnvironment>> as docker {
+    node "container flaketrace:w27\nMaven 3.9.9, Temurin JDK 8, Python 3" <<executionEnvironment>> as container {
+      artifact "runner, eval,\nevidence " as ccli
+    }
+  }
+}
+
+node "GitHub" <<device>> as gh {
+  artifact "repository\n(source, committed bundles)" as repo
+  node "GitHub Actions, ubuntu-latest\nJDK 8, Python 3.11, Node 22" <<executionEnvironment>> as ci {
+    artifact "CI jobs: python-eval, fixture-build,\nrunner, evidence, ui, report" as jobs
+  }
+}
+
+browser -- node : HTTP 127.0.0.1:5174
+node -- py : HTTP /api (proxied)\n127.0.0.1:8765
+backend ..> cli : <<subprocess>>
+py -- jdk : subprocess\n(one fresh JVM per order; javap)
+py -- files : file system
+container -- files : bind mount\n(bundles)
+dev -- gh : git over HTTPS
+repo .down.> ci : push triggers
+@enduml
