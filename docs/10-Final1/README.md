@@ -10,7 +10,8 @@ at the Mid.
 
 | If you want to… | Open |
 | --- | --- |
-| **Start here (27 Nov):** the supervisor's 23 Nov review and the close-out work W36–W40 | [[10-Final1/supervisor-review-2026-11-23]] |
+| **Start here (1 Dec):** the supervisor's 30 Nov response — recommended acceptances, the new Final date and format, wording fixes (W41) | [[10-Final1/supervisor-response-2026-11-30]] |
+| The supervisor's 23 Nov review and the close-out work W36–W40 | [[10-Final1/supervisor-review-2026-11-23]] |
 | Read what the Mid said about us | [[10-Final1/mid-eval-outcome]] |
 | See every correction asked for, its owner and how it closes | [[10-Final1/feedback-register]] |
 | See the carried action register (handbook Form 10) | [[10-Final1/action-register]] |
@@ -55,7 +56,7 @@ Source: *FYP Handbook 2026, 3rd Edition* (claude.ai project, `FYP-Handbook-2026.
 | | |
 | --- | --- |
 | **Who evaluates** | A faculty **panel** plus the supervisor judge the presentation and demo. The supervisor or an examiner reviews the report |
-| **Length** | 15 minutes of presentation and demo, then the report review outside that time |
+| **Length** | **5–7 minutes of uninterrupted slides, then a live demo** (per the supervisor's 30 Nov response; the handbook's general recommendation is 15 minutes). The report is reviewed outside that time |
 | **Weight** | 50 marks, half of FYP-1: 42.5 for the demo and defence, 7.5 for the report |
 | **When** | The handbook says week 15, with the poster submitted in week 13. **Our exact dates are not confirmed** — see below |
 | **Its purpose** | An *integration readiness gate*: is the FYP-1 work good enough, understood enough and sound enough to build FYP-2 on? |
@@ -65,6 +66,10 @@ Source: *FYP Handbook 2026, 3rd Edition* (claude.ai project, `FYP-Handbook-2026.
 > around **16–20 November** and the Final falls around **30 November – 4 December**. This is an
 > estimate from the handbook's week numbers, not an announcement. **Confirm both dates from the FYP
 > Committee's notice before relying on the schedule in [[10-Final1/iteration-2-plan]].**
+>
+> **Update 2026-12-01:** the supervisor's 30 Nov response gives the announced window as **9–10 December**;
+> use the committee's group slot and submission instructions once confirmed
+> ([[10-Final1/supervisor-response-2026-11-30]]).
 
 ### Form 4 — presentation and demo (100, scaled to 42.5)
 

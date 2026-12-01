@@ -5,24 +5,25 @@ it closes only when its verifier has reproduced it ([[10-Final1/iteration-2-plan
 
 ## Waiting on you
 
-*Replaced 2026-11-27 (M2) after the supervisor's 23 Nov review
-([[10-Final1/supervisor-review-2026-11-23]]). The earlier items here (W16, W18, W19, W22
-verifications) are done and recorded in [[evidence-m1]] and [[evidence-m3]]. Work in this order;
-no calendar slots; the Final is tentatively 4 December.*
+*Replaced 2026-12-01 (M2) after the supervisor's 30 Nov response
+([[10-Final1/supervisor-response-2026-11-30]]). Done from the 27 Nov list: W37, W36 matrix and M1's repeat
+(PR #197), A5 table, M3's A6 note, the PR #177 review. **The Final is 9–10 December, 5–7 minutes of
+slides then a live demo.** Code and evidence freeze **2 December**; the report, deck and poster use the
+days after. Work in this order.*
 
 | For | What | Where | Why it matters |
 | --- | --- | --- | --- |
-| **M3** | **W37 first:** correct "five distinct" to **four** distinct adopted polluters (`SerializeWriterTest_14#test_writer_1/2/3`, `SerializeWriterTest_15#test_writer_1`; M2 recounted from the seven bundles 2026-11-27) and "certified polluter" to `CANDIDATE` in **your** files; name the scan's six relevant tests as a separate number; keep order mode's 12,817 separate. The claims ledger (E16, G9) is already corrected in this change | [[05-Testing/real-case-protocol]] (lines ~140–145), [[evidence-m3]] (append a dated correction, do not rewrite history), the result table | FT008/FT017; the supervisor named this exact mismatch |
-| **M3** | **W36:** the bundle version matrix — every committed bundle, its schema version, the checker commit that verifies it, expected vs actual, plus the malformed and tampered controls. Ask M2 for the replay column | [[evidence-m3]], `eval/bundle.py`, `eval/schema_validator.py` | FT009, his Priority 1. Never write "all bundles verify" without naming the checker |
-| **M3** | W40 (A5): a scenario table — scenario kind → case → verdict → bundle, from F1–F4, N1–N4, the two FT005 controls and FJ-03 (order and pair mode) | a new section in [[evidence-m3]] or `eval/README.md` | Panel action A5 |
-| **M3** | W29a: deliver the corrected, editable worksheet (FT015) to the supervisor and record the date | — | FT015 stays open until it is delivered |
-| **M1** | **W32 (FT018):** contact one Java/Maven/JUnit practitioner today; hold the session, or record every attempt and the blocker so the supervisor can agree a substitute | [[10-Final1/practitioner-check]] | His Priority 4; nothing has been attempted yet |
-| **M1** | **W36 check:** once M3's matrix is in, re-run your bundle reproduction **alone**, using only the fixed README, on a current (schema v3) bundle; record what was unclear, or "none" | [[evidence-m1]] | Closes your FT009 repeat |
-| **M1** | W37: check M3's FJ-03 wording — why there is no static edge (JDK `ThreadLocal.set`), and why no edge is not proof of independence | [[05-Testing/real-case-protocol]] | You own the resource interpretation |
-| **M1** | W30 poster and W29b clipped worksheet table — ask the supervisor for the poster date if it is not known | — | Both still unsupplied |
-| **M1, M3** | W40 (A6): each write a short note on the nearest existing tool to your own part and how FlakeTrace differs; cite only sources you opened | your own evidence log, then report v2 | Panel action A6; the oral will ask |
-| **All** | W38: your chapters of report v2.0, against the current build; M2 sets up the skeleton and compiles | `mid-eval-report/`, [[10-Final1/report-v2-plan]] | Not yet started; the report is assessed separately from the demo |
-| **M1, M3** | Review M2's PR #177 (the web UI for the Final demo): M3 checks the committed-evidence table reads your seven FJ-03 runs; M1 checks the runtime-evidence label matches her §3a | PR #177 | The demo runs from it |
+| **M3** | **W41 wording in your files:** A5 table opening "nine fixture scenarios" → **eight** fixture cases (12 rows = 8 fixture + 2 controls + FJ-03 in 2 modes); W39 = **five** budgeted bundles (M2's four + your seed-2 repeat); never "no bundle bytes changed" — 23 folders keep their bytes, the package-order run was regenerated; C3 wording "given only the target test as input, pair mode constructed a reproducing pair", unconstrained and 400-invocation experiments kept separate | [[07-Defense/a5-scenario-table]], [[05-Testing/real-case-protocol]], [[evidence-m3]] (W36 matrix note) | He named each of these |
+| **M3** | **W41b (FT009 setup clarity):** the bundle instructions give the fastjson checkout path, pinned checkout steps, JDK 8 and the Python command; then ask M1 to follow them once more without help | `eval/bundles/README.md` | FT009 stays open on this alone |
+| **M3** | W29a: deliver the corrected, editable worksheet (FT015) to the supervisor (via M2 is fine) and record the date | — | Still listed open in his response |
+| **M1** | **W32 (FT018), first:** log every outreach attempt with its date in the attempt log; he will accept a **Java-experienced faculty proxy** if no practitioner is reachable, but only after outreach is recorded. Report it as one workflow check naming the participant's role | [[10-Final1/practitioner-check]] | "No practitioner contact" is in his open list |
+| **M1** | **W41 wording in your files:** your FT006 real-project entry is a comparison of two narrow Surefire orders on FJ-03 (JUnit 3, per method), not evidence of class grouping — say so in [[evidence-m1]] and anywhere you describe it | [[evidence-m1]] | He flagged "including on real FJ-03" as an overstatement |
+| **M1** | W41b check: once M3 fixes the bundle README, follow it once more without help and record that no clarification was needed (or what was) | [[evidence-m1]] | Closes FT009's setup clarity |
+| **M1** | W40 (A6): your nearest-baseline note — the third of three | `docs/07-Defense/` | He counts two of three |
+| **M1** | W30 poster and W29b clipped worksheet table (FT016: check it in the actual export) | — | Both in his open list |
+| **All** | W38: your report v2.0 chapters against the frozen build; W41c abstract 50–125 words in the rendered PDF's front matter (M2 edits, M1 checks) | `mid-eval-report/` | Report not yet assessed; the revised Mid PDF he has shows no abstract |
+| **All** | W33: rehearse 5–7 minutes of slides + live demo, each member presenting their own part; labelled backup video | [[10-Final1/demo-plan]] | New format |
+| **All** | R6: prepare a short explanation of your own work and one small change, for the next supervision meeting | [[10-Final1/ownership-prep]] | He will observe it there |
 
 ## Changes, newest first
 

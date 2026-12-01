@@ -1,10 +1,39 @@
 # Agenda for the next supervision meeting
 
-*v3 · 2026-11-27 (v2 2026-11-21, v1 2026-11-13) · Status: questions prepared, **no answers yet**; v3
+*v4 · 2026-12-01 (v3 2026-11-27, v2 2026-11-21, v1 2026-11-13) · Status: the supervisor's **suggested replies
+of 30 Nov recorded below, each still to confirm**; no confirmed answer yet. v3
 adds what the 23 Nov review already indicates and narrows the meeting to the open questions. Write each answer here
 with the date, in the supervisor's words where possible. An answer recorded here is the approval record
 the handbook's change control asks for. v2 (M2, W31): what changed since v1, one stale question
 corrected, the real-case ranking question added (§9), commitments ticked only where the item exists.*
+
+## v4 (2026-12-01, M2): the supervisor's suggested replies of 30 November
+
+Source: his "FlakeTrace response review" of 30 Nov ([[10-Final1/supervisor-response-2026-11-30]]),
+replying box by box to our 28 Nov response. **He calls these suggested replies for his own adoption
+or amendment.** Ask him to confirm each in one line; then change "to confirm" to "confirmed" with
+the date. Until then none is an approval record.
+
+| Box | His suggested reply (30 Nov), summarised | State |
+| --- | --- | --- |
+| **C1** Final date | Announced window **9–10 December**; **5–7 minutes of uninterrupted slides, then a live demo**; use the committee's group slot and submission instructions when confirmed; keep a labelled backup video | to confirm |
+| **C2** bounded verdict claim | Agree; state the run count, configured threshold, clean-alone and deletion conditions and the supported static overlap; a reproducible sequence without an edge can be `CANDIDATE` when the other conditions permit | to confirm |
+| **C3** FJ-03 claim | Agree, narrowly: "given only the target test as input, pair mode constructed a reproducing pair"; show the unconstrained and 400-invocation experiments separately; label saved runs on screen | to confirm |
+| **C4** second project | Keep the second project and held-out evaluation in FYP-2 under the working plan; a contrary panel direction takes precedence | to confirm |
+| **D1** scope and weights | Bring the **approved scope**, map each committed item to current evidence and a delivery stage; confirm the denominator and weights before judging the 60% gate; the 68% stays a planning value | to confirm — **action: bring the approved scope document** |
+| **D2–D3** resource boundary, static-only | Accept static fields and system properties as the **demonstrated FYP-1 boundary for trusted projects**; keep filesystem and runtime work visible; confirm whether the approved scope already stages them; seek approval if staging changes an approved obligation | to confirm |
+| **D4** pair mode, Form 12 | Pair mode is an explicit optional execution mode within diagnosis, subject to the approved scope; record its rationale and evidence; formal change control only if a deferral materially changes approved deliverables or a controlled change is issued (Handbook Form 12, p. 45) | to confirm |
+| **D5** trusted projects only | Accept for the FYP-1 demo if appropriate for the approved scope; state the before/after hash boundary (around a diagnosis, `target/` and `.git/` excluded) and the fresh-JVM limits; keep the committed security work visible for its later stage | to confirm |
+| **D6** FT018 | Use the existing task with a practitioner if available; otherwise record outreach and the blocker, and he may approve a **Java-experienced faculty proxy**; report it as one workflow check naming the participant's role | to confirm — **action: M1 logs outreach** |
+| **R1** abstract | Identify the exact PDF the panel saw: in the revised Mid PDF he has, printed page vii is Acknowledgments and the front matter has no abstract; our 188-word claim may refer to another build. Put the abstract in the rendered Final PDF and check its page | to confirm — **action: W41c** |
+| **R2** abstract length | **50–125 words** (Handbook p. 20) unless newer committee instructions say otherwise | to confirm |
+| **R3** template | Verify the rendered structure, pagination, repeated lists and required front matter against the prescribed template; keep legitimate template conventions, fix real export defects | to confirm |
+| **R4** deadlines, submission | Confirm poster and report deadlines and channels from the committee; send the editable corrected worksheet and signed report as applicable; check the FT016 table in the actual export | to confirm |
+| **R5** panel sheet | Share the authentic proposal result sheet if available; until then mark A1–A6 as **team transcriptions** | to confirm |
+| **R6** ownership | At the next supervision meeting: a short owned-work explanation and one small change discussion per member, and how each validated tool-assisted work; appointment to be confirmed separately | to confirm — **action: book the meeting** |
+
+**Technical corrections he recommends accepting** (FT003, FT004, FT010, FT005, FT006, FT021, FT009,
+FT007, each at a stated scope): recorded in [[10-Final1/action-register]]; still to confirm.
 
 ## v3 (2026-11-27, M2): after the supervisor's review of 23 November
 

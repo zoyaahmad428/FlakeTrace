@@ -19,6 +19,11 @@ budget and ranking → one real case. Paperwork with hard dates runs alongside.
 > **Update 2026-11-27:** the supervisor's review of 23 November gives the Final as **4 December,
 > tentative and unannounced**. Remaining work is the close-out W36–W40 below
 > ([[10-Final1/supervisor-review-2026-11-23]]).
+>
+> **Update 2026-12-01:** the supervisor's 30 Nov response gives the Final as **9–10 December** (announced
+> window), format **5–7 minutes of uninterrupted slides, then a live demo**. Code and evidence still freeze
+> on **2 December**; the extra days are for the report, deck and rehearsal. New package **W41** below
+> ([[10-Final1/supervisor-response-2026-11-30]]).
 
 ---
 
@@ -91,10 +96,19 @@ tentative Final, 4 December; aim to freeze (W33) two days before it.*
 | **W39** | **Budget on the real case (M-2, FT007).** FJ-03 pair mode under one stated limit (e.g. `--budget-invocations 400`): `original` and two or three `random` seeds, each with a bundle. Expected from the unconstrained runs, **not yet run**: `original` (798 needed) stops `BUDGET_EXHAUSTED`; seeds that needed 76–258 reach `CANDIDATE` *Run 2026-11-27 (M2): FJ-03 pair mode, package scope, `--budget-invocations 400` (reserve 60): **`original` → `UNRESOLVED (BUDGET_EXHAUSTED)`** after 170 of 524 pairs, 360 of 400 spent, nothing blamed; **random seeds 1, 2, 3 → `CANDIDATE`** at **76, 184, 258** invocations (`SerializeWriterTest_14#test_writer_1`, `#test_writer_2`, `#test_writer_3`; 20/20, alone 0/20); four bundles committed (`verify` OK, `tool.dirty: false`, tool commit `bfb2f93`), M3's agreement to commit into `eval/bundles/` recorded. **M3's repeat done 2026-11-27**: `random` seed 2 re-run under the same `--budget-invocations 400`, same real fastjson checkout, same pinned JDK 8 -- `CANDIDATE`, `SerializeWriterTest_14#test_writer_2`, 184 of 400 invocations, 61 of 524 pairs, **identical** to M2's own recorded result. Bundle `eval/bundles/20261127T130117Z-...`, `verify` OK. Added to the real-case-protocol.md budgeted-run table* | M2 | M3 repeats one run and adds them to the W37 table | — | Bundles committed and verified; result table updated; claim G8 names the real-case run |
 | **W40** | **Written answers for panel actions A4, A5, A6.** A4: one page, "what is isolated and how sure we are" — the minimal sequence with deletion evidence; the resource only as static overlap; resource confirmation is FYP-2 (ADR-015). A5: a scenario table — each scenario kind → case → verdict → bundle, from cases that already exist. A6: each member writes the nearest existing tool to their own part and how FlakeTrace differs, citing only sources they opened *A4 (M2, 2026-11-27): [[07-Defense/a4-isolation]] written, worked on F3; the UI's Diagnosis step now shows each deletion check, so demo step 2 shows A4 on F3. **M1 checked and corrected the resource part 2026-11-28** ([[evidence-m1]])* *A6, M2's note (2026-11-27, draft): [[07-Defense/a6-baseline-m2]]* *A5 (M3, 2026-11-27): [[07-Defense/a5-scenario-table]] written -- 12 rows (F1-F4, N1-N4, the two FT005 controls, FJ-03 order and pair mode), existing evidence only, every bundle re-verified before citing it. The two FT005 controls have no bundle (run before Interface 8 existed) -- said so, not invented* *A6, M3's note (2026-11-27, draft): [[07-Defense/a6-baseline-m3]] -- the certification/Wilson-interval basis for the verdict layer, not a flaky-test tool; cites only [20] and [21], the two sources the member confirmed opening (asked directly, not assumed). M1's note: not yet* | A4 M2 + M1; A5 M3; A6 each member | Another member reads each against the evidence | — | Linked from [[10-Final1/action-register]] rows A4–A6; used in report v2 |
 
+**After the supervisor's 30 November response · added 2026-12-01** ([[10-Final1/supervisor-response-2026-11-30]]).
+Proposed by M2; M1 and M3 confirm by approving the PR.
+
+| WP | Work | Owner | Verifier | Done when |
+| --- | --- | --- | --- | --- |
+| **W41** | **Bounded wording everywhere we speak** (report, deck, poster, demo script, A-notes): FT004 "needed under the repeated-removal rule"; FT006 class grouping shown on the **fixture** (FJ-03 is JUnit 3, per method; two narrow Surefire orders); FT021 hashes **around a diagnosis**, top-level `target/` and `.git/` excluded, never "before and after each run"; FT009 23 bundles keep their bytes, the package-order run was regenerated; FT007 unit = test-method invocations, quote the report's spent amount; C3 "given only the target test as input, pair mode constructed a reproducing pair", unconstrained and 400-invocation experiments shown separately; A5 "**eight** fixture cases"; W39 **five** budgeted bundles; any PR count names its subset (24 merged PRs 23 Nov → `0be72a5`) | All; M2 deck and demo; M3 A5 table, protocol, bundle README; M1 her evidence wording | Another member reads each against the table in [[10-Final1/supervisor-response-2026-11-30]] | A search of the report, deck and poster for each old phrase finds none |
+| **W41b** | **FT009 setup clarity:** the bundle instructions give the fastjson checkout path, the pinned checkout steps, JDK 8 and the Python command, so a member can follow them without help | M3 (`eval/bundles/README.md`); M2 replay steps | M1 follows them once more without help | M1's record shows no clarification needed |
+| **W41c** | **Abstract (R1/R2):** 50–125 words, present in the rendered Final PDF's front matter; check its printed page | Report editor M2; M1 checks | M3 | The PDF shows it; page recorded |
+
 Still open from above and part of the close-out: **W32** (FT018 practitioner session, or the
 documented attempts and an agreed substitute), **W29a** (FT013–FT015: signatures, declarations,
 deliver the corrected worksheet), **W33** (freeze, tag `final1-v1`, 15-minute rehearsal with each
-member presenting their own part, labelled backup recording). The supervisor asked that no broad
+member presenting their own part, labelled backup recording; **since 1 Dec: 5–7 minutes of slides, then a live demo**). The supervisor asked that no broad
 new algorithm or compulsory second real project be added before the Final.
 
 ## The critical path

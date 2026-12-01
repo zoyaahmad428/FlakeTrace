@@ -1412,3 +1412,19 @@ in.*
 
 Ownership checkpoint: what iFixFlakies' Minimizer does and does not do that my runner does; why we cannot claim to be
 cheaper than it or RankF.
+
+## 2026-12-01 — Recording the supervisor's 30 Nov response
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3 · **Branch:** `docs/supervisor-response-2026-11-30`
+
+**Asked:** update the repository with the supervisor's response to our 28 Nov reply. **Kept:** a note summarising
+his response ([[10-Final1/supervisor-response-2026-11-30]]); agenda v4 with his suggested reply per box, each "to
+confirm"; his recommended dispositions on FT003–FT010, FT021 and FT007 in the action register (none moved to Done);
+a feedback-register paragraph; W41/W41b/W41c in the plan; the new Final date and format in the Final1 README,
+the plan and the demo plan; a new "Waiting on you" list for M1 and M3. **Rejected:** editing M1's and M3's own
+files (the A5 table, the protocol, the bundle README, their evidence logs) — left as handover items; copying his
+document into the repository. **Wrong at first:** one anchor text did not match and the edit stopped before
+writing anything; corrected. **What I changed:** *to fill in.*
+
+Ownership checkpoint: why FJ-03 is not evidence of class grouping (JUnit 3 runs per method); what the integrity
+hash actually covers (around a diagnosis, top-level `target/` and `.git/` excluded).

@@ -2132,3 +2132,14 @@ own copy of the code, not from the review's description.
   real committed bundles (F3 → two `NEEDED` lines; FJ-03 → the one-polluter alone-check line; a budget-cut `NOT_RUN` and a
   round-2 line; none for an unresolved report) → 4 failures. After: `npx vitest run` → `Tests 61 passed`;
   `npx tsc --noEmit` → exit 0 (unpiped); `npx vite build` → built. **Not clicked in a browser** (W33 rehearsal).
+
+## Recording the supervisor's 30 Nov response (2026-12-01)
+
+- **Requirement:** record his response to our 28 Nov reply ([[10-Final1/supervisor-response-2026-11-30]]):
+  recommended acceptances, the new Final date and format, the wording he found wrong.
+- **His 29/29 and 24 v2 + 5 v3 figures, checked on `main` `17a0fe0`:**
+  `python3 -m unittest eval.tests.test_committed_bundles` → `Ran 2 tests in 1.920s OK`; 29 bundle folders in
+  `eval/bundles/`; 5 `report.json` files with `"schema_version": 3` (Linux, Python 3).
+- **Not checked by me:** his "24 merged PRs" count between 23 Nov and `0be72a5`, and his reading of the revised Mid
+  PDF's front matter (R1). Both recorded as his findings, to check before we quote them.
+- **Not run:** any Java/Maven command (documentation change only).
