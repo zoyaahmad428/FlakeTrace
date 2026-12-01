@@ -2143,3 +2143,13 @@ own copy of the code, not from the review's description.
 - **Not checked by me:** his "24 merged PRs" count between 23 Nov and `0be72a5`, and his reading of the revised Mid
   PDF's front matter (R1). Both recorded as his findings, to check before we quote them.
 - **Not run:** any Java/Maven command (documentation change only).
+
+## The UI's runtime-evidence label, from M1's A4 note (2026-12-01)
+
+- **Requirement:** M1's note in [[evidence-m1]] (A4 check, #194): the label in `ui/web/src/lib/labels.ts` said
+  "ADR-001's fallback replaced by ADR-015's spike"; `docs/04-Implementation/evidence-collector.md` §3a says ADR-015 was
+  accepted **instead**, as a spike, and neither is built.
+- **Test first:** expected wording changed in `labels.test.ts` → `npx vitest run src/lib/labels.test.ts` →
+  `Tests 1 failed | 3 passed (4)` (the wording test, as predicted).
+- **After:** `npx vitest run` → `Tests 61 passed (61)`; `npx tsc --noEmit` → exit 0; `npx vite build` → built.
+- **Not done:** not clicked in a browser (W33 rehearsal).
