@@ -31,6 +31,18 @@ class SystemProperty <<datatype>> {
   +key : String
 }
 
+class RunCounts <<datatype>> {
+  +n : Integer
+  +passed : Integer
+  +matched : Integer
+  +other : Integer
+  +infra : Integer
+}
+class RunTallyWithInterval <<datatype>> {
+  +confidence : Real
+  +lower : Real
+  +upper : Real
+}
 }
 
 package "Enumerations" {
@@ -60,6 +72,7 @@ enum Phase <<enumeration>>
 
 }
 
+RunCounts <|-- RunTallyWithInterval
 SharedResource <|-- StaticField
 SharedResource <|-- SystemProperty
 @enduml

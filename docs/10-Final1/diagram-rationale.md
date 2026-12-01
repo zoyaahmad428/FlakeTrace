@@ -10,7 +10,7 @@ kept in `diagrams/mid/` and `figures/mid/`.*
 
 `diagrams/final/use_cases.puml` → `figures/final/use_cases.png`
 
-**Text summary (alt text).** Use case diagram: a Developer diagnoses an order-dependent test (optionally packaging the evidence as a bundle) and reviews the report; a Reviewer reviews reports (each validated against the schema), checks bundles and replays them; Maven & JDK support diagnosis and replay.
+**Text summary (alt text).** Use case diagram: a Developer diagnoses an order-dependent test (optionally packaging the evidence as a bundle, at UC1's extension point "bundle requested") and reviews the report; a Reviewer reviews reports (each validated against the schema), checks bundles and replays them; Maven & JDK support diagnosis and replay.
 
 **Rationale.** The diagram shows who uses FlakeTrace and for which goal, as Larman draws it: user-goal use
 cases inside the system boundary, primary actors on the left, the supporting system (Maven & JDK) on the
@@ -112,14 +112,15 @@ Evidence bundle, Execution record: `runner/bundle.py`, `runner/recording.py`.
 Application (diagnosis, replay, bundle check) above Domain (search, minimisation, deletion checks, verification,
 budget and policy, outcome decision, report assembly, evidence extraction, core test model) above Technical
 services (test execution, recording, workspace and integrity, bundle storage, schema validation) above the
-external tools (Maven, JVM, javap). Dependencies point down; two point up and are labelled.
+external tools (Maven, JVM, javap). Dependencies point down, drawn with right-angle lines; two point up and are
+marked (a) Replay → Command-line interface and (b) Report assembly → Diagnosis.
 
 **Rationale.** Larman's logical architecture: layers as UML packages, each using only layers below it (relaxed
 layering, so the UI may use Domain and Technical services directly). Major packages only; their sub-components
 are diagram 5. The web UI never imports Python code: the HTTP backend runs the command line as a subprocess
 (ADR-009), so the CLI is the single authority. Every dependency drawn was read from the modules' `import`
 statements. **Two known deviations**, shown and kept for FYP-2 rather than refactored a day before the freeze:
-Replay uses three helpers from the command-line interface (`runner/replay.py` imports `runner/cli.py`), and Report
+(a) Replay uses three helpers from the command-line interface (`runner/replay.py` imports `runner/cli.py`), and (b) Report
 assembly uses the `DiagnosisRuns` type from Diagnosis (`eval/report.py` imports `runner/diagnose.py`). The CLI also
 does some application work itself (assembling the report). **Changed since the Mid:** the Mid architecture was a
 flat component diagram mixing built and planned parts (dynamic evidence, evidence store, repair modules); it is
@@ -261,18 +262,20 @@ and budget CANDIDATE reasons are new (ADR-010, ADR-011, ADR-014, FT003, FT010).
 
 **Text summary (alt text).** *9a:* a Report (schema version 3) names the victim, polluters, original and reduced
 orders, the shared resource and code locations, how the failure was reproduced, the outcome and its reasons and
-limitations; it is composed of two run tallies with intervals (reproduction, victim alone), resource edges, deletion
-checks (each with optional run counts), an optional failure signature, the source-integrity result, and optional
+limitations; it holds two run tallies with intervals as attributes (reproduction, victim alone) and is composed of resource
+edges, deletion checks (each with optional run counts as an attribute), an optional failure signature, the source-integrity result, and optional
 assurance levels, budget account and order exploration. *9b:* the value types (test id, code location, candidate
-count, and a shared resource that is a static field or a system property) and the enumerations the attributes use.
+count, run counts and run counts with an interval, and a shared resource that is a static field or a system property) and the enumerations the attributes use.
 
 **Rationale.** Larman's design class diagram for the report contract (`eval/schema/report.schema.json`, v3): typed
-attributes with multiplicities, navigable associations named by their JSON field, «datatype» for small values used in
-several places (shown as attribute types, not lines), «enumeration» for the closed value sets, and generalization for
+attributes with multiplicities, navigable associations named by their JSON field, «datatype» for pure values (no identity of their own: test id, code location, candidate count, run counts and the
+tally with an interval), shown as attribute types, not lines (Larman: relate classes by association, but data-type
+values are attributes), «enumeration» for the closed value sets, and generalization for
 the schema's `oneOf` choices (shared resource; run counts with and without an interval). Composition is used for
 every nested object because a nested JSON object exists only inside its report document, Larman's bound-lifetime
-rule. Split into structure (9a) and types (9b) because together they printed at about 5.8 pt; apart, about 6.4 and
-6.9 pt. Enumerations already drawn elsewhere, or long, show their name only; their values are below. **Changed since
+rule. Split into structure (9a) and types (9b) because together they printed at about 5.8 pt. Report is drawn on top with
+every part below it (M2's request in the final review), about 7.9 pt; 9b about 6.0 pt. Every attribute is marked `+`:
+these are public report fields, and Larman reads an unmarked attribute as private. Enumerations already drawn elsewhere, or long, show their name only; their values are below. **Changed since
 the Mid:** schema v2 had no `deletion_checks`, `reproduced_by`, `budget`, `order_exploration` or `assurance`; the Mid
 model also used aggregation, which is gone. The assurance deletion level is a different type from a deletion check's
 status (found by checking the schema while drawing).
@@ -395,7 +398,10 @@ uml-and-software-architecture-visualization and plantuml skills' checks. Changes
 | 9a, 9b data model | No visibility shown: in Larman's DCD convention an attribute without a mark reads as private, but these are public report fields (JSON keys, dataclass fields) | `+` on every attribute, printed as text (`classAttributeIconSize 0`); enumeration values unmarked |
 | 6a, 6b design sequence | 6b began with an activation and no incoming message; titles instead of UML frames | Frames `sd diagnose` and `sd Diagnosis steps`; 6b has a found message `diagnose(...)` in and returns `runs`, matching 6a's `ref` |
 | 5a, 5b components | «secondary» is an actor stereotype, used on components | «external» on Maven & JDK and javap |
-| 3 domain model, 4 logical architecture | Print at 5.4 and 5.6 pt on a portrait page (below the 6 pt rule); a larger font broke both approved layouts | Unchanged; **placed on a landscape page in the report** (about 7.8 and 8.0 pt) |
+| 3 domain model | Prints at 5.4 pt on a portrait page (below the 6 pt rule); a larger font broke the approved layout | Unchanged; **placed on a landscape page in the report** (about 7.8 pt) |
+| 4 logical architecture | Curved dependency lines overlapped (M2); 5.6 pt portrait | Right-angle lines; the two upward dependencies marked (a) and (b), explained in the text; the "runs as subprocess" label dropped (shown in diagram 11); 6.5 pt portrait |
+| 9a data model | Report on the left with nine links fanning out (M2: put Report on top); two parallel links overprinted their role names | Report on top; the two pure-value types become typed attributes and move to 9b (Larman's data-type rule); 7.9 pt |
+| 1 use cases | UC5's «extend» named no extension point in UC1 | UC1 shows the extension point "bundle requested" (`--bundle`) |
 
 Checked and unchanged: no aggregation; each composition justified; the domain model has no visibility, types or
 methods (Larman: conceptual classes); every SSD and design sequence starts from the actor or a found message; every

@@ -8,7 +8,11 @@ actor Reviewer as rev
 actor "Maven & JDK" as tools <<secondary>>
 
 rectangle FlakeTrace {
-  usecase "UC1 Diagnose an\norder-dependent test" as UC1
+  usecase UC1 as "UC1 Diagnose an
+order-dependent test
+--
+extension points
+bundle requested"
   usecase "UC5 Package the\nevidence as a bundle" as UC5
   usecase "UC2 Review a\ndiagnosis report" as UC2
   usecase "UC6 Validate the report\nagainst the schema" as UC6

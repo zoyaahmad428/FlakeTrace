@@ -1,5 +1,8 @@
 @startuml logical_architecture
 !include style.iuml
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
 top to bottom direction
 skinparam ranksep 55
 
@@ -65,7 +68,7 @@ package "External" as EXT {
 }
 
 WebUI .right.> Backend : HTTP
-Backend .right.> CLI : runs as subprocess
+Backend .right.> CLI
 UI .down.> APP
 APP .down.> DOM
 DOM .down.> TS
@@ -75,8 +78,8 @@ UI ..> TS
 APP ..> TS
 Evid ..> Javap
 
-Replay ..> CLI : uses helpers
-ReportA ..> Diag : uses DiagnosisRuns
+Replay ..> CLI : (a)
+ReportA ..> Diag : (b)
 
 Diag -[hidden]right- Replay
 Replay -[hidden]right- Check

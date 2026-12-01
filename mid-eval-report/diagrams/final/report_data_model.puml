@@ -3,9 +3,8 @@
 skinparam classAttributeIconSize 0
 hide empty methods
 hide empty members
-skinparam nodesep 40
+skinparam nodesep 25
 skinparam ranksep 120
-left to right direction
 
 class Report {
   +schema_version : Integer = 3
@@ -19,45 +18,40 @@ class Report {
   +reproduced_by : ReproducedBy [0..1]
   +instrumentation_level : String = "static-only"
   +execution_record_reference : String
+  +reproduction : RunTallyWithInterval
+  +victim_alone : RunTallyWithInterval
   +outcome : Outcome
   +unresolved_reason : UnresolvedReason [0..1]
   +candidate_reasons : CandidateReason [*]
   +limitations : String [*]
 }
 
-class RunCounts {
-  +n : Integer
-  +passed : Integer
-  +matched : Integer
-  +other : Integer
-  +infra : Integer
-}
-class RunTallyWithInterval {
-  +confidence : Real
-  +lower : Real
-  +upper : Real
-}
 class ResourceEdge {
   +shared_resource : SharedResource
   +polluter_write_location : CodeLocation
   +victim_read_location : CodeLocation
   +depth : Integer [0..1]
 }
-class DeletionCheck {
-  +removed : TestId
-  +status : DeletionStatus
-  +source : DeletionSource
-  +round : Integer
-}
+
 class FailureSignature {
   +exception_type : String
   +message : String [0..1]
   +stack_trace : String
 }
+
+class DeletionCheck {
+  +removed : TestId
+  +status : DeletionStatus
+  +source : DeletionSource
+  +round : Integer
+  +runs : RunCounts [0..1]
+}
+
 class SourceIntegrity {
   +passed : Boolean
   +details : String
 }
+
 class Assurance {
   +sequence.reproduces : Established
   +sequence.passes_alone : Established
@@ -65,6 +59,7 @@ class Assurance {
   +resource.level : ResourceLevel
   +resource.mechanism : Mechanism
 }
+
 class BudgetAccount {
   +limit_invocations : Integer [0..1]
   +limit_seconds : Real [0..1]
@@ -78,6 +73,7 @@ class BudgetAccount {
   +exhausted_phase : String [0..1]
   +candidates : CandidateCount
 }
+
 class OrderExploration {
   +order_given : Boolean
   +shuffled_orders_tried : Integer
@@ -87,18 +83,12 @@ class OrderExploration {
   +infrastructure_failures : Integer
 }
 
-RunCounts <|-- RunTallyWithInterval
-
-' composition: a nested JSON object exists only inside its report document
-Report *--> "1 reproduction" RunTallyWithInterval
-' composition: a nested JSON object exists only inside its report document
-Report *--> "1 victim_alone" RunTallyWithInterval
 ' composition: a nested JSON object exists only inside its report document
 Report *--> "0..* resource_edges" ResourceEdge
 ' composition: a nested JSON object exists only inside its report document
-Report *--> "0..* deletion_checks" DeletionCheck
-' composition: a nested JSON object exists only inside its report document
 Report *--> "0..1 failure_signature" FailureSignature
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..* deletion_checks" DeletionCheck
 ' composition: a nested JSON object exists only inside its report document
 Report *--> "1 source_integrity" SourceIntegrity
 ' composition: a nested JSON object exists only inside its report document
@@ -107,6 +97,7 @@ Report *--> "0..1 assurance" Assurance
 Report *--> "0..1 budget" BudgetAccount
 ' composition: a nested JSON object exists only inside its report document
 Report *--> "0..1 order_exploration" OrderExploration
-' composition: a nested JSON object exists only inside its deletion check
-DeletionCheck *--> "0..1 runs" RunCounts
+ResourceEdge -[hidden]down- Assurance
+FailureSignature -[hidden]down- BudgetAccount
+SourceIntegrity -[hidden]down- OrderExploration
 @enduml

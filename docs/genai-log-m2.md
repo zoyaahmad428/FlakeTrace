@@ -1680,3 +1680,8 @@ instead. **What I changed:** asked for visibility to be checked under Larman's r
 placement. **Limits:** Larman's conventions are applied from memory; checked against the book by M2.
 
 Ownership checkpoint: why an unmarked attribute reads as private in Larman; what a found message is.
+
+**Follow-up (2026-12-02):** I pointed out overlapping lines in the logical architecture, asked for Report on top in
+9a, and refused to defer UC5's missing extension point. Kept: right-angle lines with (a)/(b) markers; Report on top
+with the two tally types as data-type attributes (I chose it over keeping the old layout); the UC1 extension point.
+Rejected: a DOT redraw and several layouts that overprinted labels.

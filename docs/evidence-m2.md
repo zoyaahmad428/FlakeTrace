@@ -2374,3 +2374,8 @@ own copy of the code, not from the review's description.
   dependencies), so the edit was removed; landscape placement gives about 7.8 and 8.0 pt.
 - **Fixes:** visibility `+` in 9a/9b (6.3 and 6.8 pt), `sd` frames and a found message in 6a/6b (7.0 and 6.1 pt),
   «external» in 5a/5b. Each re-rendered and inspected.
+- **Follow-up from M2 (same day):** logical architecture with right-angle lines (`skinparam linetype ortho`), upward
+  dependencies marked (a)/(b), 6.5 pt portrait (three other layouts tried in scratch: re-ordered hidden links stacked
+  layers side by side at 3.5-5.3 pt; a Graphviz DOT version reordered packages). 9a with Report on top: seven
+  layouts tried; kept the one where the two pure-value tally types are attributes, 7.9 pt, 9b 6.0 pt. UC1 gains its
+  extension point. Each rendered one file at a time; lint exit 0.
