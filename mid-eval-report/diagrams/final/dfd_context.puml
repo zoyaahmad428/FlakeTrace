@@ -1,0 +1,21 @@
+@startdot dfd_context
+digraph dfd_context {
+  graph [dpi=200, rankdir=LR, fontname="Helvetica", nodesep=0.6, ranksep=1.2];
+  node  [fontname="Helvetica", fontsize=12, color=black];
+  edge  [fontname="Helvetica", fontsize=11, color=black];
+
+  dev   [shape=box, label="Developer"];
+  rev   [shape=box, label="Reviewer"];
+  proj  [shape=box, label="Target project"];
+  tools [shape=box, label="Maven & JDK"];
+  sys   [shape=circle, width=1.6, fixedsize=true, label="0\nFlakeTrace"];
+
+  dev  -> sys  [label="project, victim, options"];
+  sys  -> dev  [label="report, verdict, bundle"];
+  rev  -> sys  [label="bundle, checkout"];
+  sys  -> rev  [label="check result, comparison"];
+  proj -> sys  [label="source, tests"];
+  sys  -> tools [label="build and run requests"];
+  tools -> sys [label="test outcomes,\nbytecode listing"];
+}
+@enddot

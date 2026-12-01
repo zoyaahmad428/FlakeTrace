@@ -294,6 +294,39 @@ status (found by checking the schema while drawing).
 `runTallyWithInterval`, `sharedResource`, `resourceEdge`, `deletionCheck`, `failureSignature`, `orderExploration`,
 `budgetAccount`, `assurance`); `eval/report.py` `assemble_report`.
 
-## 10. Data flow diagram (context and level 1)
+## 10. Data flow diagrams (context, level 1, level 2 of process 1)
+
+`diagrams/final/dfd_context.puml`, `dfd_level1.puml`, `dfd_level2_diagnose.puml` → `figures/final/dfd_*.png`
+
+**Text summary (alt text).** *Context:* FlakeTrace receives a project, victim and options from the Developer, a
+bundle and checkout from a Reviewer, and source and tests from the target project; it sends build and run requests
+to Maven & JDK and receives test outcomes and bytecode listings; it returns a report, verdict and bundle to the
+Developer and a check result or comparison to the Reviewer. *Level 1:* six processes (diagnose, extract resource
+evidence, assemble report and decide, package bundle, check bundle, replay bundle) and four stores (execution records,
+reports, evidence bundles, project copy). *Level 2:* "Diagnose" opened into eight sub-processes: prepare workspace and
+discover tests, reproduce the failure, check the victim alone, search for polluters, shrink, check each kept test by
+removal, repeat the kept sequence, and run test orders, which alone talks to Maven & JDK, the execution records and
+the budget ledger.
+
+**Rationale.** Requested by the co-supervisor and listed in the handbook's Table 1a. DFDs are not UML and not in
+Larman (an object-oriented text), so the notation is stated: **Yourdon/DeMarco** — processes as numbered circles,
+external entities as rectangles, data stores as two parallel lines with an ID, every flow labelled with its data.
+Request/reply pairs are drawn as Yourdon **dialogue flows** (one two-headed arrow labelled with both data names).
+Levels balance: the external flows of the context diagram reappear at level 1, and process 1's flows at level 2
+(neighbouring processes 2 and 3 drawn dashed as off-page context). D5 (budget ledger) is local to process 1, so it
+first appears at level 2. Only process 1 has a level 2; the others each do one thing, and the control flow inside
+process 1 is also diagram 7. Two errors in the first level-1 sketch were corrected while checking the DFD rules: a
+flow from the target project straight into a store (entities may not write to stores; it now passes through process
+1), and the missing candidate-ranking flow from process 2 to 1 (`--policy ranked`), without which level 2 would not
+balance. Drawn as Graphviz DOT inside PlantUML because PlantUML has no DFD shapes. **Changed since the Mid:** the
+Mid "evidence data flow" was an activity diagram; there was no DFD.
+
+**Trace to code.** 1 `runner/diagnose.py` (1.1 workspace copy, `prepare_runner`; 1.2 `reproduce`, shuffles,
+`find_pair`; 1.3 `repeat` alone; 1.4 `find_polluter`; 1.5 `ddmin`; 1.6 `check_deletions`; 1.7 `repeat`; 1.8
+`BudgetedRunner` → `RecordingRunner` → `OrderRunner`) · 2 `evidence/extract.py` (`analyse_pair`, `rank_candidates`,
+`javap`) · 3 `eval/report.py`, `eval/outcome.py` · 4 `runner/bundle.py` `write_bundle` · 5 `eval/bundle.py` ·
+6 `runner/replay.py` · D1 `runner/recording.py` · D2 `*.report.json` · D3 `eval/bundles/` · D4 `runner/workspace.py`
+· D5 `runner/budget.py`.
+
 ## 11. Deployment diagram
 ## 12. Gantt, plan vs actual

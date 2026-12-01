@@ -2324,3 +2324,17 @@ own copy of the code, not from the review's description.
   (types), long enumerations names-only with values in the rationale; (4) a label touching *Report* → wider spacing;
   (5) `"* resource_edges"` rendered as a bullet → `0..*`. Final: 9a 2,348 × 2,144 px (about 6.4 pt), 9b 2,197 ×
   702 px (about 6.9 pt). Lint 0, render 0; both inspected.
+
+## W38 diagrams, Task 10: data flow diagrams, context, level 1, level 2 (2026-12-02)
+
+- **Both skills invoked.** Notation chosen and approved: Yourdon/DeMarco; level 2 of process 1 added at M2's request.
+  PlantUML has no DFD shapes (its type list) → Graphviz DOT inside PlantUML (`@startdot`).
+- **Lint change, test first:** `test_dot_diagram_needs_no_style_include` failed first (8 tests, 1 failure), passed after
+  the change; a second case (`@startdot <name>`) failed, then passed after matching the first word. `Ran 8 tests ... OK`;
+  all final diagrams lint clean.
+- **Renders and fixes:** level 1 and 2 first rendered left-to-right at 5,990 and 6,646 px wide (about 2.5 pt) → top to
+  bottom; still under 6 pt → dialogue flows for request/reply pairs, larger text, level-2 sub-processes paired per row;
+  two labels crossed by lines → external labels. Final: context 2,042 × 442 (about 7.4 pt), level 1 2,517 × 4,512
+  (about 6.0–6.4 pt), level 2 2,451 × 3,332 (about 7.7 pt). All inspected.
+- **Corrected while checking DFD rules:** an entity-to-store flow (target project → project copy) and a missing
+  ranking flow (2 → 1) in level 1.

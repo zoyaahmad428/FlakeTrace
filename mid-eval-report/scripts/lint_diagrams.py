@@ -6,7 +6,8 @@ from pathlib import Path
 def lint(path):
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     problems = []
-    if not any(line.strip() == "!include style.iuml" for line in lines):
+    is_dot = any(line.strip().split(" ")[0] == "@startdot" for line in lines)
+    if not is_dot and not any(line.strip() == "!include style.iuml" for line in lines):
         problems.append("missing !include style.iuml")
     included = set()
     for i, line in enumerate(lines):

@@ -1627,3 +1627,16 @@ table, `spent`/`candidates` shown); read the diff; ran the commit myself. **Limi
 rationale table, not the figure.
 
 Ownership checkpoint: why composition is right here but not for most of the domain model.
+
+## 2026-12-02 — W38 diagram 10: data flow diagrams
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml, test-driven-development
+· **Level:** L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** a DFD (co-supervisor, handbook). **Kept:** Yourdon/DeMarco context, level 1 and level 2 of Diagnose, dialogue
+flows, balanced levels; a lint change (DOT files skip the style include), test first. **Corrected:** an entity writing
+straight to a store, a missing ranking flow, renders 2.5 pt wide, labels crossed by lines. **What I changed:** Asked what
+level 1 means; asked for level 2 to be drawn; agreed the notation and tool; read the diff; ran the commit myself.
+**Limits:** only process 1 has a level 2; DFDs are not in Larman, so the notation comes from structured analysis.
+
+Ownership checkpoint: what balancing between levels means; why entities never write to stores directly.

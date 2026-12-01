@@ -1,0 +1,48 @@
+@startdot dfd_level2_diagnose
+digraph dfd_level2_diagnose {
+  graph [dpi=200, rankdir=TB, fontname="Helvetica", nodesep=0.4, ranksep=0.55];
+  node  [fontname="Helvetica", fontsize=16, color=black];
+  edge  [fontname="Helvetica", fontsize=15, color=black];
+
+  dev   [shape=box, label="Developer"];
+  proj  [shape=box, label="Target project"];
+  tools [shape=box, label="Maven & JDK"];
+  p2    [shape=circle, width=1.5, style=dashed, label="2\nExtract\nresource\nevidence"];
+  p3    [shape=circle, width=1.5, style=dashed, label="3\nAssemble\nreport and\ndecide"];
+
+  p11 [shape=circle, width=1.5, label="1.1\nPrepare\nworkspace,\ndiscover\ntests"];
+  p12 [shape=circle, width=1.5, label="1.2\nReproduce\nthe failure"];
+  p13 [shape=circle, width=1.5, label="1.3\nCheck the\nvictim alone"];
+  p14 [shape=circle, width=1.5, label="1.4\nSearch for\npolluters"];
+  p15 [shape=circle, width=1.5, label="1.5\nShrink with\ndelta\ndebugging"];
+  p16 [shape=circle, width=1.5, label="1.6\nCheck each\nkept test\nby removal"];
+  p17 [shape=circle, width=1.5, label="1.7\nRepeat the\nkept\nsequence"];
+  p18 [shape=circle, width=1.5, label="1.8\nRun test\norders"];
+
+  d1 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D1</td><td sides="TB">Execution records</td></tr></table>>];
+  d4 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D4</td><td sides="TB">Project copy</td></tr></table>>];
+  d5 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D5</td><td sides="TB">Budget ledger</td></tr></table>>];
+
+  dev  -> p11 [label="project, victim,\noptions"];
+  proj -> p11 [label="source, tests"];
+  p11 -> d4 [label="project copy"];
+  p11 -> p12 [label="test order,\nvictim"];
+  p12 -> p13 [label="reference\nfailure"];
+  p13 -> p14 [xlabel="alone tally"];
+  p2  -> p14 [label="candidate\nranking"];
+  p14 -> p15 [label="failing order"];
+  p14 -> p16 [label="polluter"];
+  p15 -> p16 [label="kept\npolluters"];
+  p16 -> p17 [xlabel="kept sequence,\ndeletion checks"];
+  p17 -> p3  [label="runs, tallies,\ndeletion checks"];
+
+  {p12 p13 p14 p15 p16 p17} -> p18 [dir=both, label="order /\noutcomes"];
+  d4  -> p18 [label="compiled tests"];
+  p18 -> tools [dir=both, label="run requests /\ntest outcomes"];
+  p18 -> d1 [label="run outcomes"];
+  p18 -> d5 [dir=both, label="invocations spent /\nbudget left"];
+  {rank=same; p12; p13}
+  {rank=same; p14; p15}
+  {rank=same; p16; p17}
+}
+@enddot

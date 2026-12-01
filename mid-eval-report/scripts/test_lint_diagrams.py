@@ -32,6 +32,13 @@ class TestLint(unittest.TestCase):
     def test_requires_style_include(self):
         self.assertEqual(len(problems("class A\n")), 1)
 
+    def test_dot_diagram_needs_no_style_include(self):
+        path = Path(tempfile.mkdtemp()) / "d.puml"
+        path.write_text("@startdot\ndigraph G { a -> b }\n@enddot\n", encoding="utf-8")
+        self.assertEqual(lint(path), [])
+        path.write_text("@startdot dfd_context\ndigraph G { a -> b }\n@enddot\n", encoding="utf-8")
+        self.assertEqual(lint(path), [])
+
     def test_rejects_planned_stereotype(self):
         self.assertEqual(len(problems(STYLE + "component X <<planned>>\n")), 1)
 
