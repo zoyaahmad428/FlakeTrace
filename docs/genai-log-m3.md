@@ -1,10 +1,13 @@
 # GenAI usage log — Member 3 (Evaluation & Repair)
 
+On 2026-11-28 every entry was set to L3, the team's agreed rule. The Mid report's Table 9
+(as submitted, not edited) lists my Mid rows as L2 (18) and L1 (1). Report v2.0 shows L3.
+
 Each entry covers one working session. "Retained" means the generated artifact
 was kept as-is or near-as-is after review; "changed" means I (Member 3) altered
 it before accepting it.
 
-## 2026-10-08 — Phase 0 (inspection) and Phase 1 (seeded fixture project)
+## 2026-10-08 — Phase 0 (inspection) and Phase 1 (seeded fixture project) (L3)
 
 **What I asked:** Inspect the existing FlakeTrace repo before writing anything
 (tree, git log, existing POC/scripts/manifests), then build the Phase 1 seeded
@@ -66,10 +69,12 @@ symmetric `flagA && flagB`), not by this kind of empirical confirmation.
 were put to me as explicit questions (not assumed) before any file was
 written, and I chose the Windows git repo and the proposed `eval/` layout.
 
+**Limits:** Maven Surefire's `runOrder` can't express the F3 "order between A and B doesn't matter" claim empirically (only whole-module orderings exist) -- that claim is correct by construction, not by this fixture's own test harness; real arbitrary ordering needed Member 2's order runner, not yet built at this point.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-08 — Phase 2 (reproduction-confidence statistics)
+## 2026-10-08 — Phase 2 (reproduction-confidence statistics) (L3)
 
 **What I asked:** Implement a dependency-free `wilson_interval(successes, n,
 confidence=0.95)` and a function comparing a sequence's reproduction rate to
@@ -113,10 +118,12 @@ precision floor).
 
 **Rejections:** None.
 
+**Limits:** `_norm_ppf` is Acklam's approximation, not an exact inverse normal CDF -- bounded to ~1.15e-9 relative error (why the critical-value test uses `places=8`, not 9); confirmed within 2.643e-10 of statsmodels, not proven exact.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-08 — Phase 3 (evidence-report schema and outcome logic)
+## 2026-10-08 — Phase 3 (evidence-report schema and outcome logic) (L3)
 
 **What I asked:** Write the JSON Schema for the diagnosis report, draft and
 confirm the outcome/unresolved-reason enums and decision table (the brief
@@ -175,10 +182,12 @@ caught by the test suite on first run, not by inspection.
 **Rejections:** None — all four open decision-table questions and the
 dependency question were answered with the recommended option.
 
+**Limits:** `BELOW_CONFIDENCE_THRESHOLD` is kept in the schema for forward compatibility but `decide()` never actually emits it yet -- an intentionally unused enum value, not a tested path at this point.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-08 — Phase 4 (random-order baseline, interface only)
+## 2026-10-08 — Phase 4 (random-order baseline, interface only) (L3)
 
 **What I asked:** Design the random-order baseline against an explicit
 `OrderRunner` interface (run an ordered list of test methods in one JVM,
@@ -219,10 +228,12 @@ artificially placing the victim last.
 
 **Rejections:** None.
 
+**Limits:** Only tested against `FakeOrderRunner`; explicitly not run against any real test suite yet (`eval/README.md` said so at the time), since Member 2's real `OrderRunner` didn't exist yet.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-09 — Phase 5 (benchmark manifest and yield report)
+## 2026-10-09 — Phase 5 (benchmark manifest and yield report) (L3)
 
 **What I asked:** Create/extend the frozen manifest with the fixture cases
 (F1-F3, N1-N2) and, if POC case data exists in the repo, the real cases
@@ -266,10 +277,12 @@ ground truth, JUnit 5) rather than silently omitting it.
 
 **Rejections:** None.
 
+**Limits:** `POC-DEMO-1`'s ground truth is deliberately `null` -- it's the POC backend's own heuristic guess, not independently verified; `yield_report.py` itself had nothing real to report on yet, since `eval/benchmark/logs/` was empty.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-09 — Post-Phase-5 correction (real data, not fabricated)
+## 2026-10-09 — Post-Phase-5 correction (real data, not fabricated) (L3)
 
 **What I asked:** The user directly challenged whether the entire body of
 work was done on fabricated data. I reviewed honestly and confirmed: yes,
@@ -339,10 +352,12 @@ inspection).
 **Rejections:** None — the user's correction was accepted in full; no
 part of the original fabricated-data criticism was pushed back on.
 
+**Limits:** The real N2 isolation rate (12/20, n=20) is still a small sample; the five idoft cases carry `ground_truth_outcome: null` since idoft's own labels are external validation by other researchers, not this project's own verification.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-10 — W9 (report assembly against the real runner and extractor)
+## 2026-10-10 — W9 (report assembly against the real runner and extractor) (L3)
 
 **What I asked:** After a fresh review found Members 1 and 2 had landed real, working
 components (`runner/order_runner.py` + `runner/diagnose.py`, `evidence/extract.py`), asked
@@ -395,8 +410,10 @@ the same day — see the next section.
 
 **Rejections:** None this session — all design choices (scope limit, branch recovery,
 gitignore respect) were my own judgment calls, not user corrections.
+**Limits:** `assemble_report` only handles `POLLUTER_FOUND` and `VICTIM_FAILS_ALONE` at this point -- `NOT_REPRODUCED` and `NO_SINGLE_POLLUTER` both raise `UnhandledStatus` rather than being mapped, a real coverage gap not closed in this entry.
 
-## 2026-10-10 — Resolve N2's ground-truth discrepancy
+
+## 2026-10-10 — Resolve N2's ground-truth discrepancy (L3)
 
 **What I asked:** Explicitly told to resolve (not just document) the N2 cross-machine
 discrepancy flagged at the end of the W9 session: Member 2's real `diagnose()` run found N2
@@ -431,10 +448,12 @@ something was wrong.
 
 **Rejections:** None.
 
+**Limits:** Verified on two platforms only (native Windows JDK 24, Docker JDK 8 Linux) at n=20 each -- real-world timer-resolution variance across other hardware/JDK combinations is not exhaustively covered.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-10 — Random-order baseline run for real, first time
+## 2026-10-10 — Random-order baseline run for real, first time (L3)
 
 **What I asked:** Member 2 confirmed the real `OrderRunner` is ready for the baseline to use.
 Ran `eval.baseline.run_random_order_baseline` against it for real for the first time since
@@ -452,10 +471,14 @@ no interface mismatch.
 
 **Rejections:** None.
 
+**What I changed:** Corrected `eval/README.md`'s stale "no implementation exists" claim once Member 2's real runner existed; no design decision was needed, since the existing baseline code only had to be pointed at the newly-available real runner.
+
+**Limits:** Only run against F1, and only 4 trials (seeds 0/100/200/300) -- not yet exercised against F2-F4/N1-N3, and 4 trials is too few to characterise the shuffle-count distribution, only to confirm the real-runner integration works at all.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution.
 
-## 2026-10-10 — Fix two real bugs in merged W9 work, found by Member 2
+## 2026-10-10 — Fix two real bugs in merged W9 work, found by Member 2 (L3)
 
 **What I asked:** Member 2 reviewed the merged W9 PR (#13) and relayed two problems: (1)
 `eval/reports/README.md` wrongly credits `runner.diagnose.diagnose()` with resolving the
@@ -504,13 +527,15 @@ merged) "after the fact." Not done here — I have no `gh` CLI or write-scoped G
 access in this environment, so I cannot submit a PR review myself; flagging it back to the
 member to do directly rather than fabricating or skipping it silently.
 
+**Limits:** Fixed the two specific gaps Member 2 reported and verified them independently; did not audit `runner/diagnose.py`/`evidence/extract.py` any further beyond the lines needed to confirm or refute those two claims.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution. In particular, be able to explain without AI: why
 `diagnose()`'s internal `.resolve()` call (line 93) is unrelated to the path it actually
 returns (line 103), and why `--depth` controls how many call-levels the extractor follows
 rather than something about the resource type.
 
-## 2026-10-10 — Full docs review, then add N2 to the real pipeline
+## 2026-10-10 — Full docs review, then add N2 to the real pipeline (L3)
 
 **What I asked:** Asked to read through the whole `docs/` folder and the real code (not just
 trust the docs) to work out what M1 and M2 have actually finished, what's genuinely still
@@ -546,13 +571,15 @@ when both had been done.
 
 **Rejections:** None.
 
+**Limits:** The docs survey that motivated this was a one-time snapshot of M1/M2's state on this date -- it does not track whether their work changed afterward, and only N2 was actually found unlocked by it; no systematic search for other candidates was made.
+
 Ownership checkpoint: you need to understand and verify this implementation
 before claiming it as your contribution. Be able to explain why N2's status changed from
 `NOT_REPRODUCED` to `VICTIM_FAILS_ALONE` across the mechanism fix (it's about what the
 isolation check observes, not about `assemble_report`), and why that specific status was
 already handled while `NOT_REPRODUCED` and `NO_SINGLE_POLLUTER` still are not.
 
-## 2026-10-10 — Answer 3 open contract questions, agree ADR-005
+## 2026-10-10 — Answer 3 open contract questions, agree ADR-005 (L3)
 
 **What I asked:** Same session's docs survey also surfaced ADR-005 (M2's real W9 CLI,
 `py -m runner diagnose`) awaiting M3's agreement, and three `OPEN (Member 3)` questions in
@@ -583,6 +610,8 @@ check that nothing broke, though none of this touched `eval/`'s code).
 
 **Rejections:** None — the member accepted all recommendations as given.
 
+**Limits:** Q6 (brittle/inverse-polluter cases) was deferred, not answered -- no real case existed yet to justify deciding it either way; revisit once one does.
+
 Ownership checkpoint: you need to be able to explain and defend each of these three answers
 yourself, especially Q6 — a panel question about brittle/inverse-polluter cases should get
 "explicitly out of scope for Iteration 1, here's why, here's the Iteration 2 plan," not a
@@ -590,7 +619,7 @@ blank look. Also be able to say what ADR-005 actually commits to (that `assemble
 the single report builder, called the same way regardless of caller) and why that matters for
 keeping one source of truth across M2's CLI and your own `eval/tools/run_w9_integration.py`.
 
-## 2026-10-10 — Agree ADR-006; record ADR-007 agreement pending a PR
+## 2026-10-10 — Agree ADR-006; record ADR-007 agreement pending a PR (L3)
 
 **What I asked:** Re-checked repo state (unprompted follow-up to the earlier docs survey) and
 found two more ADRs awaiting M3's agreement, ADR-006 and ADR-007. Presented both with a
@@ -615,13 +644,15 @@ session, sanity check only).
 
 **Rejections:** None.
 
+**Limits:** ADR-007's agreement was recorded in the logs only -- the ADR file's own checkbox was deliberately left unticked, since the ADR lived only on Member 2's unmerged branch at the time, not `main`.
+
 Ownership checkpoint: be able to explain why ADR-006's auto-deepening starts shallow and stops
 at the first edge found, rather than always walking to depth 5 — the cost/over-approximation
 trade-off is the entire reason the ADR exists instead of just raising the default depth. Also
 be ready to explain why `eval.report.assemble_report` needed zero code changes to accept
 ADR-007's multi-polluter `POLLUTER_FOUND` case (the field was already a list).
 
-## 2026-10-10 — Switch to analyse_pair() once Member 1 landed it
+## 2026-10-10 — Switch to analyse_pair() once Member 1 landed it (L3)
 
 **What I asked:** Told to go ahead with the ADR-006 follow-up I'd flagged earlier: switching
 `eval/report.py`'s callers to Member 1's new `analyse_pair()`, now that PR #34 merged it for
@@ -646,12 +677,14 @@ the auto-deepening didn't change anything at depth 2); N2's alone-success count 
 
 **Rejections:** None.
 
+**Limits:** Safety was shown by diffing regenerated reports against previously committed ones for F1/F2/N1 (timestamp-only diff) and N2 (expected intermittent difference) -- strong evidence for these four cases specifically, not a general proof the switch is safe for every future case.
+
 Ownership checkpoint: be able to explain why diffing the regenerated reports against the
 previously committed ones (not just checking the outcome string) is the real proof this change
 was safe — matching outcomes alone would not have caught a silently different resource or
 location.
 
-## 2026-10-10 — Fix the evidence-wording contradiction Member 2 found (W10, PR #35)
+## 2026-10-10 — Fix the evidence-wording contradiction Member 2 found (W10, PR #35) (L3)
 
 **What I asked:** Member 2's W10 pull request (F3 now `VERIFIED` via real `ddmin`
 minimisation) named a concrete bug in my `eval/report.py` and asked for a fix: their new
@@ -685,13 +718,15 @@ confirmed by reading their real diff rather than assumed from the PR description
 
 **Rejections:** None.
 
+**Limits:** `any_edge_found` only changes one sentence of report text; it does not change the `edge_found` value that actually drives the VERIFIED/NO_SUPPORTED_RESOURCE_EVIDENCE decision -- a reader who skips `resource_edges` itself could still misread the sentence's absence as meaning no edges exist at all in a multi-polluter case.
+
 Ownership checkpoint: be able to explain why `edge_found` (which drives the actual
 VERIFIED/NO_SUPPORTED_RESOURCE_EVIDENCE decision) and `any_edge_found` (which only decides
 whether one sentence of text is added) are deliberately two different values that can disagree
 — and why fixing wording, not outcome logic, was the correct scope here; the decision already
 matched ADR-007's rule with no change needed.
 
-## 2026-10-10 — Tick 3 ADRs and update F3's ground truth, on Member 2's relayed request
+## 2026-10-10 — Tick 3 ADRs and update F3's ground truth, on Member 2's relayed request (L3)
 
 **What I asked:** Relayed a message from Member 2 with four numbered items: tick ADR-007 (now
 mergeable), tick ADR-003 and ADR-004 (both had an empty M3 row left from earlier), update F3's
@@ -720,13 +755,15 @@ the same pass — it is substantial new work (schema change, new `decide()` row,
 cases with pre-registered ground truth), scoped separately with the member rather than folded
 into a three-line agreement PR.
 
+**Limits:** Item 4 (the larger ADR-008 schema change) was deferred without assessing its actual difficulty at this point -- only acknowledged as separate, substantial work, not scoped.
+
 Ownership checkpoint: be able to explain, without AI, what each ADR you just agreed to actually
 commits your own code to — ADR-003 and ADR-004 describe Member 2's harness and diagnosis-run
 design, which your `eval/report.py` consumes as a `DiagnosisRuns` object without needing to
 know how it's produced; ADR-007 is the one that changes what your own `assemble_report`
 receives (a list of polluters instead of always one).
 
-## 2026-10-10 — ADR-008: implement M3's side (schema, decide(), fixtures F4/N3)
+## 2026-10-10 — ADR-008: implement M3's side (schema, decide(), fixtures F4/N3) (L3)
 
 **What I asked:** "Go ahead with ADR-008" — the full schema change, new `decide()` row, and
 two new fixture cases, after the earlier session's survey had flagged it as real, substantial
@@ -771,6 +808,8 @@ before it could cause real data loss or a confusing PR diff).
 **Rejections:** None from the member this session — the stale-branch fix and the schema-gap
 widening were my own corrections, surfaced with the reasoning rather than silently applied.
 
+**Limits:** The `INFRASTRUCTURE_FAILURE` nullable-signature widening was my own judgment call about the ADR author's likely intent, not confirmed with them before merging -- flagged in `docs/evidence-m3.md`, not assumed correct by default.
+
 Ownership checkpoint: be able to explain why `assemble_report` branches on
 `diagnosis.reference_signature is None` rather than on the decided `unresolved_reason` string
 for whether to null out `failure_signature` — the former is the actual real-world invariant
@@ -781,7 +820,7 @@ ready to explain, without AI, why today's real `diagnose()` output for N3 now ra
 report — that gap closes only once Member 2's `diagnose()` always runs the alone check, not by
 anything in this module.
 
-## 2026-10-10 — Fix the merge-order risk Member 2 found, then flag a separate real CI failure
+## 2026-10-10 — Fix the merge-order risk Member 2 found, then flag a separate real CI failure (L3)
 
 **What I asked:** Relayed message from Member 2, reviewing PR #45: a real risk (bare
 `ValueError` instead of a clean `UnhandledStatus`/exit-3 path for today's real `NOT_REPRODUCED`
@@ -810,13 +849,15 @@ folder, not mine — flagged to the member rather than edited.
 
 **Rejections:** None from the member this session.
 
+**Limits:** Found a real, unrelated CI failure on the same PR (three stale hardcoded counts in `runner/tests/`) but did not fix it -- that folder is Member 2's, so it was flagged rather than edited.
+
 Ownership checkpoint: be able to explain why this guard checks `alone_n == 0` specifically
 (not just `diagnosis.status == NOT_REPRODUCED`) — the status alone isn't the problem;
 `DecisionInput` only objects when the isolation count is actually missing, so the guard should
 stop being reachable the moment Member 2's `diagnose()` starts providing it, without needing
 another code change here.
 
-## 2026-10-11 — Fix the 3 stale runner/tests/ counts, with explicit go-ahead
+## 2026-10-11 — Fix the 3 stale runner/tests/ counts, with explicit go-ahead (L3)
 
 **What I asked:** Asked directly "check the status and fix the things that need to be fixed,"
 after the previous session had explicitly offered a choice (relay to Member 2, or fix the
@@ -842,13 +883,15 @@ discover -s eval/tests -v` → 80/80 passed, unaffected as expected.
 
 **Rejections:** None — this was the member's own authorization, acted on as given.
 
+**Limits:** The fix (hardcoded 16/14) was superseded the very next day by Member 2's more durable, source-derived fix -- until then, the same fragility would resurface the next time a fixture case was added.
+
 Ownership checkpoint: be able to explain, without AI, why these three numbers are a
 *consequence* of F4/N3's design (their class names were deliberately chosen to sort at the
 alphabetical extremes), not an arbitrary magic-number bump. (Superseded the next day by
 Member 2's fix — see the entry below; the "first place to re-check" framing no longer applies
 once the counts are computed instead of hardcoded.)
 
-## 2026-10-11 — Merge conflict: chose Member 2's fix over my own, same bug
+## 2026-10-11 — Merge conflict: chose Member 2's fix over my own, same bug (L3)
 
 **What I asked:** "Pull the things that need to be pulled, check new PRs and see what is
 done," after the member relayed Member 2's message that they'd independently found and fixed
@@ -872,13 +915,15 @@ already-diagnosed bug, not finding a new one.
 **Rejections:** My own previous fix, in favour of Member 2's — recorded honestly in both logs
 as superseded, not deleted from the record of what actually happened.
 
+**Limits:** Verified only that Member 2's fix passes the same real tests mine did; did not independently re-derive why reading the fixture source generalises to every future fixture addition -- only confirmed it fixes the one already-known bug.
+
 Ownership checkpoint: be able to explain why reading a fixture's `.java` source files
 directly (regex for `package` and `@Test` methods) to build the expected set is more durable
 than hardcoding a count, and why that specific trade-off (a little more test code, zero
 future maintenance) was worth taking here — this is exactly the kind of fix that should
 survive the next fixture case without anyone touching `runner/tests/` again.
 
-## 2026-10-11 — Sync stale status docs after confirming PR #45 merged
+## 2026-10-11 — Sync stale status docs after confirming PR #45 merged (L3)
 
 **What I asked:** "Check PR #45's CI status, then tell me what to do if anything's left for
 Iteration 1 for M3." Confirmed the merge first, then surveyed the real current state against
@@ -897,12 +942,16 @@ not a code bug, a documentation-lag issue from fast-moving parallel PRs this ses
 
 **Rejections:** None.
 
+**What I changed:** Corrected three stale status docs (W10 shown as pending when merged; two other status claims) after confirming the real PR/commit history, rather than assuming from the ADR text alone; no code touched.
+
+**Limits:** Confirmed via PR history already gathered earlier the same session, not a fresh, independent audit of every doc in the repo -- other stale claims could exist outside what this session happened to check.
+
 Ownership checkpoint: be able to say, without checking anything, which of the original 5
 work packages this session was responsible for (W1-W4, half of W9) are genuinely done versus
 which still need action (the report chapters) — the iteration plan's own W9-W13 rows are now
 the accurate source for this.
 
-## 2026-10-11 — ADR-008 crash-count follow-ups from Member 2's PR #49 review
+## 2026-10-11 — ADR-008 crash-count follow-ups from Member 2's PR #49 review (L3)
 
 **What I asked:** Relayed Member 2's message after PR #49 (ADR-008 runner side) merged,
 flagging two gaps in my own `eval/report.py`/`eval/outcome.py`: wrong "given order" wording
@@ -940,12 +989,14 @@ missing that now-required key — caught by running the full suite, not told by 
 **Rejections:** None — all three of Member 2's specific asks (wording, shuffle count, crash
 totals) were implemented as described.
 
+**Limits:** The combined `infrastructure_failures` total assumes the three `DiagnosisRuns` crash fields never double-count the same real crash -- checked by mutation test, not against a real crash occurring across more than one phase at once.
+
 Ownership checkpoint: be able to explain, without re-reading the code, why
 `infrastructure_failures` had to stop being bounded by `sequence_failures_any` (it's now a
 total across phases that don't all share the same `_n` denominator) and why `order_exploration`
 is reported for every outcome, not just NOT_REPRODUCED.
 
-## 2026-10-11 — Baseline class-first shuffling + real F1-F4 run (LeftWorkForM1&M3.md, M3 #5)
+## 2026-10-11 — Baseline class-first shuffling + real F1-F4 run (LeftWorkForM1&M3.md, M3 #5) (L3)
 
 **What I asked:** Pasted `LeftWorkForM1&M3.md`'s M3 section, item 5 (plus a relayed suggestion
 from Member 2): reword claim B11 honestly, and before running more baselines, change
@@ -981,11 +1032,13 @@ file while writing this run's own pool description, not told by anyone.
 
 **Rejections:** None.
 
+**Limits:** The real fixture's classes are all single-method, so the "no class split" invariant that matters most was exercised only via a synthetic multi-method-class test, not the real fixture itself.
+
 Ownership checkpoint: be able to explain why a plain `rng.shuffle()` over the whole candidate
 pool was wrong (it can produce an order no single JVM run of JUnitCore can execute) and why the
 synthetic multi-method-class test, not the real fixture, is what actually exercises that fix.
 
-## 2026-10-11 — Close ADR-002, C6/C7 wording, stale register rows (LeftWorkForM1&M3.md, M3 #2/#4/#6)
+## 2026-10-11 — Close ADR-002, C6/C7 wording, stale register rows (LeftWorkForM1&M3.md, M3 #2/#4/#6) (L3)
 
 **What I asked:** Same `LeftWorkForM1&M3.md`, items 2 (tick ADR-002), 4 (stale A5/A8/A9
 register text) and 6 (claim E5's contradiction note, and the C6/C7 "two hops" vs. depth
@@ -1013,11 +1066,15 @@ already-recorded real evidence (E11), not new bugs.
 
 **Rejections:** None.
 
+**What I changed:** Fixed the C6/C7 depth wording (depth 5, not depth 3) by re-reading claim E11's own already-recorded real measurement; deliberately left ADR-002's `PROPOSED` status and the E5/E6 contradiction note untouched, since neither was mine to close.
+
+**Limits:** Did not independently re-verify claim E11's own underlying measurement -- this entry re-read and trusted its already-recorded number, rather than re-running anything.
+
 Ownership checkpoint: be able to say, without checking anything, which Mid-Eval status docs
 were stale before this session (A8/A9, W4/W9/W14) and why — each had a "pending X" note that
 was already resolved weeks or days earlier by a merged PR, not an ongoing gap.
 
-## 2026-10-11 — Real F3/F4/N3 reports; fix stale eval/reports/README.md and members.md
+## 2026-10-11 — Real F3/F4/N3 reports; fix stale eval/reports/README.md and members.md (L3)
 
 **What I asked:** Relayed Member 2 message: `eval/reports/` still only has f1/f2/n1/n2.json
 even though F3/F4/N3 have been real, reproducible outcomes since PR #49/#52 landed, and its
@@ -1045,12 +1102,16 @@ hadn't been produced from the real run yet).
 
 **Rejections:** None.
 
+**What I changed:** Regenerated the three missing real reports (F3/F4/N3) via `run_w9_integration.py` and fixed two stale "not built yet" claims in `eval/reports/README.md` and `members.md`.
+
+**Limits:** Confirmed only against `ground_truth.json`'s existing `expected_outcome` values -- did not re-derive expected outcomes from first principles, only checked the real run matches what was already recorded.
+
 Ownership checkpoint: be able to explain why F3/F4's resource-evidence call goes through
 `runner.cli.resource_fields()` rather than a second hand-rolled combination here, and what
 `order_exploration.reproducing_seed=1` on F4's real report actually means (the discovered
 order alone never finds the bug; the first shuffle tried, seed 1, does).
 
-## 2026-11-18 — W19: verdict contract v2 (ADR-010), schema v2, fixture N4
+## 2026-11-18 — W19: verdict contract v2 (ADR-010), schema v2, fixture N4 (L3)
 
 **What I asked:** Pick up Iteration 2 and start M3's own work. Reviewed the current state
 (pulled `main`, read ADR-010/011, `docs/10-Final1/iteration-2-plan.md`, `members.md`) and
@@ -1135,6 +1196,8 @@ schema, `assemble_report()`, and fixture N4 — to the ADR-010 decision table.
 - M1's independent reproduction of T1–T5 (FT003's acceptance criterion) is not done here — it
   is explicitly her verification step, not mine.
 
+**Limits:** `ui/web/src/lib/report.ts` still reads v1 field names at this point (Member 2's explicit follow-up, not done here); the old scalar `DiagnosisRuns` fields and the `NO_SINGLE_POLLUTER` alias were left in place rather than removed.
+
 Ownership checkpoint: be able to explain why `decide()` checks `reference_established` as its
 own input rather than deriving it from the `alone`/`sequence` tallies (the ADR-011 motivating
 case: a reference found during the search does not guarantee the final re-verified sequence
@@ -1142,7 +1205,7 @@ still shows it), why `assurance.sequence.deletion` can say `"NOT_YET_CHECKED"` �
 ADR-011's own table — and why `polluters`/`shared_resource` are both suppressed together (not
 just `polluters`) whenever a verdict is withheld.
 
-## 2026-11-18 — W16: verify M2's retire-claims work, finish M3's own part
+## 2026-11-18 — W16: verify M2's retire-claims work, finish M3's own part (L3)
 
 **What I asked:** Continue Iteration 2 after W19; picked W16 next because both M1 and M2 had
 just pushed their parts (M2's already merged, M1's on an open branch) and M3's own part
@@ -1172,11 +1235,13 @@ merged to `main` yet, so there is nothing yet to check for consistency against; 
 re-check once it lands, since her branch and this session's doc edits (`members.md`,
 `iteration-2-plan.md`, `genai-register.md`) touch some of the same files and could conflict.
 
+**Limits:** M1's `evidence/` wording branch was not reviewed in depth here, since it was not yet merged to `main` -- nothing to check for consistency against until it lands.
+
 Ownership checkpoint: be able to explain why `runner/cli.py` already had the correct wording
 before this session (M2's own earlier, separate work) and what exactly W16 added on top of
 that (only a product-wide consistency check plus one small text fix in `eval/report.py`).
 
-## 2026-11-19 — W26a: the first real case (fastjson FJ-03), steps 1-5
+## 2026-11-19 — W26a: the first real case (fastjson FJ-03), steps 1-5 (L3)
 
 **What I asked:** Continue to W26a next (the real-case protocol), since it was flagged as
 startable without anything new per the critical path. Asked to actually fetch, build and run
@@ -1219,13 +1284,15 @@ earlier `runner/cli.py` rename. Did not try FJ-04 or the ormlite-core fallback c
 identical gap, so trying it would not add information the discovery.py finding doesn't already
 cover.
 
+**Limits:** `runner/discovery.py`'s Surefire-includes gap blocks the real CLI on this case entirely at this point, and the 31-shuffle search could not reproduce the bug either -- both left open in this entry, not fixed.
+
 Ownership checkpoint: be able to explain why the natural discovered order doesn't reproduce the
 bug (alphabetical: M before S), why 31 random shuffles still didn't find it even when some
 placed the right class first (other tests in between reset the state), and why that is a
 genuine result about search quality, not a bug in the fixture or a reason to doubt step 2's
 premise confirmation.
 
-## 2026-11-19 — A1 fail-safe fix: F3 now honestly `CANDIDATE`, not `VERIFIED`
+## 2026-11-19 — A1 fail-safe fix: F3 now honestly `CANDIDATE`, not `VERIFIED` (L3)
 
 **What was asked:** reverse my own W19 design choice (made and flagged for review on
 2026-11-18) where `deletion_status=None` satisfied claim S3 to avoid regressing F1–F4 to
@@ -1258,6 +1325,10 @@ same issue in my own three owned files (`chapter8_testing.tex`, `chapter4_requir
 `appendix_test_cases.tex`) since leaving a known-false claim in my own graded chapter would be
 a bigger honesty problem than a narrow correction.
 
+**What I changed:** Reversed my own W19 design choice (`deletion_status=None` satisfying claim S3) on the member's explicit instruction, test-first: a one-line guard change plus one new, real ADR-011 section 2 computation, not a redesign.
+
+**Limits:** Did not fix the now-stale "F3 ... VERIFIED" claims in M1's or M2's mid-eval-report chapters, or claims-ledger row E14 -- flagged for the owning members rather than edited directly, per the ownership rule.
+
 Ownership checkpoint: be able to explain, without this log, exactly why F1/F2/F4 get a *free*
 deletion check (the alone run, already clean, already proves "removing the only kept polluter
 makes the victim pass" — that is ADR-011 §2's rule) while F3 does not (two required polluters
@@ -1265,7 +1336,7 @@ means removing either one alone still isn't the full removal-check ADR-011 asks 
 runs exist yet that check "remove both together", only the `ddmin` search that *found* them),
 and why that is a real gap (W20), not a bug in `ddmin` or in the fixture.
 
-## 2026-11-20 — Merge with M2's PR #106, and a self-caught mistake about the Mid report
+## 2026-11-20 — Merge with M2's PR #106, and a self-caught mistake about the Mid report (L3)
 
 **What was asked:** the member's `git push` was rejected (branch diverged); their own `git pull`
 surfaced that M2 had pushed real, overlapping work to the same shared branch. Resolve the
@@ -1297,13 +1368,17 @@ on the merge-resolved code.
 behaviour anywhere in these four chapters — the correct place for that is the Iteration-2 docs
 (`evidence-m3.md`, `members.md`) and the future report v2 (W28), not a closed record.
 
+**What I changed:** Kept Member 2's `eval/report.py` fail-safe implementation over my own (more complete: real ADR-011 vocabulary, M1's W21 edges); reverted all four touched Mid-report chapters to byte-identical with the `mid-eval-v1` tag after catching that my own premise for touching them at all was wrong.
+
+**Limits:** The revert restores the frozen Mid report's integrity but does not itself make F3/N2's current, honest status visible anywhere -- that is report v2.0's job (W28), not done in this entry.
+
 Ownership checkpoint: be able to explain why the Mid report's generated table reads from the
 `mid-eval-v1` *tag* in CI rather than the live `eval/reports/` directory, and why that is a
 correctness requirement (a graded, submitted PDF cannot retroactively change what it reported)
 rather than a stylistic choice — and why my own three earlier attempts to "keep it in sync with
 live data" were a real mistake, not a harmless extra effort.
 
-## 2026-11-20 — W20: the real deletion check lands, F3 reaches VERIFIED for real
+## 2026-11-20 — W20: the real deletion check lands, F3 reaches VERIFIED for real (L3)
 
 **What was asked:** M2 (relayed by the member) landed W20's runner half (PR #121,
 `DiagnosisRuns.deletion_checks`, Interface 4) and asked me to build the report half: read the
@@ -1343,6 +1418,10 @@ was to leave it for M2, so I documented the exact break instead of guessing at t
 close claims-ledger row G2 despite the real check now existing — Interface 4's own plan names
 M1's independent reproduction as the last step, which hasn't happened.
 
+**What I changed:** Built the W20 report half: read every real `deletion_checks` entry (Interface 4), replacing A1's single-polluter-only logic entirely; fixed a real absolute-path leak of my own in `run_w9_integration.py`'s `execution_record_reference`.
+
+**Limits:** The "a short run disqualifies VERIFIED even when every check says NEEDED" reading of Interface 4's priority table is my own interpretation of an ambiguous contract, not confirmed by M1 or M2 at the time -- written up as open for correction, not settled.
+
 Ownership checkpoint: be able to explain, without this log, exactly why `eval/report.py` reads
 only the checks at the *highest round* (not every check ever recorded) — a dropped test's own
 `NOT_NEEDED` entry from an earlier round stays in `deletion_checks` for visibility, but the
@@ -1352,7 +1431,7 @@ pipeline today (every found-polluter diagnosis always produces at least one chec
 test). That fail-safe is for a caller that predates W20 or a future budget cutting a check off
 entirely, not a case you can currently trigger through the CLI.
 
-## 2026-11-20 — W24 budget ledger, report half
+## 2026-11-20 — W24 budget ledger, report half (L3)
 
 **What I asked for:** implement M3's half of Interface 6 (`docs/contracts/interfaces.md`) —
 the two report rules and the schema's `budget` field — against M2's already-merged
@@ -1390,6 +1469,10 @@ field is optional/additive so the existing UI keeps working unchanged against it
 a real F2 diagnosis under a budget limit — Interface 6's own ordering puts that step after
 both halves are merged ("together, once merged"), not before.
 
+**What I changed:** Built W24's report half against Member 2's already-merged `runner/budget.py`: a new `DecisionInput.verification_budget_exhausted` field (checked only in `decide()`'s S1/S3/R1 block) and the optional `budget` report field.
+
+**Limits:** Did not add the `budget` field to `ui/web`'s TypeScript `Report` type (Member 2's folder); did not run a real budgeted F2 diagnosis in this entry -- Interface 6's own ordering puts that after both halves are merged.
+
 Ownership checkpoint: be able to explain, without this log, why `verification_budget_exhausted`
 is checked only inside `decide()`'s `reasons = []` block and never as an early return like
 `budget_exhausted` — a polluter that WAS found with incomplete verification is a *weaker*
@@ -1397,7 +1480,7 @@ result than one never found at all, not a different category of failure, so it h
 with S1/S3/R1 for CANDIDATE the same way a missing deletion check does, rather than overriding
 every other check the way row 1-3 do.
 
-## 2026-11-20 — merging W24, fixing the CI break, and the real evidence run
+## 2026-11-20 — merging W24, fixing the CI break, and the real evidence run (L3)
 
 **What happened:** after handing off the W24 commit, the member reported the `runner` CI check
 failing on the pushed PR. Diagnosed it against the real GitHub API (check-run annotations, job
@@ -1426,13 +1509,17 @@ with either new run — that file has fixed downstream readers (`ui/web` tests, 
 frozen-tag table) unrelated to this change, and nobody asked for it to be regenerated. The two
 new reports stayed in a scratch records folder, referenced only from the evidence doc.
 
+**What I changed:** Diagnosed and fixed Member 2's own stale placeholder test that was failing CI (with his agreement), resolved two merge conflicts by keeping both sides' rows, then ran the real budgeted F2 diagnoses (limit 72, and no limit) Interface 6 asks for.
+
+**Limits:** Did not overwrite the committed `eval/reports/f2.json` with either new budgeted run -- both stayed in a scratch records folder, since that file has fixed downstream readers nobody asked to change.
+
 Ownership checkpoint: be able to explain why a budget limit of 72 for F2 gives
 `UNRESOLVED(BUDGET_EXHAUSTED)` at all — the reserve (60, for the alone check plus one
 candidate-pair check) plus the one reproduce run (8) already leaves only 4 invocations for
 search, which buys exactly 2 of the 7 candidate pairs before the ledger refuses the third — not
 a bug, the exact B3/B5 arithmetic Interface 6 specifies.
 
-## 2026-11-20 — W23 evidence bundle and recount checker
+## 2026-11-20 — W23 evidence bundle and recount checker (L3)
 
 **What I asked for:** after a status review showed W23 (ADR-013's bundle format + recount
 checker) as fully unblocked M3 work, with nothing of mine waiting on another member, the
@@ -1482,6 +1569,10 @@ full `java -version`/`mvn -v` banner capture (would need a runner-side change to
 header, also M2's territory) — `replay.md` and `environment.txt` are honest about using only
 what the record header already carries today.
 
+**What I changed:** Built `eval/bundle.py`'s `verify_bundle` against ADR-013 for exactly the three real status shapes that exist in committed examples; found and fixed a real username-leak bug in redaction, caught only by grepping the actual bundle's own files.
+
+**Limits:** `INCONSISTENT` and `BUDGET_EXHAUSTED` are explicitly not covered by `verify_bundle` yet, since no real committed example used them at the time; `runner replay` (Member 2's half of ADR-013) was not attempted here.
+
 Ownership checkpoint: be able to explain, without this log, why `verify_bundle` recomputes the
 reference signature *twice*, in two different ways, depending on whether a real failure ever
 showed up in the "reproduce"/"shuffle" phase at all — and why that split exactly mirrors
@@ -1491,7 +1582,7 @@ arbitrary choice of mine. Also be able to explain why deleting one "alone" line 
 tampered with after bundling, while the recount independently re-derives the numbers from
 whatever the file actually contains now — two different guarantees, not a redundant pair.
 
-## 2026-11-21 — the format moved out from under a half-built PR
+## 2026-11-21 — the format moved out from under a half-built PR (L3)
 
 **What happened:** the member said there were merge conflicts on the W23 branch again.
 Checking `main` before touching anything (the established habit by this point) showed more
@@ -1537,13 +1628,17 @@ Caught it by re-reading the file afterward rather than trusting the script's rep
 found exactly one damaged fragment, fixed it directly. Lesson for next time: write content with
 backticks to a script *file* and run that, never inline in a shell `-c` argument.
 
+**What I changed:** Deleted my own `create_bundle` entirely and rebuilt `verify_bundle` as a pure reader of Member 2's real, already-merged Interface 8 format, once reading past the routine merge conflicts showed the team had agreed a different contract mid-PR.
+
+**Limits:** The rebuild was checked against the real CLI and one tampered copy on this date only -- not yet run against every status shape or bundle kind that exists in production.
+
 Ownership checkpoint: be able to explain why `eval/bundle.py` no longer writes anything at all,
 and why that is a *better* design than the first version, not a downgrade — one writer means
 the format has exactly one place in code that can drift from the contract, and `verify_bundle`
 staying a pure reader is what makes it credible as an independent check in the first place (a
 checker that can also write the thing it checks is not independent).
 
-## 2026-11-21 — pulling main, answering two teammates, writing W32's task
+## 2026-11-21 — pulling main, answering two teammates, writing W32's task (L3)
 
 **What I did without being told step by step:** the member relayed two real messages from M2
 and M1, each with several items mixed together (status updates, a question, requests). Sorted
@@ -1582,12 +1677,16 @@ still unwritten even though his bundle exists; I flagged it rather than filling 
 it's recorded against his name in the protocol, and the honest-ownership rule in root
 `CLAUDE.md` matters more here than finishing the document for him.
 
+**What I changed:** Chose to keep the "dirty" duplicate F1 bundle rather than delete it (the same verdict surviving under two JDKs is corroborating evidence, not a mess to clean up); wrote the W32 acceptance task directly against the real committed `report.json`.
+
+**Limits:** Member 2's own "The case" section of `practitioner-check.md` was still unwritten at the end of this entry -- flagged rather than filled in myself, since it is recorded against his name in the protocol.
+
 Ownership checkpoint: be able to explain why Q2 of the acceptance task is weighted the way it
 is — not "all three questions matter equally" but "this one question is the actual thing FT018
 is for," and why that asymmetry has to be decided and written down *before* the session, not
 noticed afterward while scoring it.
 
-## 2026-11-21 — W25 measurement, and a four-hour bug of my own making
+## 2026-11-21 — W25 measurement, and a four-hour bug of my own making (L3)
 
 **What happened, honestly:** built a one-off script to run the product's real
 `rank_candidates` against all 524 real FJ-03 candidates (ADR-014 evidence item 5). It hung for
@@ -1632,13 +1731,17 @@ too, since item 4 asks for "the fixture," not one case, and F3's result (zero sa
 finding the honesty rules exist to protect — reported in full, not trimmed to the three cases
 that look good.
 
+**What I changed:** Found and fixed a real bug in my own measurement script (a repo-root walk-up that spun forever from a scratch folder outside the repo) before re-running the real 524-candidate `rank_candidates` comparison and the real fixture comparison (F1-F4) it had corrupted.
+
+**Limits:** F3 shows zero ranking benefit because `ddmin` dominates its real cost, not the search order -- a property of this one fixture's cost shape, not evidence that ranking never helps elsewhere.
+
 Ownership checkpoint: be able to explain, without digging through this log, exactly why
 `Path("C:\\").parent` equals `Path("C:\\")` and why that makes a naive "walk up until you find
 the repo" loop unsafe for a script that does not actually live inside the repo — and why F3
 showing zero benefit from ranking is not a bug in the ranking rule, but a correct consequence
 of where F3's cost actually comes from (`ddmin`, not the pair search).
 
-## 2026-11-21 — W23 finished, and my own tool caught its own bug
+## 2026-11-21 — W23 finished, and my own tool caught its own bug (L3)
 
 **What I did, briefly, since the member asked to move fast on real work:** bundled the
 remaining 7 fixture cases for real, then ran `verify` against every one of them — not because
@@ -1663,12 +1766,16 @@ identical command, got the identical real result, and moved on. Not every failur
 chase; this one had a textbook signature (transient file lock, clean rollback already in
 place) that didn't warrant treating M2's code as suspect.
 
+**What I changed:** Bundled the remaining 7 fixture cases for real, then found and fixed a real bug in my own `verify_bundle` recount (51 vs. the real 20) on N3, caught only because the checker was actually run against real output, not just the synthetic test suite.
+
+**Limits:** The fix is confirmed correct for N3's specific shape (both "reproduce" and "shuffle" phases present); not exhaustively re-verified against every other real report's phase combination.
+
 Ownership checkpoint: be able to explain why `test_not_reproduced_shape`, which was already
 passing, never caught this — it's not that the test was wrong, it's that it tested a real but
 narrower shape (zero shuffle attempts) than the one N3's real diagnosis actually produced, and
 a passing test only proves the shapes it covers, never the ones it doesn't.
 
-## 2026-11-21 — W26b: running the real case instead of reasoning about it
+## 2026-11-21 — W26b: running the real case instead of reasoning about it (L3)
 
 **What I did, and why I didn't shortcut it:** once M2's `discovery.py` fix landed, I worked out
 from the CLI's own code (`runner/diagnose.py`'s `_steps`) exactly what would happen if I ran the
@@ -1694,12 +1801,16 @@ next one runs). Recognising "this matches existing, accepted behaviour" instead 
 it from scratch saved real time without lowering the bar — I checked it was the same shape, not
 just hoped so.
 
+**What I changed:** Ran all seven real JVM invocations (`original`/`ranked`/`random` x5) under `--order` even though the result was predictable from reading `runner/diagnose.py`'s own code first -- a real run was made anyway, per the rule against substituting derivation for a real command.
+
+**Limits:** `--order`'s 2-entry file collapses the search to exactly one candidate regardless of `--policy` -- this run cannot show a policy difference on this case by construction; it only confirms the three policies cost the same when there is nothing left to choose between.
+
 Ownership checkpoint: be able to explain, without re-deriving it live, why `--order` with a
 2-entry file collapses the single-polluter search to exactly one candidate regardless of
 `--policy` — and why that makes "ranked = original" on FJ-03 the mathematically forced outcome
 of this case's search space, not a property of M1's ranking rule.
 
-## 2026-11-21 — W27: the container had to actually run, not just build
+## 2026-11-21 — W27: the container had to actually run, not just build (L3)
 
 **What I scoped out, and why:** `docs/02-Requirements/non-functional.md` describes a fully
 hardened sandbox (rootless, no socket mount, network disabled, resource limits, read-only
@@ -1728,11 +1839,15 @@ than guessing at the fix.
 always `null` — traced it to a hardcoded `None` in `runner/diagnose.py`, which is M2's file.
 Recorded it as a known gap in the evidence log instead of patching his module myself.
 
+**What I changed:** Built the `Dockerfile` pinning Maven 3.9.9 + Temurin JDK 8; ran a real F1 diagnosis inside it and checked the result against known ground truth before accepting the image as working, catching a silent Git-Bash-on-Windows bind-mount no-op along the way.
+
+**Limits:** Scoped to reproducibility only, not the full hardened sandbox profile in `non-functional.md` (said so explicitly in the Dockerfile's own comment); the bundle's `container_image` field is always `null` (hardcoded in Member 2's `runner/diagnose.py`) -- flagged, not fixed.
+
 Ownership checkpoint: be able to explain why `$(pwd)` works fine as the host side of a Docker
 volume mount on Linux/macOS but not from Git Bash on Windows, and why a successful-looking
 `docker run` output is not enough evidence that a bind mount actually worked.
 
-## 2026-11-21 — W29a/FT015: didn't trust the finding's own framing, checked it from scratch
+## 2026-11-21 — W29a/FT015: didn't trust the finding's own framing, checked it from scratch (L3)
 
 **What I didn't do:** FT015 says "L3 in one worksheet table and L2 in another, in the report and
 in the register" — reads like the report and the register might be two of the inconsistent
@@ -1758,11 +1873,15 @@ validated paragraph counts with the skill's own tool), and left the actually-sub
 corrected worksheet to the supervisor and the signatures FT013/FT014 ask for are explicitly
 outside what I can do from here; said so rather than treating the fixed file as "done."
 
+**What I changed:** Counted the real register rows and read the frozen Mid report's own table before touching anything, which showed the register and report were never the mismatched pair -- the real bug was one self-contradicting cell inside the submitted worksheet itself; produced and validated a corrected copy.
+
+**Limits:** Handing the corrected worksheet to the supervisor, and the FT013/FT014 signatures, are explicitly outside what this session can do -- said so rather than treating the fixed file as finished.
+
 Ownership checkpoint: be able to explain, without re-reading this log, why the register and the
 frozen Mid report were never actually the inconsistent pair, and where in the worksheet itself
 the real, self-contradicting cell was.
 
-## 2026-11-21 — M2's review: the one I could have argued my way out of, and didn't
+## 2026-11-21 — M2's review: the one I could have argued my way out of, and didn't (L3)
 
 **What I didn't do:** M2's central point was that my FJ-03 runs couldn't test ranking because
 `--order` collapsed the search to one candidate. I could see from the code alone (`_steps` only
@@ -1803,12 +1922,16 @@ be clean, I generated every one into a scratch location outside the repo first, 
 genuinely clean at the moment each one ran, then copied all 14 in at the end — the harder but
 actually-answers-the-question version of the fix.
 
+**What I changed:** Ran the real, full 12,817-invocation package-scope experiment instead of sending back a correct-sounding argument from reading the code alone; rebuilt the Dockerfile fix and re-verified `tool.commit` for real; regenerated the 14 dirty bundles from a genuinely clean scratch-then-copy tree.
+
+**Limits:** A real `UnicodeDecodeError` in `subprocess`'s reader threads on every real fastjson run was found and flagged, not fixed (Member 2's `order_runner.py`) -- the run still completes correctly despite it.
+
 Ownership checkpoint: be able to explain, without re-deriving it live, why a 1-candidate search
 space and the package-scope `NOT_REPRODUCED` result are two *different* real findings, not one
 restated — and why the second one, despite costing nothing less than the first to explain, was
 worth actually running rather than predicting.
 
-## 2026-11-22 — M2's follow-up: five things in one message, and not treating them as one task
+## 2026-11-22 — M2's follow-up: five things in one message, and not treating them as one task (L3)
 
 **What I did before touching any code:** M2's message bundled a quick fix (1a), two wording
 corrections (1b/1c), a large feature half (W35), a docs gap (4), and two points that explicitly
@@ -1848,11 +1971,15 @@ it. I didn't just shrug and re-run it hoping it would work; I understood why the
 happened (module import vs. file read, different timing) before trusting the eventual correct
 result, and made sure not to run real commands concurrently with further schema edits again.
 
+**What I changed:** Made `reproduced_by` required per Interface 9; found and fixed the real cause of 7 newly-broken tests (dozens of tests build `DiagnosisRuns` directly, predating the field) rather than patching each failure individually; fixed `decide()`'s wrong rationale text even though nothing in production reads it yet.
+
+**Limits:** `runner/replay.py` never sets `reproduced_by` -- my own backward-compatible fallback would paper over a replayed pair-mode bundle being mislabelled; found and flagged for Member 2, not patched in his file.
+
 Ownership checkpoint: be able to explain, without reading this log, why `reproduced_by` needed
 a backward-compatible fallback in `report.py` but the pair-mode limitation wording didn't need
 one — and why a field nothing in production reads yet is still worth getting right.
 
-## 2026-11-22 — the ui check failure was mine, not another flake
+## 2026-11-22 — the ui check failure was mine, not another flake (L3)
 
 **What I didn't do:** the `ui` check failed after I pushed, and the member asked me to fix it
 twice before I actually looked closely. The first time, I was mid-way through checking whether
@@ -1874,11 +2001,15 @@ F1 end-to-end run) and the full frontend suite CI would have reached next had th
 not failed first (`npm test`, `npm run typecheck`, `npm run build` — all real commands, not an
 assumption that TypeScript's structural typing would tolerate an extra JSON field).
 
+**What I changed:** Reproduced the real CI failure locally instead of guessing from the GitHub annotation a second time; found `eval/reports/*.json` (not `eval/examples/*.json`) was the second, missed fixture set still needing the new required schema field.
+
+**Limits:** Fixed only the two directories under `eval/` that needed the update at the time -- any future new required schema field needs the same two-location check repeated, since nothing enforces it structurally.
+
 Ownership checkpoint: be able to name, without looking it up, which two directories under
 `eval/` both hold report fixtures that need updating whenever the schema gains a new required
 field — and why `ui/`'s test failure was the symptom, not the cause.
 
-## 2026-11-22 — the live pair-mode comparison: reporting a surprise instead of explaining it away
+## 2026-11-22 — the live pair-mode comparison: reporting a surprise instead of explaining it away (L3)
 
 **What I didn't do when the result wasn't what the protocol expected:** every prior write-up
 this session predicted (correctly) that `ranked` would equal `original` on FJ-03, since M1's
@@ -1906,6 +2037,10 @@ now) ran against genuine pair-mode records from a real diagnosis. All seven pass
 check of code that had, until this point, only proven itself against data I had constructed
 myself to match my own understanding of the format.
 
+**What I changed:** Reported the real "random beats both ranked and original" result as found, rather than reframing it, then worked out why (apparently six independently-valid polluters spread through 524 candidates); re-ran Member 2's own `original` result rather than citing it.
+
+**Limits:** "Six independently-valid polluters" and the random-beats-ranked result are specific to this one case's shape (a fixed natural order reaching its first real pair late) -- not a general finding about random vs. ranked search. The "six" count itself was later corrected to four distinct identities (two seeds adopted the same test) -- see the 2026-11-24 entry below.
+
 Ownership checkpoint: be able to explain, without re-deriving it, why "six independently-valid
 polluters" is itself a real finding from this session (not something the earlier offline
 ranking analysis could have told us), and why it is the reason random beat both ranked and
@@ -1929,6 +2064,10 @@ correction is small and traceable to real commits, not an invented status.
 
 Verified: no command run (docs-only edit); the claim rests on `git log`/`git show` output and
 the GitHub API responses quoted in `docs/evidence-m3.md`'s matching entry.
+
+**What I changed:** Corrected two stale status rows (`action-register.md`, claims-ledger G7) after confirming via `git log` that the real fixes (commit `570a05f`, and the W23 bundling) already existed -- a documentation-accuracy pass, no code touched.
+
+**Limits:** Confirmed the fix commits exist and are merged; did not confirm M1 has re-run her reproduction against the corrected instructions, so neither row could be marked `Done`, only corrected.
 
 Ownership checkpoint: be able to say which two files had the stale status, what the actual
 fix commit was (`570a05f`), and why neither row was marked `Done` even after the correction
@@ -1954,6 +2093,10 @@ named verifier is running it myself.
 Verified: `FLAKETRACE_REQUIRE_JVM=1 py -3 -m unittest runner.tests.test_order_runner.TestResetControl -v`
 -> 2/2 OK; full `runner.tests.test_order_runner` -> 51/51 OK; `git status --short` clean after
 (no stray marker).
+
+**What I changed:** Re-ran Member 2's real `TestResetControl` on a third, independent JDK/Maven/Python combination and read `runner/integrity.py` against the claim it backs, rather than accepting "already verified" as sufficient for the verifier role.
+
+**Limits:** Confirms the reset-sensitive control and the stated hash-exclusion behaviour on this one third toolchain; does not extend the check to every environment combination beyond the three now tested.
 
 Ownership checkpoint: be able to explain why the hash-exclusion check (`os.walk`'s subfolder
 filter firing only at `root`) means a nested `target/` is *not* excluded, and why that matters
@@ -1985,6 +2128,10 @@ Verified: `py -3 -m unittest eval.tests.test_bundle` -> 15/15 OK; full `eval/tes
 OK; all 7 real FJ-03 pair-mode comparison bundles `tool.dirty: false` and `eval.bundle verify`
 clean after the regeneration.
 
+**What I changed:** Fixed a real `eval.bundle verify` zero-pairs recount bug, test-first; regenerated 6 dirty comparison bundles from a genuinely clean tree, moving each one out before the next ran.
+
+**Limits:** The OOM crashes during bundle regeneration were worked around (freed memory, retried) but their root cause was never diagnosed -- a real environment constraint, not fixed at the source.
+
 Ownership checkpoint: be able to explain why `git status --porcelain` counting an untracked
 file means sequential bundle regeneration into the same folder can never all come out clean
 without moving each one out between runs, and why the zero-pairs fix checks the record
@@ -2011,6 +2158,10 @@ required property`, matching M2's count exactly), then confirmed fixed, not assu
 `eval/tests` 163/163 and `ui.tests.test_server` 31/31 OK; the 16 old bundles' own files
 untouched (same bytes -- did not re-hash or re-verify them against themselves, just confirmed
 `git status` showed no diff on any of their files after the fix).
+
+**What I changed:** Built schema v3 (required `reproduced_by`, a frozen v2 schema, a version-dispatching validator) after the member chose it over making the field optional.
+
+**Limits:** Only the 16 already-committed pre-W35 bundles and the one package-scope bundle were re-verified against v3 -- any other caller constructing a `DiagnosisRuns` object directly, outside the known test suite, was not independently audited for the same gap.
 
 Ownership checkpoint: be able to explain why an *unrecognized* schema_version needs no special
 error-handling branch (it falls through to the current schema and fails on that schema's own
@@ -2043,6 +2194,10 @@ image); a real F1 diagnosis inside the rebuilt image matches both earlier real r
 (`VERIFIED (sequence)`, 67 invocations); `eval/tests` 165/165 OK, re-run after the fix even
 though it touches no Python test code.
 
+**What I changed:** Pinned `eval/requirements.txt`'s `rpds-py` (and its other transitive dependencies) after testing real candidate pins against all three Python versions the project claims to support, not just the one that failed on M1's machine.
+
+**Limits:** Confirmed clean on Python 3.10/3.11/3.12 via `pip install --dry-run` in real containers; did not reproduce M1's exact original failure end-to-end -- the original cause (likely a transient network failure) was never confirmed, only worked around.
+
 Ownership checkpoint: be able to say which exact three Python versions `eval/requirements.txt`
 has to work on and why (3.10 documented minimum, 3.11 CI, 3.12 this image), and why `rpds-py`
 specifically was the one dependency worth checking carefully (a compiled wheel, not pure
@@ -2069,6 +2224,10 @@ script that could itself have a bug) -- four distinct, matching M2's count; `bud
 `budget.launches` checked against a real bundle to confirm the invocations/launches distinction
 was never actually conflated. `eval/tests` 165/165 OK, unaffected (no code changed).
 
+**What I changed:** Independently recounted the seven real `report.json` files' polluters rather than just trusting Member 2's number, and grepped the whole `docs/` tree instead of only the two files his PR named -- which is what surfaced `demo-plan.md`'s stale wording.
+
+**Limits:** Found `demo-plan.md` still has the old wording but did not fix it (Member 2's file, flagged instead) -- the repo-wide wording check is only as complete as this one grep pass.
+
 Ownership checkpoint: be able to name the real file still showing the wrong wording
 (`demo-plan.md`) and explain why I flagged it instead of fixing it myself.
 
@@ -2091,6 +2250,10 @@ asked him rather than producing a partial, unverified column.
 Verified: the matrix and the "24 of 24 OK" claim both come from one script run against the
 real committed bundles at a named commit (`41fc150`), not from memory of the earlier,
 smaller checks; 9 malformed/tampered control tests re-run for real alongside it.
+
+**What I changed:** Generated the 24-row bundle-version matrix with a script reading the real committed files at a named checker commit, rather than transcribing it by hand.
+
+**Limits:** The matrix is accurate as of checker commit `41fc150` only -- it had already gone stale once before when the checker itself changed (#164), so any later checker change makes the recorded verdicts stale again by the task's own stated rule.
 
 Ownership checkpoint: be able to explain why the task's "never write 'all bundles verify'
 without naming the checker version" rule matters -- the checker itself changed once already
@@ -2117,6 +2280,10 @@ Verified: three separate `docker build --no-cache` runs (local-path default, `--
 real GitHub clone); a real F1 diagnosis and `eval.bundle verify` on the GitHub-clone build
 specifically, since that is the one that represents a real teammate's clone.
 
+**What I changed:** Rebuilt the W27 container from a genuine fresh GitHub clone (not the working checkout) and ran a real F1 diagnosis inside it, after first finding and ruling out a local-clone-specific hardlink issue.
+
+**Limits:** The GitHub-clone rebuild confirms reproducibility from this one real clone; it does not by itself prove every teammate's future clone will behave identically on their own OS or filesystem.
+
 Ownership checkpoint: be able to explain why a local-path `git clone` on the same drive behaves
 differently from cloning over the network (hardlinked loose objects vs. an unpacked packfile),
 and why that distinction is exactly what separates a real finding from a test artifact.
@@ -2134,6 +2301,10 @@ fix would have kept a number that no longer matches the actual committed file.
 Verified: 28/28 committed bundles `verify` clean after adding the 4 W39 rows; every number in
 the corrected README table re-read from the real current files.
 
+**What I changed:** Fixed the two follow-ups Member 2's PR #184 named in my own files -- renamed 8 stale bundle folder references in `eval/bundles/README.md` after re-reading each real replacement's `report.json`, which is what surfaced N2's own cited number having gone stale too (13/20 -> 9/20).
+
+**Limits:** This check covers only the 8 renamed references found by this pass; it does not guarantee no other doc anywhere in the repo still cites an older bundle folder name.
+
 Ownership checkpoint: be able to explain why N2's "13/20" wasn't an error when it was written,
 but is one now that the folder it described no longer exists.
 
@@ -2146,6 +2317,11 @@ writing new wording for the same concept.
 
 Verified: eval/tests 165/165 OK (docs-only).
 
+**What I changed:** Confirmed task 4's already-done claim against the real file rather than from memory; for task 5, reworded A8/A9 using the register's own existing "awaiting supervisor acceptance" phrase instead of inventing new wording.
+
+**Limits:** A docs-only pass -- `eval/tests` was re-run as a sanity check only, since nothing here touches code that suite covers.
+
+
 ## 2026-11-27 -- task 6: the A5 scenario table (L3)
 
 **Kept:** re-verifying every cited bundle rather than trusting the W36 matrix's already-real
@@ -2157,6 +2333,10 @@ They genuinely have none (run before bundles existed as a format); said so expli
 
 Verified: both FJ-03 bundle paths re-checked with `eval.bundle verify` before citing them; no
 new command run otherwise, per the task's own "existing evidence only".
+
+**What I changed:** Wrote the A5 scenario table, re-verifying every cited bundle rather than trusting the W36 matrix's already-checked entries, and stated explicitly that the two FT005 controls have no bundle rather than inventing one.
+
+**Limits:** Existing-evidence-only by the task's own scope -- no new command was run to produce a row, so the table's completeness is bounded by what had already been bundled by this date.
 
 Ownership checkpoint: be able to explain why N1-N4 show `—` for resource kind rather than a
 blank cell, and why the FT005 controls' missing bundle is a real, stated gap rather than
@@ -2174,6 +2354,11 @@ Verified: `eval.bundle verify` on the new bundle -> OK; the real invocation/pair
 M2's recorded run exactly, confirmed by reading both side by side, not from memory of the
 earlier message.
 
+**What I changed:** Repeated Member 2's W39 random-seed-2 run on the same real fastjson checkout and pinned JDK 8, at his direct request, and added the result to the `real-case-protocol.md` budgeted-run table.
+
+**Limits:** One repeat of one seed under one budget -- confirms determinism for this specific seed/budget pair only, not the other seeds or budgets in the same table.
+
+
 ## 2026-11-27 -- M1's W37 review (L3)
 
 **Kept:** checking her fourth point rather than just agreeing it sounded right. "Each
@@ -2190,6 +2375,10 @@ authoritative source for `evidence/` and almost certainly right.
 
 Verified: `POC/results/scan_FJ-03.csv` read directly and counted with a one-line script -- 6
 rows `od_relevant: YES`, not assumed from the number already in the prose.
+
+**What I changed:** Checked my own earlier wording ("each independently a valid single polluter") against the real POC script rather than assuming it was correct because it sounded right, and verified M1's two suggested explanatory sentences against `evidence-m1.md`/`evidence-collector.md` before adding them verbatim.
+
+**Limits:** Confirmed `od_relevant`'s real meaning and the six real relevant candidates from `scan_FJ-03.csv`; two of those six were never actually encountered by any of the seven FlakeTrace runs this session made, so the real-run evidence covers four of the six, not all six.
 
 Ownership checkpoint: be able to explain what `od_relevant` actually measures in the POC's own
 code (a real executed pair, not a static classification), and name the two of the six real
@@ -2215,3 +2404,8 @@ inventing a comparator or quietly citing papers the member had not read to fill 
 
 Verified: no command run for the A6 note itself (a citation/literature doc); eval/tests
 165/165 OK throughout this session unaffected.
+
+**What I changed:** Recounted the real committed bundles myself before accepting M1's "29"; for the A6 note, asked the member directly which papers they had personally opened rather than assuming from what the project's literature notes already contained.
+
+**Limits:** The A6 note cites only [20] and [21], the two sources the member confirmed opening -- it explicitly does not compare against iFixFlakies/RankF's own statistical practices or argue Wilson is "best," since neither question is this note's to answer.
+
