@@ -1,0 +1,111 @@
+@startuml report_data_model
+!include style.iuml
+hide empty methods
+hide empty members
+skinparam nodesep 40
+skinparam ranksep 120
+left to right direction
+
+class Report {
+  schema_version : Integer = 3
+  victim : TestId
+  polluters : TestId [*]
+  original_failing_order : TestId [*]
+  reduced_sequence : TestId [*]
+  shared_resource : SharedResource [0..1]
+  polluter_write_location : CodeLocation [0..1]
+  victim_read_location : CodeLocation [0..1]
+  reproduced_by : ReproducedBy [0..1]
+  instrumentation_level : String = "static-only"
+  execution_record_reference : String
+  outcome : Outcome
+  unresolved_reason : UnresolvedReason [0..1]
+  candidate_reasons : CandidateReason [*]
+  limitations : String [*]
+}
+
+class RunCounts {
+  n : Integer
+  passed : Integer
+  matched : Integer
+  other : Integer
+  infra : Integer
+}
+class RunTallyWithInterval {
+  confidence : Real
+  lower : Real
+  upper : Real
+}
+class ResourceEdge {
+  shared_resource : SharedResource
+  polluter_write_location : CodeLocation
+  victim_read_location : CodeLocation
+  depth : Integer [0..1]
+}
+class DeletionCheck {
+  removed : TestId
+  status : DeletionStatus
+  source : DeletionSource
+  round : Integer
+}
+class FailureSignature {
+  exception_type : String
+  message : String [0..1]
+  stack_trace : String
+}
+class SourceIntegrity {
+  passed : Boolean
+  details : String
+}
+class Assurance {
+  sequence.reproduces : Established
+  sequence.passes_alone : Established
+  sequence.deletion : DeletionAssurance
+  resource.level : ResourceLevel
+  resource.mechanism : Mechanism
+}
+class BudgetAccount {
+  limit_invocations : Integer [0..1]
+  limit_seconds : Real [0..1]
+  reserve_invocations : Integer
+  spent : Map<Phase, Integer>
+  launches : Integer
+  wall_seconds : Real
+  analysis_seconds : Real [0..1]
+  policy : String
+  exhausted : Boolean
+  exhausted_phase : String [0..1]
+  candidates : CandidateCount
+}
+class OrderExploration {
+  order_given : Boolean
+  shuffled_orders_tried : Integer
+  orders_exhausted : Boolean
+  seed_base : Integer
+  reproducing_seed : Integer [0..1]
+  infrastructure_failures : Integer
+}
+
+RunCounts <|-- RunTallyWithInterval
+
+' composition: a nested JSON object exists only inside its report document
+Report *--> "1 reproduction" RunTallyWithInterval
+' composition: a nested JSON object exists only inside its report document
+Report *--> "1 victim_alone" RunTallyWithInterval
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..* resource_edges" ResourceEdge
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..* deletion_checks" DeletionCheck
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 failure_signature" FailureSignature
+' composition: a nested JSON object exists only inside its report document
+Report *--> "1 source_integrity" SourceIntegrity
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 assurance" Assurance
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 budget" BudgetAccount
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 order_exploration" OrderExploration
+' composition: a nested JSON object exists only inside its deletion check
+DeletionCheck *--> "0..1 runs" RunCounts
+@enduml

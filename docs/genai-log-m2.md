@@ -1613,3 +1613,17 @@ the connector split (A); read the diff; ran the commit myself. **Limits:** reaso
 sentences are not drawn.
 
 Ownership checkpoint: why the gates come before the evidence checks; why the CANDIDATE checks are separate decisions.
+
+## 2026-12-02 — W38 diagram 9: report data model
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the report's data model in Larman's design-class notation. **Kept:** typed attributes, navigable
+compositions named by JSON field, datatypes, enumerations, generalizations for `oneOf`, a structure/types split.
+**Corrected:** five undefined types, a wrong enumeration on the assurance deletion level, a truncated and then too-small
+render, a multiplicity rendered as a bullet. **What I changed:** Approved the sketch and both picks (reason values in a
+table, `spent`/`candidates` shown); read the diff; ran the commit myself. **Limits:** long enumeration values are in the
+rationale table, not the figure.
+
+Ownership checkpoint: why composition is right here but not for most of the domain model.

@@ -255,7 +255,45 @@ and budget CANDIDATE reasons are new (ADR-010, ADR-011, ADR-014, FT003, FT010).
 **Trace to code.** `eval/outcome.py` `decide` (lines in order), constants `REASON_*`, `CANDIDATE_*`,
 `DEFAULT_LOWER_BOUND_THRESHOLD = 0.70`, `DEFAULT_CONFIDENCE = 0.95`; `eval/stats.py` `wilson_interval`.
 
-## 9. Report data model
+## 9. Report data model (9a structure, 9b types)
+
+`diagrams/final/report_data_model.puml` (9a), `report_types.puml` (9b) → `figures/final/`
+
+**Text summary (alt text).** *9a:* a Report (schema version 3) names the victim, polluters, original and reduced
+orders, the shared resource and code locations, how the failure was reproduced, the outcome and its reasons and
+limitations; it is composed of two run tallies with intervals (reproduction, victim alone), resource edges, deletion
+checks (each with optional run counts), an optional failure signature, the source-integrity result, and optional
+assurance levels, budget account and order exploration. *9b:* the value types (test id, code location, candidate
+count, and a shared resource that is a static field or a system property) and the enumerations the attributes use.
+
+**Rationale.** Larman's design class diagram for the report contract (`eval/schema/report.schema.json`, v3): typed
+attributes with multiplicities, navigable associations named by their JSON field, «datatype» for small values used in
+several places (shown as attribute types, not lines), «enumeration» for the closed value sets, and generalization for
+the schema's `oneOf` choices (shared resource; run counts with and without an interval). Composition is used for
+every nested object because a nested JSON object exists only inside its report document, Larman's bound-lifetime
+rule. Split into structure (9a) and types (9b) because together they printed at about 5.8 pt; apart, about 6.4 and
+6.9 pt. Enumerations already drawn elsewhere, or long, show their name only; their values are below. **Changed since
+the Mid:** schema v2 had no `deletion_checks`, `reproduced_by`, `budget`, `order_exploration` or `assurance`; the Mid
+model also used aggregation, which is gone. The assurance deletion level is a different type from a deletion check's
+status (found by checking the schema while drawing).
+
+**Enumeration values.**
+
+| Enumeration | Values |
+| --- | --- |
+| UnresolvedReason | SOURCE_INTEGRITY_FAILED, INCONSISTENT_OUTCOMES, BUDGET_EXHAUSTED, INFRASTRUCTURE_FAILURE, NOT_REPRODUCED, VICTIM_FAILS_ALONE, VICTIM_FAILS_ALONE_DIFFERENTLY, SIGNATURE_MISMATCH |
+| CandidateReason | BELOW_REPLAY_THRESHOLD, DELETION_EVIDENCE_INCOMPLETE, DELETION_EVIDENCE_INCONCLUSIVE, NO_SUPPORTED_RESOURCE_EVIDENCE, BUDGET_EXHAUSTED |
+| DeletionSource | deletion-run, alone-check |
+| DeletionAssurance | DELETION_VERIFIED, INCONCLUSIVE, INCOMPLETE, NOT_APPLICABLE, NOT_YET_CHECKED |
+| Established | ESTABLISHED, NOT_ESTABLISHED |
+| ResourceLevel | NONE, STATIC_OVERLAP, MECHANISM_CONFIRMED |
+| Mechanism | NOT_ASSESSED, CONFIRMED, NOT_CONFIRMED |
+| Phase (keys of `budget.spent`) | reproduce, shuffle, alone, search, minimise, deletion, verify |
+
+**Trace to code.** `eval/schema/report.schema.json` (`properties`, `$defs`: `testIdentifier`, `codeLocation`,
+`runTallyWithInterval`, `sharedResource`, `resourceEdge`, `deletionCheck`, `failureSignature`, `orderExploration`,
+`budgetAccount`, `assurance`); `eval/report.py` `assemble_report`.
+
 ## 10. Data flow diagram (context and level 1)
 ## 11. Deployment diagram
 ## 12. Gantt, plan vs actual

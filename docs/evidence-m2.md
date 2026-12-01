@@ -2314,3 +2314,13 @@ own copy of the code, not from the review's description.
 - **Render:** the whole diagram was cut at PlantUML's 4,096 px limit; with the limit raised it measured 1,289 ×
   5,219 px → about 4 pt printed. M2 chose A: one activity in two parts joined by connector A (Larman's connector).
   Part 1 1,289 × 3,565 px (about 6 pt), part 2 614 × 1,850 px (about 12 pt). Lint 0, render 0; both inspected.
+
+## W38 diagrams, Task 9: report data model, 9a and 9b (2026-12-02)
+
+- **Both skills invoked, Larman's DCD conventions applied.** Schema read with a script (`properties`, `$defs`).
+- **Renders and fixes:** (1) one row 4,096 px wide, truncated, about 4 pt → left-to-right, types in packages;
+  (2) five attribute types undefined → enumerations added; `assurance.sequence.deletion` found to use a different
+  enumeration from `deletionCheck.status` → `DeletionAssurance`; (3) 5.7–5.8 pt → split into 9a (structure) and 9b
+  (types), long enumerations names-only with values in the rationale; (4) a label touching *Report* → wider spacing;
+  (5) `"* resource_edges"` rendered as a bullet → `0..*`. Final: 9a 2,348 × 2,144 px (about 6.4 pt), 9b 2,197 ×
+  702 px (about 6.9 pt). Lint 0, render 0; both inspected.
