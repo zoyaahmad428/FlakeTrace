@@ -1,0 +1,9 @@
+skinparam dpi 200
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam conditionStyle diamond
+skinparam roundCorner 0
+skinparam packageStyle folder
+hide circle

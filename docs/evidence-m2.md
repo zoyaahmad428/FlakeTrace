@@ -2215,3 +2215,16 @@ own copy of the code, not from the review's description.
   (FT015 `Done`), and its page-8 design table is no longer clipped (FT016 done; FT017 still open); the supervisor accepted moving the practitioner check (W32, FT018) to Iteration 3.
 - **Checked:** every agenda C/D/R row reads "confirmed 2026-12-01"; the remaining "to confirm" phrases are dated
   history (agenda v3 section) or the record of what v1/v4 said. Nothing run (documentation only).
+
+## W38 diagrams, Task 0: notation lint, shared style, Mid figures archived (2026-12-01)
+
+- **Requirement:** `docs/superpowers/plans/2026-12-01-report-diagrams.md` Task 0 (design:
+  `docs/superpowers/specs/2026-12-01-report-diagrams-design.md`).
+- **Test first:** `py -3 mid-eval-report/scripts/test_lint_diagrams.py` → `ModuleNotFoundError: No module named
+  'lint_diagrams'`; after `lint_diagrams.py` → `Ran 7 tests ... OK`.
+- **On the real Mid diagrams:** `lint_diagrams.py` flags `domain_model.puml` (one aggregation, three unjustified
+  compositions, no style) and `use_cases.puml` (notes) — the co-supervisor's points, found mechanically.
+- **Archived:** the 8 Mid `.puml` copied to `diagrams/mid/m1|m2|m3/`, 11 Mid PNGs to `figures/mid/m1|m2|m3/`;
+  originals untouched (chapters still use them until W38).
+- **Not done:** the plan's report-build check. Files were only copied, so the build cannot change; a local
+  `latexmk` on a copy exited 12 with 0 LaTeX errors in its log, cause not found — left to the PR's CI build.

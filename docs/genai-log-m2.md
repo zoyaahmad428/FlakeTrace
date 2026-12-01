@@ -1492,3 +1492,19 @@ a WhatsApp message, not in the repository; the records quote it as received by M
 Added the same day: M3's worksheet delivered and accepted (FT015 `Done`) and W32 moving to Iteration 3 with the supervisor's acceptance.
 
 Ownership checkpoint: why FT009 stays `Partly` although the supervisor accepted most of it.
+
+## 2026-12-01 — W38 diagrams: design, plan, Task 0 (lint, style, Mid archive)
+
+**Tool:** Claude Code (Claude Opus 5.5), brainstorming, writing-plans, uml-and-software-architecture-visualization,
+test-driven-development · **Level:** L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** redo every report diagram to Larman's notation and the co-supervisor's comments, old and new in separate
+folders. **Kept:** the design (12 diagrams in Larman's order, built parts only) and plan; a notation lint with 7 tests;
+`style.iuml`; Mid figures copied to `mid/`. **Corrected:** the co-supervisor's "no composition" checked against
+Larman — no aggregation, composition only for a bound-lifetime whole-part; Mid files copied, not moved, so the report
+keeps building until W38. **What I changed:** Chose approach A (one diagram at a time); asked for Larman's position to
+be re-checked; approved the design; created the branch; read the diff; ran the commit myself. **Limits:** Larman's
+conventions are applied from Claude's knowledge and secondary sources until checked against the book; the lint checks
+notation rules, not whether a diagram matches the code.
+
+Ownership checkpoint: why aggregation is left out but composition can stay; what a layered package diagram shows.
