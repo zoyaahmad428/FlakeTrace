@@ -229,7 +229,32 @@ and the deletion checks are Iteration 2 work.
 `find_polluter`, minimise, `BudgetExhausted`), `_pair_steps` (alone, `find_pair`), `_certify` (`check_deletions`,
 `repeat`, `POLLUTER_FOUND` / `INCONSISTENT`).
 
-## 8. Outcome decision activity diagram
+## 8. Outcome decision activity diagram (two parts, connector A)
+
+`diagrams/final/outcome_activity_1.puml`, `outcome_activity_2.puml` → `figures/final/outcome_activity_1.png`, `_2.png`
+
+**Text summary (alt text).** *Part 1:* the decision reads the diagnosis runs and tallies and checks, in order:
+source integrity, a consistent search, a budget that lasted until a reproducing sequence, an established reference
+failure, the victim passing alone (same failure, different failure, crashes), and the sequence failing the same way;
+the first check that fails ends as UNRESOLVED with its reason. Otherwise the flow continues at connector A. *Part
+2:* the Wilson lower bound of the sequence tally is computed; each of four checks adds a reason (lower bound below
+0.70, deletion evidence not complete, no static resource overlap, verification budget ran out); any reason gives
+CANDIDATE with its reasons, none gives VERIFIED.
+
+**Rationale.** ADR-010's decision table drawn as Larman's activity diagram. The code applies the table top to bottom
+and the first match wins, so it becomes a chain of decisions, each with mutually exclusive guards (`[condition]` /
+`[else]`), not one diamond with overlapping guards; the four CANDIDATE checks accumulate reasons, so each is its own
+decision followed by a merge. The order is part of the meaning: a victim that fails alone is never blamed on a
+polluter (FT003). The figure is one activity in two parts joined by **connector A**, Larman's notation for an activity
+that does not fit one page: drawn whole it is 5,219 px tall and prints at about 4 pt; in two parts it prints at
+about 6 and 12 pt. Reason codes appear; the long rationale sentences the code writes stay in the report. Thresholds
+are the code defaults (lower bound 0.70 at 95 % confidence). **Changed since the Mid:** the Mid diagram used hexagon
+decisions with text inside; INCONSISTENT_OUTCOMES, BUDGET_EXHAUSTED, VICTIM_FAILS_ALONE_DIFFERENTLY and the deletion
+and budget CANDIDATE reasons are new (ADR-010, ADR-011, ADR-014, FT003, FT010).
+
+**Trace to code.** `eval/outcome.py` `decide` (lines in order), constants `REASON_*`, `CANDIDATE_*`,
+`DEFAULT_LOWER_BOUND_THRESHOLD = 0.70`, `DEFAULT_CONFIDENCE = 0.95`; `eval/stats.py` `wilson_interval`.
+
 ## 9. Report data model
 ## 10. Data flow diagram (context and level 1)
 ## 11. Deployment diagram

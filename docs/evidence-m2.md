@@ -2307,3 +2307,10 @@ own copy of the code, not from the review's description.
 - **Lint and render:** exit 0. **Inspected and corrected:** six decisions guarded only one outgoing flow → every
   flow guarded (`[else]`-style labels); action nodes square → rounded (`roundCorner 25` in this file). Print check:
   3,537 px tall at dpi 200 scales to about 0.5 on a page, text about 6 pt.
+
+## W38 diagrams, Task 8: outcome decision activity, two parts (2026-12-02)
+
+- **Both skills invoked, Larman's activity notation applied.** Traced to `eval/outcome.py` `decide`.
+- **Render:** the whole diagram was cut at PlantUML's 4,096 px limit; with the limit raised it measured 1,289 ×
+  5,219 px → about 4 pt printed. M2 chose A: one activity in two parts joined by connector A (Larman's connector).
+  Part 1 1,289 × 3,565 px (about 6 pt), part 2 614 × 1,850 px (about 12 pt). Lint 0, render 0; both inspected.

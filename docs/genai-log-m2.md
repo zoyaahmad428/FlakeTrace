@@ -1600,3 +1600,16 @@ approved; read the diff; ran the commit myself. **Limits:** the budget interrupt
 interruptible region.
 
 Ownership checkpoint: why the budget stop sits after exploration; where the verdict is decided.
+
+## 2026-12-02 — W38 diagram 8: outcome decision activity
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the verdict decision with diamonds. **Kept:** a chain of mutually exclusive decisions in the code's order,
+accumulating CANDIDATE reasons, two parts joined by connector A. **Corrected:** the first render was silently cut at
+4,096 px; whole, it would print at 4 pt. **What I changed:** Chose to keep it whole, then, shown the measurement, chose
+the connector split (A); read the diff; ran the commit myself. **Limits:** reason codes only; the code's explanatory
+sentences are not drawn.
+
+Ownership checkpoint: why the gates come before the evidence checks; why the CANDIDATE checks are separate decisions.

@@ -1,0 +1,30 @@
+@startuml outcome_activity_2
+!include style.iuml
+skinparam roundCorner 25
+
+(A)
+:Compute the Wilson lower bound\nof the sequence tally;
+if () then ([lower bound < 0.70])
+  :Add BELOW_REPLAY_THRESHOLD;
+else ([else])
+endif
+if () then ([deletion evidence\nnot complete])
+  :Add DELETION_EVIDENCE_\nINCOMPLETE or INCONCLUSIVE;
+else ([complete])
+endif
+if () then ([no static\nresource overlap])
+  :Add NO_SUPPORTED_\nRESOURCE_EVIDENCE;
+else ([overlap found])
+endif
+if () then ([verification\nbudget ran out])
+  :Add BUDGET_EXHAUSTED;
+else ([else])
+endif
+if () then ([any reason added])
+  :CANDIDATE\n(with its reasons);
+  stop
+else ([none])
+  :VERIFIED;
+  stop
+endif
+@enduml
