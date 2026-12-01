@@ -47,11 +47,11 @@ class "Shared resource" as Resource {
 class "Evidence bundle" as Bundle
 class "Execution record" as Record
 
-Project "1" -left- "1..*" Test : contains >
+Project "1" -down- "1..*" Test : contains >
 Order "*" -up- "1..*" Test : lists >
 Run "*" -right- "1" Order : executes >
 ' composition: a test outcome exists only inside the run that produced it
-Run "1" *-down- "1..*" Outcome
+Run "1" *-down- "1..*" Outcome : contains >
 Outcome "*" -up- "1" Test : is of >
 Outcome "1" -right- "0..1" Signature : fails with >
 
@@ -61,7 +61,7 @@ Diagnosis "1" -left- "1..*" Run : performs >
 Diagnosis "1" -up- "1" Budget : is limited by >
 Diagnosis "*" -- "0..1" Signature : compares against >
 ' composition: a deletion check belongs to one diagnosis and has no meaning outside it
-Diagnosis "1" *-right- "0..*" Deletion
+Diagnosis "1" *-right- "0..*" Deletion : contains >
 Deletion "*" -down- "1" Test : removes >
 
 Report "1" -down- "1" Diagnosis : concludes >

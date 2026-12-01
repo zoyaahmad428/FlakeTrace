@@ -72,7 +72,7 @@ SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool f
 | Project | contains | Test | 1 — 1..* |
 | Test order | lists | Test | * — 1..* |
 | Run | executes | Test order | * — 1 |
-| Run | ◆ composed of | Test outcome | 1 — 1..* |
+| Run | ◆ contains | Test outcome | 1 — 1..* |
 | Test outcome | is of | Test | * — 1 |
 | Test outcome | fails with | Failure signature | 1 — 0..1 |
 | Diagnosis | for victim | Test | * — 1 |
@@ -80,7 +80,7 @@ SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool f
 | Diagnosis | performs | Run | 1 — 1..* |
 | Diagnosis | is limited by | Budget | 1 — 1 |
 | Diagnosis | compares against | Failure signature | * — 0..1 |
-| Diagnosis | ◆ composed of | Deletion check | 1 — 0..* |
+| Diagnosis | ◆ contains | Deletion check | 1 — 0..* |
 | Deletion check | removes | Test | * — 1 |
 | Report | concludes | Diagnosis | 1 — 1 |
 | Report | cites | Static overlap | 1 — 0..* |

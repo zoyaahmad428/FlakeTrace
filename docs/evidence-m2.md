@@ -2269,3 +2269,13 @@ own copy of the code, not from the review's description.
   → (2) titles fixed, layers in a diagonal → (3) hidden links pin the grid: layers stacked top to bottom, all labels
   legible; the layers remain slightly offset and two relaxed arrows curve round the side (accepted).
 - **Checks (UML skill quality reference):** text summary and a layer/package/module table in the rationale.
+
+## W38 diagrams: PlantUML-skill check of diagrams 1–4 (2026-12-01)
+
+- **Requirement:** M2: apply all three skills (brainstorming, uml-and-software-architecture-visualization, plantuml)
+  to every diagram, including the finished ones. Read the plantuml skill's `sequence_diagrams.md` (message types,
+  participant types, fragments) and `class_diagrams.md` (composition, association, multiplicity).
+- **Found and fixed:** the two compositions had no name → labelled "contains ▶"; the external system was an
+  unmarked box in SSD-1 and SSD-4 → «secondary», as in the use case diagram. The new label moved the domain-model
+  layout so two multiplicities touched → *Project* placed above *Test*; re-rendered, all labels legible.
+- **Lint and render:** exit 0 for `domain_model`, `ssd_diagnose`, `ssd_replay`; PNGs inspected.

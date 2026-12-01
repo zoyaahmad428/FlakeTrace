@@ -5,7 +5,7 @@ title SSD-4  UC4 Replay an evidence bundle
 
 actor Reviewer as rev
 participant ":FlakeTrace" as sys
-participant "Maven & JDK" as tools
+participant "Maven & JDK" as tools <<secondary>>
 
 rev -> sys : replay(bundle, checkout)
 alt bundle and checkout accepted

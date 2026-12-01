@@ -5,7 +5,7 @@ title SSD-1  UC1 Diagnose an order-dependent test
 
 actor Developer as dev
 participant ":FlakeTrace" as sys
-participant "Maven & JDK" as tools
+participant "Maven & JDK" as tools <<secondary>>
 
 dev -> sys : diagnose(project, victim, options)
 alt input accepted
