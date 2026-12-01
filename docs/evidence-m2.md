@@ -2350,3 +2350,14 @@ own copy of the code, not from the review's description.
 ` into real line breaks and PlantUML drew the
   fragments as stray actors → file rewritten; the CI trigger crossed a node title → pointed at the node. Final 2,535 ×
   1,893 px, about 6.0 pt. Lint 0, render 0; inspected.
+
+## W38 diagrams, Task 12: Gantt, plan vs actual (2026-12-02)
+
+- **Skills compared for the Gantt** (plantuml, documd-visuals, excalidraw; draw.io is user-invoked only): matplotlib
+  kept. Palette checked: `node scripts/validate_palette.js "#2a78d6,#eb6834,#1baf7a,#eda100" --mode light` → all
+  checks pass; contrast WARN for green and amber, relieved by the text labels beside every bar.
+- **Rows checked against code and docs:** merge dates from `git log --merges --first-parent main`; `grep` of
+  `runner/ evidence/ eval/ ui/server.py` for sandbox, dynamic, graph, certificate, repair, threat → no code; source
+  hashes in `runner/integrity.py` since #11; project copy in `runner/workspace.py` (#104).
+- **Render:** `py -3 mid-eval-report/scripts/gantt.py` → 2,220 × 2,406 px at 300 dpi; smallest text 6.1 pt at 16 cm.
+  First render 5.1 pt and a label overlapping the plot → larger fonts, wider name column, single-letter months.

@@ -1653,3 +1653,17 @@ where the container goes and chose B (nested); read the diff; ran the commit mys
 describes the members' machines; macOS was not tried.
 
 Ownership checkpoint: why the container sits inside the developer machine; why paths join nodes, not artifacts.
+
+## 2026-12-02 — W38 diagram 12: Gantt, plan vs actual
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, documd-visuals, excalidraw, dataviz · **Level:** L3 · **Branch:**
+`m2/w38-diagrams`
+
+**Asked:** the Final's plan-vs-actual Gantt. **Kept:** the proposal's feature rows, an actual bar per feature from
+merge dates, a status column. **What I changed:** told it to keep code features only, then to keep every planned row
+(threat-model freeze, end-to-end and user acceptance, Iteration 4, sandbox, dynamic collection), to move the resource
+graph to Iteration 3 and failure signatures to Iteration 2, and to check the code and docs, not only PR titles.
+**Corrected:** a first sketch that dropped planned rows; non-perturbation first tied to the wrong PR (#155); print
+size 5.1 pt. **Limits:** "first to last merge" shows when code landed, not effort; partial rows are judged by M2.
+
+Ownership checkpoint: why each feature's status is what it is, and which PR shows it.

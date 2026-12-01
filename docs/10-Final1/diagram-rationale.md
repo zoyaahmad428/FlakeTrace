@@ -357,3 +357,30 @@ report had no deployment diagram; the web UI, the Docker image and the extra CI 
 (jobs, JDK 8, Python 3.11, Node 22), `report.yml`.
 
 ## 12. Gantt, plan vs actual
+
+`scripts/gantt.py` → `figures/final/gantt.png` (matplotlib; the Mid figure stays in `figures/mid/m2/`)
+
+**Text summary (alt text).** Eighteen proposal features in four iterations (Aug 2026 – Jun 2027), each with its
+planned window as a coloured bar (by owner) and, below it, a black bar from the first to the last merge on `main`
+that built it, plus its status on 2 December. Iteration 1's five features are built, two partly (no threat model; no
+security sandbox). In Iteration 2, failure signatures and deletion minimisation are done, search and the statistics
+are partial, dynamic resource collection moved to FYP-2. In Iteration 3, the fixtures and bundle and the CLI, CI and
+web UI were built early, the non-perturbation check is partial, and the resource graph, certificate path and repair
+verification are not started. In Iteration 4, end-to-end runs exist on the fixtures and FJ-03; user acceptance and
+the final deployment are planned. A solid line marks 2 December; a dotted line the Final, 9–10 December.
+
+**Rationale.** A Gantt chart is not a UML diagram (Larman plans by iterations and timeboxes), so it is drawn as a
+data chart: the skills compared (plantuml `@startgantt`, documd-visuals, excalidraw, draw.io) cannot show a planned
+and an actual bar per row with a status column, while the script keeps every date in one table traceable to `git
+log`. Rows are the **code features** of the proposal Gantt, all four iterations kept, including the planned ones
+(M2's decision); two rows were re-planned by the team (failure signatures into Iteration 2, the resource graph into
+Iteration 3). Actual is a first-to-last-merge bar (the usual baseline-vs-actual form) because most features were
+built across several PRs. Status words follow the claims ledger ("no security sandbox"; "source hashes", not "never
+modified"). **Changed since the Mid:** status date 12 Oct → 2 Dec; diamonds → actual bars; the two team-phase rows
+dropped (not features); larger text (6.1 pt printed).
+
+**Trace to code.** `runner/integrity.py` (source hashes, #11) · `runner/workspace.py` (project copy, #104) ·
+`runner/policy.py`, `budget.py` (#132, #136) · pair mode (#160) · `runner/deletion.py` (#121) · `eval/baseline.py`
+`RunTally` (#103) · `runner/bundle.py`, `replay.py` (#142, #143) · `Dockerfile` (#153) · `ui/` (#99) · `eval/stats.py`,
+`eval/tools/fj03_rank_compare.py` (#150). Not in the code: sandbox, dynamic collection, resource graph, certificate,
+repair verification, a threat-model document. FYP-2 items: `docs/10-Final1/iteration-2-plan.md` "After the Final".
