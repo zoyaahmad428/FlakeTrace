@@ -1869,3 +1869,58 @@ transcript I kept).
 **Result:** both bundles replay `same` against the current written instructions (v2 and v3),
 both `verify` OK, every exit `0`, with four unclear points recorded above. FT009 stays `Partly`, awaiting the supervisor's
 acceptance.
+
+## W41b: following "Replaying a committed bundle, step by step" on my laptop (2026-12-02)
+
+**Requirement:** [[10-Final1/iteration-2-plan]] W41b (FT009 setup clarity): "M1 follows them once
+more without help"; done when "M1's record shows no clarification needed". The section is in
+`eval/bundles/README.md`, added 2026-12-01 by M2 (PR #200) from my four W36 unclear points.
+
+**Machine:** my laptop, Windows 11 (10.0.26300); Temurin `1.8.0_512`; Maven 3.9.9; Python 3.11.9
+(`py -3.11`, step 1). My working clone `D:\FlakeTrace`, `git pull` to `main` **`92b650e`**.
+
+**What I typed, step by step:**
+- **Step 4 (JDK 8):** `set JAVA_HOME=C:\path\to\jdk8` (the section's example, typed as it is by
+  mistake), `set PATH=%JAVA_HOME%\bin;%PATH%`, `set JAVA_TOOL_OPTIONS=-Duser.timezone=UTC
+  -Duser.language=en -Duser.country=US`; `java -version` → `1.8.0_512` (my JDK 8 was already first on
+  `PATH`).
+- **Step 3 (fastjson at the recorded commit):** I made a fresh checkout `D:\fj2\fastjson` with a
+  one-commit fetch (`git init`, `git remote add origin https://github.com/alibaba/fastjson.git`,
+  `git fetch --depth 1 origin e05e9c5…`, `git checkout FETCH_HEAD`), which step 3 allows ("or use
+  your own clone at that commit"); `git log --oneline -1` → `e05e9c5`; `pom.xml` present, as step 3
+  says to check.
+- **Step 5, fixture F1** `20261121T093338Z-odfixture.ConfigVictimTest#expectsDefaultMode`:
+  - `py -3.11 -m eval.bundle verify "eval/bundles/<F1>"` → `OK`, `exit=0`.
+  - First `py -3.11 -m runner replay "eval/bundles/<F1>" --project fixtures/od-fixture` → "The
+    JAVA_HOME environment variable is not defined correctly … error: mvn.CMD failed with exit code
+    1 on fixtures\od-fixture". Cause: my `JAVA_HOME` was the example path. I set it to my real JDK 8
+    folder (`C:\Program Files\Eclipse Adoptium\jdk-8.0.512.9-hotspot`, found with `where java`) and
+    re-ran.
+  - Second replay → `exit=0`: `VERIFIED -> VERIFIED same`; polluter, sequence 20/20, alone 20/20,
+    deletion `NEEDED` same; tool and subject `03ada56… -> 92b650e…`, JDK `21.0.9 -> 1.8.0_512`,
+    Maven `3.10.0 -> 3.9.9`, timezone `Asia/Karachi -> UTC` (my `JAVA_TOOL_OPTIONS`), encoding
+    `UTF-8 -> Cp1252` DIFFERENT; OS same, now with the line "(same build; Python names Windows 11
+    "Windows-10", so only the build is compared)" (M2's fix for my W36 question). Replay bundle
+    `flaketrace-bundles\20261202T111257Z-…`.
+- **Step 5, FJ-03 W39 seed 1** `20261127T104310Z-com.alibaba.json.bvt.serializer.MaxBufSizeTest#test_max_buf`,
+  `CHECKOUT` = `D:\fj2\fastjson`:
+  - `py -3.11 -m eval.bundle verify "eval/bundles/<FJ-03>"` → `OK`, `exit=0`.
+  - `py -3.11 -m runner replay "eval/bundles/<FJ-03>" --project "D:\fj2\fastjson"` → `exit=0`:
+    `CANDIDATE (NO_SUPPORTED_RESOURCE_EVIDENCE) -> … same`; polluter
+    `SerializeWriterTest_14#test_writer_1`, sequence 20/20, alone 20/20, deletion `NEEDED` same;
+    subject `e05e9c5` same; tool `bfb2f93… -> 92b650e…`, JDK `1.8.0_502 -> 1.8.0_512`, Maven
+    `3.10.0 -> 3.9.9` DIFFERENT; timezone, locale, encoding, lifecycle same. Replay bundle
+    `flaketrace-bundles\20261202T113005Z-…`.
+  - `git -C D:\fj2\fastjson status --short` → nothing.
+
+**Was anything unclear?** No. The section answered all four of my W36 points (which Python, how to
+get the checkout and check `pom.xml`, what `CHECKOUT` means, which JDK and how to set it). The one
+failure was my own slip: I typed the example `C:\path\to\jdk8` instead of my JDK 8 folder, and
+Maven's message pointed straight at `JAVA_HOME`.
+
+**Limitations:** one run of each bundle; my working clone, not a fresh one; the fastjson checkout
+was made with a one-commit fetch, not the section's `git clone` command (both end at `e05e9c5`
+with `pom.xml`).
+
+**Result:** W41b's done-when is met: I followed the section on a fixture and an FJ-03 bundle, both
+`verify` OK and replay `same`, exit 0, with no clarification needed.
