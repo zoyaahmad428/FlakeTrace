@@ -1,0 +1,103 @@
+@startuml report_data_model
+!include style.iuml
+skinparam classAttributeIconSize 0
+hide empty methods
+hide empty members
+skinparam nodesep 25
+skinparam ranksep 120
+
+class Report {
+  +schema_version : Integer = 3
+  +victim : TestId
+  +polluters : TestId [*]
+  +original_failing_order : TestId [*]
+  +reduced_sequence : TestId [*]
+  +shared_resource : SharedResource [0..1]
+  +polluter_write_location : CodeLocation [0..1]
+  +victim_read_location : CodeLocation [0..1]
+  +reproduced_by : ReproducedBy [0..1]
+  +instrumentation_level : String = "static-only"
+  +execution_record_reference : String
+  +reproduction : RunTallyWithInterval
+  +victim_alone : RunTallyWithInterval
+  +outcome : Outcome
+  +unresolved_reason : UnresolvedReason [0..1]
+  +candidate_reasons : CandidateReason [*]
+  +limitations : String [*]
+}
+
+class ResourceEdge {
+  +shared_resource : SharedResource
+  +polluter_write_location : CodeLocation
+  +victim_read_location : CodeLocation
+  +depth : Integer [0..1]
+}
+
+class FailureSignature {
+  +exception_type : String
+  +message : String [0..1]
+  +stack_trace : String
+}
+
+class DeletionCheck {
+  +removed : TestId
+  +status : DeletionStatus
+  +source : DeletionSource
+  +round : Integer
+  +runs : RunCounts [0..1]
+}
+
+class SourceIntegrity {
+  +passed : Boolean
+  +details : String
+}
+
+class Assurance {
+  +sequence.reproduces : Established
+  +sequence.passes_alone : Established
+  +sequence.deletion : DeletionAssurance
+  +resource.level : ResourceLevel
+  +resource.mechanism : Mechanism
+}
+
+class BudgetAccount {
+  +limit_invocations : Integer [0..1]
+  +limit_seconds : Real [0..1]
+  +reserve_invocations : Integer
+  +spent : Map<Phase, Integer>
+  +launches : Integer
+  +wall_seconds : Real
+  +analysis_seconds : Real [0..1]
+  +policy : String
+  +exhausted : Boolean
+  +exhausted_phase : String [0..1]
+  +candidates : CandidateCount
+}
+
+class OrderExploration {
+  +order_given : Boolean
+  +shuffled_orders_tried : Integer
+  +orders_exhausted : Boolean
+  +seed_base : Integer
+  +reproducing_seed : Integer [0..1]
+  +infrastructure_failures : Integer
+}
+
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..* resource_edges" ResourceEdge
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 failure_signature" FailureSignature
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..* deletion_checks" DeletionCheck
+' composition: a nested JSON object exists only inside its report document
+Report *--> "1 source_integrity" SourceIntegrity
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 assurance" Assurance
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 budget" BudgetAccount
+' composition: a nested JSON object exists only inside its report document
+Report *--> "0..1 order_exploration" OrderExploration
+ResourceEdge -[hidden]down- Assurance
+FailureSignature -[hidden]down- BudgetAccount
+SourceIntegrity -[hidden]down- OrderExploration
+@enduml

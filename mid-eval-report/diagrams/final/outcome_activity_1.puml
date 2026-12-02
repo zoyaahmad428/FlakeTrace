@@ -1,0 +1,62 @@
+@startuml outcome_activity_1
+!include style.iuml
+skinparam roundCorner 25
+
+start
+:Read the diagnosis runs and tallies;
+if () then ([source integrity failed])
+  :UNRESOLVED\nSOURCE_INTEGRITY_FAILED;
+  stop
+else ([passed])
+endif
+if () then ([search inconsistent])
+  :UNRESOLVED\nINCONSISTENT_OUTCOMES;
+  stop
+else ([consistent])
+endif
+if () then ([budget ran out before\na reproducing sequence])
+  :UNRESOLVED\nBUDGET_EXHAUSTED;
+  stop
+else ([reached])
+endif
+if () then ([no reference failure])
+  if () then ([some run crashed\nor timed out])
+    :UNRESOLVED\nINFRASTRUCTURE_FAILURE;
+    stop
+  else ([else])
+    :UNRESOLVED\nNOT_REPRODUCED;
+    stop
+  endif
+else ([reference established])
+endif
+if () then ([victim fails alone,\nsame failure])
+  :UNRESOLVED\nVICTIM_FAILS_ALONE;
+  stop
+else ([else])
+endif
+if () then ([victim fails alone,\ndifferent failure])
+  :UNRESOLVED\nVICTIM_FAILS_ALONE_DIFFERENTLY;
+  stop
+else ([else])
+endif
+if () then ([victim alone crashed\nor timed out])
+  :UNRESOLVED\nINFRASTRUCTURE_FAILURE;
+  stop
+else ([passes alone])
+endif
+if () then ([sequence never failed\nthe same way])
+  if () then ([it failed differently])
+    :UNRESOLVED\nSIGNATURE_MISMATCH;
+    stop
+  elseif () then ([it only crashed])
+    :UNRESOLVED\nINFRASTRUCTURE_FAILURE;
+    stop
+  else ([else])
+    :UNRESOLVED\nNOT_REPRODUCED;
+    stop
+  endif
+else ([reproduced])
+endif
+(A)
+detach
+@enduml

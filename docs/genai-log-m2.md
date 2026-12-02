@@ -1492,3 +1492,196 @@ a WhatsApp message, not in the repository; the records quote it as received by M
 Added the same day: M3's worksheet delivered and accepted (FT015 `Done`) and W32 moving to Iteration 3 with the supervisor's acceptance.
 
 Ownership checkpoint: why FT009 stays `Partly` although the supervisor accepted most of it.
+
+## 2026-12-01 — W38 diagrams: design, plan, Task 0 (lint, style, Mid archive)
+
+**Tool:** Claude Code (Claude Opus 5.5), brainstorming, writing-plans, uml-and-software-architecture-visualization,
+test-driven-development · **Level:** L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** redo every report diagram to Larman's notation and the co-supervisor's comments, old and new in separate
+folders. **Kept:** the design (12 diagrams in Larman's order, built parts only) and plan; a notation lint with 7 tests;
+`style.iuml`; Mid figures copied to `mid/`. **Corrected:** the co-supervisor's "no composition" checked against
+Larman — no aggregation, composition only for a bound-lifetime whole-part; Mid files copied, not moved, so the report
+keeps building until W38. **What I changed:** Chose approach A (one diagram at a time); asked for Larman's position to
+be re-checked; approved the design; created the branch; read the diff; ran the commit myself. **Limits:** Larman's
+conventions are applied from Claude's knowledge and secondary sources until checked against the book; the lint checks
+notation rules, not whether a diagram matches the code.
+
+Ownership checkpoint: why aggregation is left out but composition can stay; what a layered package diagram shows.
+
+## 2026-12-01 — W38 diagram 1: use case diagram
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** redo the use case diagram in Larman's notation. **Kept:** 6 user-goal use cases, Developer and Reviewer,
+Maven & JDK as a secondary actor, one «extend», one «include», a use case brief table. **Corrected:** the first sketch
+had only 4 use cases (M2 asked why; `--bundle` and report validation were missing); arrowheads on actor lines;
+the skill's `..|>` for «extend». **What I changed:** Asked for the count to be re-checked; chose to leave the
+evaluation scripts out (A); approved the sketch; read the diff; ran the commit myself. **Limits:** the Reviewer is
+a role (team member, supervisor, panel), not a separate user type in the code; Larman's notation applied from
+Claude's knowledge until checked against the book.
+
+Ownership checkpoint: why the Mid's UC2–UC5 were not use cases; the difference between «include» and «extend».
+
+## 2026-12-01 — W38 diagram 2: system sequence diagrams
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** SSDs in Larman's notation. **Kept:** four SSDs (UC1–UC4), black-box system, real exit codes, UC5/UC6 as
+fragments. **Corrected:** the input rejection's position in SSD-1; unguarded `else` operands. **What I changed:** Asked
+whether an SSD is only for UC1 and what the Mid had; chose all four; approved each sketch; read the diff; ran the commit
+myself. **Limits:** SSDs show system events, not every CLI flag; exit 3 omitted by design.
+
+Ownership checkpoint: the difference between an SSD and a design sequence diagram; why the CLI and the UI share one SSD.
+
+## 2026-12-01 — W38 diagram 3: domain model
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the domain model in Larman's notation. **Kept:** 14 conceptual classes, named associations with
+multiplicities, no aggregation, two justified compositions. **Corrected:** the first layout's overprinted labels.
+**What I changed:** Asked how the aggregation/composition rule was decided; approved the sketch with both compositions;
+read the diff; ran the commit myself. **Limits:** Larman's composition rule taken from secondary sources and the UML
+specification until checked in the book.
+
+Ownership checkpoint: why Run–Test outcome is a composition but Project–Test is not.
+
+## 2026-12-01 — W38 diagram 4: layered logical architecture
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, uml-and-software-architecture-visualization · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the architecture in layers, as the co-supervisor and Larman ask. **Kept:** five layers of packages,
+dependencies read from the imports, two upward dependencies shown and labelled, a module table. **Corrected:** two
+layouts before the layers stacked. **What I changed:** Chose A (show the two deviations, refactor in FYP-2); asked
+whether the skills were being used properly, which added text summaries and tables to diagrams 1–4; read the diff;
+ran the commit myself. **Limits:** placement of packages in layers is a judgement (e.g. `eval/baseline.py` as the core
+test model); the two deviations remain in the code.
+
+Ownership checkpoint: what relaxed layering allows; why the web UI does not import the runner.
+
+## 2026-12-01 — W38 diagram 5: component views
+
+**Tool:** Claude Code (Claude Opus 5.5), brainstorming, plantuml, uml-and-software-architecture-visualization ·
+**Level:** L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** sub-component views below the layers. **Kept:** 5a (the `OrderRunner` wrapper chain), 5b (evidence and
+report, CLI as integrator), 5c (web UI over one HTTP API). **Corrected:** Claude's first sketch left out the CLI and
+the web UI; four API interfaces that would not lay out cleanly became one, with an endpoint table. **What I changed:**
+Asked why the CLI and web UI were left out and had both added; approved the three views; read the diff; ran the commit
+myself. **Limits:** selected collaborators only; the UI's not-built screens omitted.
+
+Ownership checkpoint: why the budget and recording runners provide and require the same interface.
+
+## 2026-12-01 — W38 diagram 6: diagnose design sequence
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the design sequence with the actor first. **Kept:** 6a overview and 6b detail joined by `ref`, real call
+order, activation bars. **Corrected:** four omissions M2 questioned; a contradictory return-then-break in 6a.
+**What I changed:** Questioned each omission and had three added; required both skills to be applied to diagrams
+6–11; read the diff; ran the commit myself. **Limits:** early-stop decisions shown in diagram 7, not here.
+
+Ownership checkpoint: why the budget `break` comes after exploration and not inside the deletion checks.
+
+## 2026-12-02 — W38 diagram 7: search activity diagram
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the search control flow with real decision diamonds. **Kept:** order and pair mode branches, the budget
+stop, five runner end states, every flow guarded. **Corrected:** unguarded bypass flows and square actions after the
+first render. **What I changed:** Asked for Larman's concepts to be applied to every diagram and why no swimlanes;
+approved; read the diff; ran the commit myself. **Limits:** the budget interruption is drawn as one decision, not an
+interruptible region.
+
+Ownership checkpoint: why the budget stop sits after exploration; where the verdict is decided.
+
+## 2026-12-02 — W38 diagram 8: outcome decision activity
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the verdict decision with diamonds. **Kept:** a chain of mutually exclusive decisions in the code's order,
+accumulating CANDIDATE reasons, two parts joined by connector A. **Corrected:** the first render was silently cut at
+4,096 px; whole, it would print at 4 pt. **What I changed:** Chose to keep it whole, then, shown the measurement, chose
+the connector split (A); read the diff; ran the commit myself. **Limits:** reason codes only; the code's explanatory
+sentences are not drawn.
+
+Ownership checkpoint: why the gates come before the evidence checks; why the CANDIDATE checks are separate decisions.
+
+## 2026-12-02 — W38 diagram 9: report data model
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** the report's data model in Larman's design-class notation. **Kept:** typed attributes, navigable
+compositions named by JSON field, datatypes, enumerations, generalizations for `oneOf`, a structure/types split.
+**Corrected:** five undefined types, a wrong enumeration on the assurance deletion level, a truncated and then too-small
+render, a multiplicity rendered as a bullet. **What I changed:** Approved the sketch and both picks (reason values in a
+table, `spent`/`candidates` shown); read the diff; ran the commit myself. **Limits:** long enumeration values are in the
+rationale table, not the figure.
+
+Ownership checkpoint: why composition is right here but not for most of the domain model.
+
+## 2026-12-02 — W38 diagram 10: data flow diagrams
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml, test-driven-development
+· **Level:** L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** a DFD (co-supervisor, handbook). **Kept:** Yourdon/DeMarco context, level 1 and level 2 of Diagnose, dialogue
+flows, balanced levels; a lint change (DOT files skip the style include), test first. **Corrected:** an entity writing
+straight to a store, a missing ranking flow, renders 2.5 pt wide, labels crossed by lines. **What I changed:** Asked what
+level 1 means; asked for level 2 to be drawn; agreed the notation and tool; read the diff; ran the commit myself.
+**Limits:** only process 1 has a level 2; DFDs are not in Larman, so the notation comes from structured analysis.
+
+Ownership checkpoint: what balancing between levels means; why entities never write to stores directly.
+
+## 2026-12-02 — W38 diagram 11: deployment diagram
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml, brainstorming · **Level:**
+L3 · **Branch:** `m2/w38-diagrams`
+
+**Asked:** the deployment diagram the handbook requires. **Kept:** developer machine with browser, Vite, Python, JDK and
+Docker Engine → container; GitHub with repository and Actions; node-to-node paths with protocols. **Corrected:** paths
+to artifacts, a broken label split into stray shapes, a crossing arrow. **What I changed:** Asked for a brainstorm on
+where the container goes and chose B (nested); read the diff; ran the commit myself. **Limits:** "Windows 11 or Linux"
+describes the members' machines; macOS was not tried.
+
+Ownership checkpoint: why the container sits inside the developer machine; why paths join nodes, not artifacts.
+
+## 2026-12-02 — W38 diagram 12: Gantt, plan vs actual
+
+**Tool:** Claude Code (Claude Opus 5.5), plantuml, documd-visuals, excalidraw, dataviz · **Level:** L3 · **Branch:**
+`m2/w38-diagrams`
+
+**Asked:** the Final's plan-vs-actual Gantt. **Kept:** the proposal's feature rows, an actual bar per feature from
+merge dates, a status column. **What I changed:** told it to keep code features only, then to keep every planned row
+(threat-model freeze, end-to-end and user acceptance, Iteration 4, sandbox, dynamic collection), to move the resource
+graph to Iteration 3 and failure signatures to Iteration 2, and to check the code and docs, not only PR titles.
+**Corrected:** a first sketch that dropped planned rows; non-perturbation first tied to the wrong PR (#155); print
+size 5.1 pt. **Limits:** "first to last merge" shows when code landed, not effort; partial rows are judged by M2.
+
+Ownership checkpoint: why each feature's status is what it is, and which PR shows it.
+
+## 2026-12-02 — W38 diagrams: final review
+
+**Tool:** Claude Code (Claude Opus 5.5), uml-and-software-architecture-visualization, plantuml · **Level:** L3 ·
+**Branch:** `m2/w38-diagrams`
+
+**Asked:** review all diagrams against Larman (over the co-supervisor), the co-supervisor's comments, the skills,
+visibility. **Kept:** `+` visibility in the data model, `sd` frames and a found message in 6a/6b, «external» on
+components. **Rejected:** a 16 pt font for the domain model and architecture (broke the layouts); landscape pages
+instead. **What I changed:** asked for visibility to be checked under Larman's rule; decided on the landscape
+placement. **Limits:** Larman's conventions are applied from memory; checked against the book by M2.
+
+Ownership checkpoint: why an unmarked attribute reads as private in Larman; what a found message is.
+
+**Follow-up (2026-12-02):** I pointed out overlapping lines in the logical architecture, asked for Report on top in
+9a, and refused to defer UC5's missing extension point. Kept: right-angle lines with (a)/(b) markers; Report on top
+with the two tally types as data-type attributes (I chose it over keeping the old layout); the UC1 extension point.
+Rejected: a DOT redraw and several layouts that overprinted labels.

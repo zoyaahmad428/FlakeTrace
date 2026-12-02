@@ -1,0 +1,43 @@
+@startuml components_report
+!include style.iuml
+skinparam componentStyle uml2
+
+component "Command-line interface" as CLI
+component "Diagnosis" as Diag
+component "Evidence extraction" as Evid
+component "Report assembly" as Rep
+component "Outcome decision" as Out
+component "Statistics" as Stats
+component "Schema validation" as Schema
+component "Bundle storage" as Store
+component "Bundle check" as Check
+component "javap" as Javap <<external>>
+
+() "diagnose" as IDiag
+() "analyse_pair\nreport_fields" as IEvid
+() "assemble_report" as IRep
+() "decide" as IDec
+() "wilson_interval" as IWil
+() "validate_report" as IVal
+() "write_bundle\nread_bundle" as IStore
+
+IDiag -down- Diag
+IEvid -down- Evid
+IRep -down- Rep
+IDec -down- Out
+IWil -down- Stats
+IVal -down- Schema
+IStore -down- Store
+
+CLI -down-( IDiag
+CLI -down-( IEvid
+CLI -down-( IRep
+CLI -down-( IStore
+Rep -down-( IDec
+Rep -down-( IVal
+Out -down-( IWil
+Check -up-( IStore
+Check -left-( IDec
+Check -left-( IVal
+Evid .down.> Javap : reads class files
+@enduml

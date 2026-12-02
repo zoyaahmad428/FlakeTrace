@@ -1,0 +1,23 @@
+@startuml ssd_replay
+!include style.iuml
+hide footbox
+title SSD-4  UC4 Replay an evidence bundle
+
+actor Reviewer as rev
+participant ":FlakeTrace" as sys
+participant "Maven & JDK" as tools <<secondary>>
+
+rev -> sys : replay(bundle, checkout)
+alt bundle and checkout accepted
+  loop victim alone, kept sequence, each deletion check
+    sys -> tools : run the recorded order
+    tools --> sys : test outcomes
+    break Maven or the JVM failed
+      sys --> rev : error message, exit 1
+    end
+  end
+  sys --> rev : comparison(verdict same or DIFFERENT, environment differences), new bundle; exit 0 or 4
+else refused (e.g. UNRESOLVED report, wrong checkout)
+  sys --> rev : reason, exit 2
+end
+@enduml

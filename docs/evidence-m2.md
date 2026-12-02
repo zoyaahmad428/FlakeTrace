@@ -2215,3 +2215,167 @@ own copy of the code, not from the review's description.
   (FT015 `Done`), and its page-8 design table is no longer clipped (FT016 done; FT017 still open); the supervisor accepted moving the practitioner check (W32, FT018) to Iteration 3.
 - **Checked:** every agenda C/D/R row reads "confirmed 2026-12-01"; the remaining "to confirm" phrases are dated
   history (agenda v3 section) or the record of what v1/v4 said. Nothing run (documentation only).
+
+## W38 diagrams, Task 0: notation lint, shared style, Mid figures archived (2026-12-01)
+
+- **Requirement:** `docs/superpowers/plans/2026-12-01-report-diagrams.md` Task 0 (design:
+  `docs/superpowers/specs/2026-12-01-report-diagrams-design.md`).
+- **Test first:** `py -3 mid-eval-report/scripts/test_lint_diagrams.py` → `ModuleNotFoundError: No module named
+  'lint_diagrams'`; after `lint_diagrams.py` → `Ran 7 tests ... OK`.
+- **On the real Mid diagrams:** `lint_diagrams.py` flags `domain_model.puml` (one aggregation, three unjustified
+  compositions, no style) and `use_cases.puml` (notes) — the co-supervisor's points, found mechanically.
+- **Archived:** the 8 Mid `.puml` copied to `diagrams/mid/m1|m2|m3/`, 11 Mid PNGs to `figures/mid/m1|m2|m3/`;
+  originals untouched (chapters still use them until W38).
+- **Not done:** the plan's report-build check. Files were only copied, so the build cannot change; a local
+  `latexmk` on a copy exited 12 with 0 LaTeX errors in its log, cause not found — left to the PR's CI build.
+
+## W38 diagrams, Task 1: use case diagram (2026-12-01)
+
+- **Sketch approved by M2** after one revision (4 → 6 use cases: UC5 «extend» for `--bundle`, UC6 «include» for
+  validation found in `ui/web/src/screens/Source.tsx:69` and `ui/server.py` `report_problem`); evaluation scripts
+  left out (`eval/tools/*` call themselves one-off scripts) — M2's choice A; CI actor dropped.
+- **Lint:** `lint_diagrams.py .../use_cases.puml` → exit 0. **Render:** PlantUML 1.2026.10 + Graphviz 16.1.2 →
+  exit 0, `figures/final/use_cases.png`. **Inspected:** first render had arrowheads on actor associations
+  (non-standard); changed to plain lines, re-rendered, inspected again.
+- **Trace:** every use case and actor mapped to a file/function (in `docs/10-Final1/diagram-rationale.md`).
+- **Ruling:** the PlantUML skill's reference draws «extend» as `..|>` (realization arrowhead); UML and Larman use a
+  dashed open arrow from extension to base, so `..>` with the «extend» label is used.
+
+## W38 diagrams, Task 2: system sequence diagrams SSD-1 to SSD-4 (2026-12-01)
+
+- **Scope approved by M2:** one SSD per Iteration 2 use case (UC1–UC4); the Mid had none (searched the Mid
+  chapters and `docs/08-MidEval/`: no "system sequence" or "SSD").
+- **Facts checked:** `runner/cli.py` diagnose exits 0/1/2; `eval/bundle.py` `_main` exits 0/1 (2 for usage);
+  `runner/replay.py` exits 0/4/2/1; `ui/server.py` `open_bundle` verifies on open, `/api/validate` checks a local file.
+- **Lint and render:** all four exit 0. **Inspected and corrected:** SSD-1's input rejection drawn after the loop
+  (it happens before any run) → `alt [input accepted] … [input rejected]` with a tool failure as `break` inside the
+  loop; SSD-2 and SSD-3 `else` operands had no guard → guards added. Re-rendered and inspected.
+
+## W38 diagrams, Task 3: domain model (2026-12-01)
+
+- **Sketch approved by M2** (two compositions kept, concepts unchanged).
+- **Lint and render:** exit 0. **First render unreadable** (orthogonal routing; eight associations into *Test*
+  overprinted their labels) → curved routing with explicit directions; re-rendered: every label and multiplicity
+  legible, no overlaps, some line crossings remain.
+- **Trace:** each class to its module (rationale file). No code names in the diagram.
+
+## W38 diagrams, Task 4: layered logical architecture (2026-12-01)
+
+- **Dependencies read from code:** every `from|import runner|eval|evidence|ui` line in `runner/*.py`, `eval/*.py`,
+  `evidence/extract.py`, `ui/server.py`. Found two upward dependencies: `runner/replay.py` → `runner/cli.py`
+  (`_environment_text`, `_subject`, `resource_fields`), `eval/report.py` → `runner/diagnose.py` (`DiagnosisRuns`).
+  M2 chose A: draw them and state them, no refactor before the freeze.
+- **Lint and render:** exit 0. **Three renders:** (1) inner package aliases shown as titles and the layers scattered
+  → (2) titles fixed, layers in a diagonal → (3) hidden links pin the grid: layers stacked top to bottom, all labels
+  legible; the layers remain slightly offset and two relaxed arrows curve round the side (accepted).
+- **Checks (UML skill quality reference):** text summary and a layer/package/module table in the rationale.
+
+## W38 diagrams: PlantUML-skill check of diagrams 1–4 (2026-12-01)
+
+- **Requirement:** M2: apply all three skills (brainstorming, uml-and-software-architecture-visualization, plantuml)
+  to every diagram, including the finished ones. Read the plantuml skill's `sequence_diagrams.md` (message types,
+  participant types, fragments) and `class_diagrams.md` (composition, association, multiplicity).
+- **Found and fixed:** the two compositions had no name → labelled "contains ▶"; the external system was an
+  unmarked box in SSD-1 and SSD-4 → «secondary», as in the use case diagram. The new label moved the domain-model
+  layout so two multiplicities touched → *Project* placed above *Test*; re-rendered, all labels legible.
+- **Lint and render:** exit 0 for `domain_model`, `ssd_diagnose`, `ssd_replay`; PNGs inspected.
+
+## W38 diagrams, Task 5: component views 5a–5c (2026-12-01)
+
+- **Scope approved by M2** after challenge: three views. The command-line interface added to 5b (it imports 11
+  modules and joins the two subsystems) and the web UI view 5c added — Claude's first sketch had left both out on weak
+  grounds. Interfaces read from code (`grep` of the public functions and classes).
+- **Lint and render:** exit 0 for all three. **Layout:** 5a vertical → left to right; 5b one row ~3,900 px →
+  CLI on top; 5c three attempts overprinted labels ("HealthDiagnosis jobs") with two layout engines (dot, smetana) →
+  stopped tweaking and simplified the design: the backend's nine endpoints shown as one **HTTP API** interface,
+  endpoints by screen in the rationale table. All three now legible; inspected.
+
+## W38 diagrams, Task 6: diagnose design sequence (6a, 6b) (2026-12-01)
+
+- **Both skills invoked at the start** (M2's instruction for diagrams 6–11). UML skill: sequence diagram, one
+  abstraction level per view → 6a/6b split by `ref`; selected collaborators. PlantUML skill: declare participants,
+  close every fragment, no tabs/NBSP (checked: 0), `ref over`, activation bars.
+- **Sketch revised after M2's challenge:** report-file writing, exit 3 (`UnhandledStatus`), and `rank_candidates`
+  under `opt [policy = ranked]` added; the recording runner named on the `:OrderRunner` lifeline.
+- **Lint and render:** exit 0 for both. **Inspected:** 6a first drew `report` returned and then a `break` for exit
+  3 (contradictory) → `alt [report assembled] … [status cannot be reported]`; re-rendered and inspected.
+
+## W38 diagrams, Task 7: search activity diagram (2026-12-02)
+
+- **Both skills invoked, Larman's activity notation applied** (M2: skills and the book's concepts for each diagram).
+  Swimlanes left out with reason (no handoff; 6b shows who); M2 approved.
+- **Lint and render:** exit 0. **Inspected and corrected:** six decisions guarded only one outgoing flow → every
+  flow guarded (`[else]`-style labels); action nodes square → rounded (`roundCorner 25` in this file). Print check:
+  3,537 px tall at dpi 200 scales to about 0.5 on a page, text about 6 pt.
+
+## W38 diagrams, Task 8: outcome decision activity, two parts (2026-12-02)
+
+- **Both skills invoked, Larman's activity notation applied.** Traced to `eval/outcome.py` `decide`.
+- **Render:** the whole diagram was cut at PlantUML's 4,096 px limit; with the limit raised it measured 1,289 ×
+  5,219 px → about 4 pt printed. M2 chose A: one activity in two parts joined by connector A (Larman's connector).
+  Part 1 1,289 × 3,565 px (about 6 pt), part 2 614 × 1,850 px (about 12 pt). Lint 0, render 0; both inspected.
+
+## W38 diagrams, Task 9: report data model, 9a and 9b (2026-12-02)
+
+- **Both skills invoked, Larman's DCD conventions applied.** Schema read with a script (`properties`, `$defs`).
+- **Renders and fixes:** (1) one row 4,096 px wide, truncated, about 4 pt → left-to-right, types in packages;
+  (2) five attribute types undefined → enumerations added; `assurance.sequence.deletion` found to use a different
+  enumeration from `deletionCheck.status` → `DeletionAssurance`; (3) 5.7–5.8 pt → split into 9a (structure) and 9b
+  (types), long enumerations names-only with values in the rationale; (4) a label touching *Report* → wider spacing;
+  (5) `"* resource_edges"` rendered as a bullet → `0..*`. Final: 9a 2,348 × 2,144 px (about 6.4 pt), 9b 2,197 ×
+  702 px (about 6.9 pt). Lint 0, render 0; both inspected.
+
+## W38 diagrams, Task 10: data flow diagrams, context, level 1, level 2 (2026-12-02)
+
+- **Both skills invoked.** Notation chosen and approved: Yourdon/DeMarco; level 2 of process 1 added at M2's request.
+  PlantUML has no DFD shapes (its type list) → Graphviz DOT inside PlantUML (`@startdot`).
+- **Lint change, test first:** `test_dot_diagram_needs_no_style_include` failed first (8 tests, 1 failure), passed after
+  the change; a second case (`@startdot <name>`) failed, then passed after matching the first word. `Ran 8 tests ... OK`;
+  all final diagrams lint clean.
+- **Renders and fixes:** level 1 and 2 first rendered left-to-right at 5,990 and 6,646 px wide (about 2.5 pt) → top to
+  bottom; still under 6 pt → dialogue flows for request/reply pairs, larger text, level-2 sub-processes paired per row;
+  two labels crossed by lines → external labels. Final: context 2,042 × 442 (about 7.4 pt), level 1 2,517 × 4,512
+  (about 6.0–6.4 pt), level 2 2,451 × 3,332 (about 7.7 pt). All inspected.
+- **Corrected while checking DFD rules:** an entity-to-store flow (target project → project copy) and a missing
+  ranking flow (2 → 1) in level 1.
+
+## W38 diagrams, Task 11: deployment diagram (2026-12-02)
+
+- **Both skills invoked, Larman's deployment notation applied.** Facts read from `Dockerfile`, `.github/workflows/`,
+  `ui/server.py`, `ui/start.cmd`, `ui/web/vite.config`.
+- **Container placement brainstormed with M2:** options A (separate, no device — breaks the nesting rule), B (nested
+  in the developer machine), C (two diagrams); M2 chose B.
+- **Renders and fixes:** paths first drawn to artifacts, one crossing the Python node's title → paths node to node,
+  backend → runner as a «subprocess» dependency; an edit script turned `
+` into real line breaks and PlantUML drew the
+  fragments as stray actors → file rewritten; the CI trigger crossed a node title → pointed at the node. Final 2,535 ×
+  1,893 px, about 6.0 pt. Lint 0, render 0; inspected.
+
+## W38 diagrams, Task 12: Gantt, plan vs actual (2026-12-02)
+
+- **Skills compared for the Gantt** (plantuml, documd-visuals, excalidraw; draw.io is user-invoked only): matplotlib
+  kept. Palette checked: `node scripts/validate_palette.js "#2a78d6,#eb6834,#1baf7a,#eda100" --mode light` → all
+  checks pass; contrast WARN for green and amber, relieved by the text labels beside every bar.
+- **Rows checked against code and docs:** merge dates from `git log --merges --first-parent main`; `grep` of
+  `runner/ evidence/ eval/ ui/server.py` for sandbox, dynamic, graph, certificate, repair, threat → no code; source
+  hashes in `runner/integrity.py` since #11; project copy in `runner/workspace.py` (#104).
+- **Render:** `py -3 mid-eval-report/scripts/gantt.py` → 2,220 × 2,406 px at 300 dpi; smallest text 6.1 pt at 16 cm.
+  First render 5.1 pt and a label overlapping the plot → larger fonts, wider name column, single-letter months.
+
+## W38 diagrams: final whole-branch review (2026-12-02)
+
+- **Lint and tests:** `py -3 mid-eval-report/scripts/lint_diagrams.py mid-eval-report/diagrams/final/*.puml` → exit
+  0; `py -3 -m unittest mid-eval-report/scripts/test_lint_diagrams.py` → OK.
+- **Staleness:** every source re-rendered; only the files changed by this review differ from the commit.
+  Limitation found: rendering all `.puml` files in **one** PlantUML call breaks the `@startdot` DFDs (error at
+  line 48, wrong output); rendered one file at a time they match the commit exactly. Render one file per call.
+- **Print sizes** (portrait, 16 × 23 cm): all at 6 pt or more except the domain model (5.4) and logical architecture
+  (5.6); a 16 pt font raised them to 6.2/6.1 but broke both layouts (overprinted multiplicities, tangled
+  dependencies), so the edit was removed; landscape placement gives about 7.8 and 8.0 pt.
+- **Fixes:** visibility `+` in 9a/9b (6.3 and 6.8 pt), `sd` frames and a found message in 6a/6b (7.0 and 6.1 pt),
+  «external» in 5a/5b. Each re-rendered and inspected.
+- **Follow-up from M2 (same day):** logical architecture with right-angle lines (`skinparam linetype ortho`), upward
+  dependencies marked (a)/(b), 6.5 pt portrait (three other layouts tried in scratch: re-ordered hidden links stacked
+  layers side by side at 3.5-5.3 pt; a Graphviz DOT version reordered packages). 9a with Report on top: seven
+  layouts tried; kept the one where the two pure-value tally types are attributes, 7.9 pt, 9b 6.0 pt. UC1 gains its
+  extension point. Each rendered one file at a time; lint exit 0.

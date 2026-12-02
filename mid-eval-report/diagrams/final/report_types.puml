@@ -1,0 +1,78 @@
+@startuml report_types
+!include style.iuml
+skinparam classAttributeIconSize 0
+hide empty methods
+hide empty members
+skinparam nodesep 30
+skinparam ranksep 40
+
+package "Value types" {
+class TestId <<datatype>> {
+  +class : String
+  +method : String
+}
+class CodeLocation <<datatype>> {
+  +class : String
+  +method : String
+  +bytecode_offset : Integer
+}
+class CandidateCount <<datatype>> {
+  +total : Integer
+  +tried : Integer
+}
+abstract class SharedResource <<datatype>> {
+  +kind : String
+}
+class StaticField <<datatype>> {
+  +class : String
+  +field : String
+}
+class SystemProperty <<datatype>> {
+  +key : String
+}
+
+class RunCounts <<datatype>> {
+  +n : Integer
+  +passed : Integer
+  +matched : Integer
+  +other : Integer
+  +infra : Integer
+}
+class RunTallyWithInterval <<datatype>> {
+  +confidence : Real
+  +lower : Real
+  +upper : Real
+}
+}
+
+package "Enumerations" {
+enum Outcome <<enumeration>> {
+  VERIFIED
+  CANDIDATE
+  UNRESOLVED
+}
+enum UnresolvedReason <<enumeration>>
+enum CandidateReason <<enumeration>>
+enum DeletionStatus <<enumeration>> {
+  NEEDED
+  NOT_NEEDED
+  INCONCLUSIVE
+  NOT_RUN
+}
+enum ReproducedBy <<enumeration>> {
+  order
+  pair
+}
+enum DeletionSource <<enumeration>>
+enum DeletionAssurance <<enumeration>>
+enum Established <<enumeration>>
+enum ResourceLevel <<enumeration>>
+enum Mechanism <<enumeration>>
+enum Phase <<enumeration>>
+
+}
+
+RunCounts <|-- RunTallyWithInterval
+SharedResource <|-- StaticField
+SharedResource <|-- SystemProperty
+@enduml

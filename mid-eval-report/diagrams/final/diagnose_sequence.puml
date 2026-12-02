@@ -1,0 +1,38 @@
+@startuml diagnose_sequence
+!include style.iuml
+hide footbox
+mainframe sd diagnose
+
+actor Developer as dev
+participant ":CLI" as cli
+participant ":Diagnosis" as diag
+participant ":Evidence extraction" as evid
+participant ":Report assembly" as rep
+participant ":Bundle storage" as store
+
+dev -> cli : diagnose(project, victim, options)
+activate cli
+cli -> diag : diagnose(project, victim, n, search mode, budget)
+activate diag
+ref over diag : Diagnosis steps (6b)
+diag --> cli : runs(status, polluters, tallies, deletion checks)
+deactivate diag
+loop each polluter
+  cli -> evid : analyse_pair(polluter, victim)
+  evid --> cli : fields
+end
+cli -> rep : assemble_report(runs, fields)
+alt report assembled
+  rep --> cli : report
+  cli -> cli : write the report next to the execution record
+  opt bundle requested
+    cli -> store : write_bundle(report, record)
+    store --> cli : bundle folder
+  end
+  cli --> dev : summary, exit 0
+else status cannot be reported
+  rep --> cli : UnhandledStatus
+  cli --> dev : error message, exit 3
+end
+deactivate cli
+@enduml

@@ -1,0 +1,52 @@
+@startuml diagnosis_steps
+!include style.iuml
+hide footbox
+mainframe sd Diagnosis steps
+
+participant ":Diagnosis" as diag
+participant ":Workspace" as ws
+participant ":Evidence extraction" as evid
+participant ":Search" as search
+participant ":Minimiser" as min
+participant ":Deletion checks" as del
+participant ":Verifier" as ver
+participant ":OrderRunner\n(budgeted, recording)" as run
+
+[-> diag : diagnose(...)
+activate diag
+diag -> ws : copy and hash the project
+diag -> run : list test methods
+opt policy = ranked
+  diag -> evid : rank_candidates(victim, candidates)
+end
+alt search mode = order
+  loop reproduce, then shuffled orders
+    diag -> run : run_ordered(order)
+  end
+  diag -> ver : repeat(victim alone, n)
+  ver -> run : run_ordered([victim]) x n
+  diag -> search : find_polluter(order)
+  search -> run : run_ordered(candidate, victim)
+  opt no single polluter
+    diag -> min : ddmin(prefix)
+    min -> run : run_ordered(subset)
+  end
+else search mode = pairs
+  diag -> ver : repeat(victim alone, n)
+  ver -> run : run_ordered([victim]) x n
+  diag -> search : find_pair(candidates)
+  search -> run : run_ordered([candidate, victim])
+end
+break budget spent
+  diag -> diag : status BUDGET_EXHAUSTED, nothing blamed
+end
+diag -> del : check_deletions(polluters)
+loop each kept test
+  del -> run : run_ordered(sequence without it) x m
+end
+diag -> ver : repeat(kept sequence, n)
+ver -> run : run_ordered(sequence) x n
+diag -> ws : check the project is unchanged, delete the copy
+[<-- diag : runs
+deactivate diag
+@enduml

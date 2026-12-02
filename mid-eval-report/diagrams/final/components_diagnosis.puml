@@ -1,0 +1,34 @@
+@startuml components_diagnosis
+!include style.iuml
+skinparam componentStyle uml2
+
+() "diagnose" as IDiag
+component "Diagnosis" as Diag {
+  component "Search" as Search
+  component "Minimisation" as Min
+  component "Deletion checks" as Del
+  component "Verification" as Ver
+  component "Policy" as Pol
+}
+component "Budgeted runner" as Bud
+component "Recording runner" as Rec
+component "JVM order runner" as Jvm
+component "Evidence extraction" as Evid
+component "Maven & JDK" as Tools <<external>>
+
+() "OrderRunner" as OR1
+() "OrderRunner" as OR2
+() "OrderRunner" as OR3
+() "rank_candidates" as IRank
+
+IDiag -right- Diag
+Diag -right-( OR1
+OR1 -right- Bud
+Bud -right-( OR2
+OR2 -right- Rec
+Rec -right-( OR3
+OR3 -right- Jvm
+Jvm .down.> Tools : builds and runs
+Pol -down-( IRank
+IRank -down- Evid
+@enduml
