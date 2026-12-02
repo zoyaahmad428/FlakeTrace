@@ -1126,3 +1126,28 @@ on 2026-11-28, not the section's `git clone`; one run of each bundle; my working
 **Errors found:** none.
 
 **Rejections:** none.
+
+## 2026-12-02 — A6: my nearest-baseline note
+
+**Assistance level:** L3 (Core-assist): the assistant recommended which papers to open, then
+drafted the note in M2's and M3's shape from our per-paper note and my own evidence log.
+
+**What I asked:** which papers to open; then the A6 note citing only the five I opened: [1] Luo et
+al., [4] iFixFlakies, [6] Takuan, [9] PolDet and [10] ElectricTest.
+
+**What was retained:** [[07-Defense/a6-baseline-m1]] and the A6 rows in
+[[10-Final1/action-register]] and [[10-Final1/iteration-2-plan]].
+
+**What I changed:** opened [1], [4], [6], [9] and [10] myself; chose to cite only those; read the
+note before committing.
+
+**How it was verified:** every FlakeTrace fact in the note is taken from my evidence log, the
+implementation note or the claims ledger. Nothing was run.
+
+**Limits:** the paper facts come from our per-paper note, not from my own notes on the papers, so
+every one is marked to check against the paper before report v2 (the note's last section); no
+figure from a paper is quoted as checked.
+
+**Errors found:** none.
+
+**Rejections:** naming PraDeT, Yi et al. or Zhang et al. as comparators; I have not opened them.
