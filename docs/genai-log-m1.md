@@ -1103,3 +1103,26 @@ end); the exit codes (all 0) were checked by me but are not in the transcript I 
 **Errors found:** none.
 
 **Rejections:** none.
+
+## 2026-12-02 — W41b: following the new replay section
+
+**Assistance level:** L3 (Core-assist): the assistant pointed me to the section and the steps
+still missing, and drafted the entry and the rows from my output. It did not give the run's
+commands; I typed them from the section.
+
+**What I asked:** what W41b needed, then the write-up.
+
+**What was retained:** the W41b entry in [[evidence-m1]], the W41b row in
+[[10-Final1/iteration-2-plan]] and the FT009 row in [[10-Final1/action-register]].
+
+**What I changed:** ran every step myself; fixed my `JAVA_HOME` slip; made the fastjson
+checkout; checked the entry against my output before committing.
+
+**How it was verified:** every result is copied from my own terminal output.
+
+**Limits:** the fastjson checkout used the one-commit fetch commands the assistant had given me
+on 2026-11-28, not the section's `git clone`; one run of each bundle; my working clone.
+
+**Errors found:** none.
+
+**Rejections:** none.
