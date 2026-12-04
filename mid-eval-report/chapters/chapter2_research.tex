@@ -3,6 +3,8 @@
 % GRADED BY: Form 3 #2 Problem, R&D & gap analysis (15) - red flag: generic/AI-summarised text
 % DRAW FROM: docs/01-Literature/* (per-paper notes, contemporary-comparison-table.md, commercial-tools.md, prior-fyp-comparison.md, references.md), docs/05-Testing/poc/*
 % NOTE: Cite only papers a member has opened. Put BibTeX in references/refs-m1.bib
+% v2.0: related work updated from the three A6 notes (docs/07-Defense/a6-baseline-m1/m2/m3.md);
+%       comparison row, gap and proposed solution updated to what Iteration 2 built.
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Research and Existing Solutions}
@@ -128,24 +130,55 @@ PolDet \cite{gyori2015poldet}, ElectricTest \cite{bell2015electrictest} & yes & 
 ODRepair \cite{li2022odrepair}, FlakyDoctor \cite{chen2024flakydoctor} & -- & -- & -- & -- & -- & -- \\
 Commercial products & yes & -- & -- & -- & -- & -- \\
 \midrule
-\textbf{FlakeTrace} (Iteration 1) & --\textsuperscript{a} & yes & 1-minimal & yes\textsuperscript{b} & yes\textsuperscript{c} & yes \\
+\textbf{FlakeTrace} (Iterations 1--2) & --\textsuperscript{a} & yes & yes\textsuperscript{d} & static overlap\textsuperscript{b} & yes\textsuperscript{c} & yes \\
 \bottomrule
 \end{tabular}
 \caption{What each system's publication or documentation describes}\label{ch2:tab:comparison}
 \end{table}
 {\footnotesize \textsuperscript{a}FlakeTrace starts from a failure that has already been seen; it
 does not search a suite for flaky tests. \textsuperscript{b}Static fields and system properties
-with a constant key, found in the compiled bytecode. \textsuperscript{c}Repeated runs ($n = 20$) with a
-95\% Wilson interval.\par}
+with a constant key, found in the compiled bytecode: a possible mechanism, not confirmed as the cause
+(resource mechanism \texttt{NOT\_ASSESSED}); none on fastjson FJ-03. \textsuperscript{c}Repeated runs
+($n = 20$) with a 95\% Wilson interval. \textsuperscript{d}Delta debugging when no single polluter is
+enough, then each kept test removed and the rest rerun $m=20$ times; a kept test is needed under that
+rule (ADR-011).\par}
 
 \medskip
 No column in our row is new on its own: every one is covered by at least one earlier system.
 ODRepair and FlakyDoctor have no marks because they repair a test whose polluter is already
 known, which is a later step than diagnosis. What the table shows is that no single system
 covers the last four columns together. Section~\ref{ch2:sec:gaps} explains why that combination
-matters. Two items from the proposal are not in our row because they are not built yet: ranking
-the candidate tests before the search (RankF is the baseline it will be measured against) and an
-explicit execution budget. Both are planned for later iterations; ranking is due in Iteration~2.
+matters. Two items from the proposal not shown as columns were built in Iteration~2: ranking the
+candidate tests by their static evidence before the search, and an explicit execution budget in
+test-method invocations (ADR-014). Neither has yet been measured against RankF or iFixFlakies; that
+comparison is FYP-2.
+
+\paragraph{How each module differs from its nearest tools.} Each member wrote a short note on the
+nearest existing work to their own part, citing only papers they opened
+(\nolinkurl{docs/07-Defense/a6-baseline-m1.md}, \nolinkurl{-m2.md}, \nolinkurl{-m3.md}).
+\begin{itemize}
+\item \textbf{Resource evidence (M1).} ElectricTest \cite{bell2015electrictest} and PolDet
+  \cite{gyori2015poldet} observe shared state at run time, and Takuan \cite{levin2025takuan}
+  compares invariants from passing and failing runs. FlakeTrace reads the compiled classes with
+  \texttt{javap}, follows calls to depth~2 by default and up to~5, and reports where the polluter
+  \emph{may} write and the victim \emph{may} read a static field or a constant-key system property.
+  Its evidence is cheaper and runs no test, but it is weaker: a static overlap, not an observed one.
+  On fastjson FJ-03 the state changes inside a JDK call (\texttt{ThreadLocal.set}) that the
+  extractor does not follow, so it finds no edge; a run-time tool could see that change.
+\item \textbf{Search, minimisation and verification (M2).} The nearest are iFixFlakies' Minimizer
+  \cite{shi2019ifixflakies}, which applies delta debugging to a failing order, and RankF
+  \cite{rahman2025rankf}, which ranks candidates against one-by-one pair scanning. FlakeTrace adds
+  repeated removal of each kept test, an execution budget with a verification reserve, a pair mode
+  that starts from the victim alone, and typed refusals; it has no learned ranker and does not
+  repair.
+\item \textbf{Verdict and certification (M3).} The nearest ideas are not flaky-test tools: a
+  certifying algorithm returns a witness that lets the user check its output without trusting it
+  \cite{mcconnell2011certifying}, and the Wilson score interval \cite{wilson1927probable} bounds a
+  rate from a small number of runs. FlakeTrace's evidence bundle and \texttt{verify} play the
+  witness and checker roles, and every reproduction rate comes with a Wilson interval.
+\end{itemize}
+None of the three notes claims FlakeTrace is cheaper or more precise than these tools: none of them
+has been run on our cases.
 \section{Limitations and Gaps}\label{ch2:sec:gaps}
 Each part of diagnosing an order-dependent failure has already been solved by someone. Reducing a
 failing order is solved by delta debugging \cite{zeller2002ddmin} as used in iFixFlakies
@@ -182,8 +215,10 @@ failure that does all of the following:
 \item says clearly, with a typed reason, when the evidence does not support a conclusion;
 \item spends no more than a declared execution budget.
 \end{enumerate}
-Iteration~1 of FlakeTrace covers points 1--4; the execution budget (point 5) is planned for a later iteration
-(Section~\ref{ch2:sec:proposed}). For commercial tools the gap is narrower: their published
+At the FYP-1 Final, FlakeTrace covers points 1, 2, 4 and 5; Iteration~2 added the budget (point~5,
+ADR-014). Point~3 is met only as a static overlap between the polluter's and the victim's code, a
+possible mechanism and not a confirmed cause, and not at all where the extractor finds no edge, as on
+FJ-03 (Section~\ref{ch2:sec:proposed}). For commercial tools the gap is narrower: their published
 documentation describes detecting and quarantining flaky tests, not diagnosing a single
 failure in this way.
 \section{Proposed Solution}\label{ch2:sec:proposed}
@@ -195,34 +230,40 @@ can check or in a clearly stated refusal. Given a Maven project and one failing 
 \item \textbf{runs the victim alone}, so that a test which fails by itself is never blamed on
   another test;
 \item \textbf{finds the polluter or polluters}, first one at a time and, when no single test is
-  enough, by delta debugging to a 1-minimal set;
-\item \textbf{repeats} the reduced order 20 times and gives a 95\% Wilson interval for how often
-  it reproduces the failure;
-\item \textbf{names the shared resource} and the exact bytecode locations where the polluter
-  writes it and the victim reads it, from the compiled classes, without running or changing the
-  code;
-\item \textbf{decides} \texttt{VERIFIED}, \texttt{CANDIDATE}, or \texttt{UNRESOLVED} with a
-  typed reason.
+  enough, by delta debugging; or, in the optional pair mode, by running each candidate directly
+  before the victim (ADR-016);
+\item \textbf{checks each kept test} by removing it and rerunning the rest $m=20$ times; a kept test
+  is needed only if the victim passed every one of those runs (ADR-011);
+\item \textbf{repeats} the reduced sequence $n=20$ times and gives a 95\% Wilson interval for how
+  often it reproduces the failure;
+\item \textbf{names the static overlap}: the bytecode locations where the polluter's code may write
+  and the victim's code may read a shared static field or system property, from the compiled
+  classes, without running the code;
+\item \textbf{stays within a budget} of test-method invocations, holding a reserve for the
+  verification runs (ADR-014);
+\item \textbf{decides} \texttt{VERIFIED (sequence)}, \texttt{CANDIDATE}, or \texttt{UNRESOLVED}
+  with a typed reason, and can write an evidence bundle that another person can recount and replay
+  (ADR-013).
 \end{enumerate}
-The project's files are hashed before and after every diagnosis to show that nothing was changed.
-Chapter~5 gives the design.
+The tests run on a disposable copy of the project, and the project's files are hashed around each
+diagnosis (top-level \texttt{target/} and \texttt{.git/} excluded); this is for trusted projects
+only. Chapter~5 gives the design.
 
-Iteration~1 runs this whole path from one command on the team's fixture project. Fixture cases
-F1--F4 are \texttt{VERIFIED}: each failure reproduced 20 times out of 20 and never alone. N1 and
-N2 are \texttt{UNRESOLVED} because the victim fails alone, and N3 is \texttt{UNRESOLVED} because
-the failure never reproduced, not even in 31 shuffled orders (Table~\ref{ch8:tab:fixture-results}).
-These are the cases the design was built to handle; they do not yet show how the tool performs
-on real projects.
+FlakeTrace runs this whole path from one command. On the team's fixture project, cases F1--F4 are
+\texttt{VERIFIED (sequence)}: each failure reproduced 20 times out of 20 and never alone, and each
+kept test was needed under the removal rule. N1, N2 and N4 are \texttt{UNRESOLVED} because the victim
+fails alone (N4 with a different failure), and N3 is \texttt{UNRESOLVED} because the failure never
+reproduced, not even in 31 shuffled orders (\texttt{eval/reports/}, Table~\ref{ch8:tab:fixture-results}).
+On one real case, fastjson FJ-03, no order FlakeTrace could find made the victim fail; given only the
+target test as input, pair mode constructed a reproducing pair, and the result is \texttt{CANDIDATE}
+because the extractor finds no static overlap (Chapter~\ref{ch7m1:chap}).
 
-This answers the first four points of the gap in Section~\ref{ch2:sec:gaps}: the culprit is found
-by controlled reruns, the reproduction rate comes with an interval, the evidence names exact code
-locations, and an inconclusive case gets a typed reason instead of a guess. The remaining parts of
-the approved scope are not built yet and are planned for later iterations (Section~\ref{ch1:sec:scope}):
+The remaining parts of the approved scope are FYP-2 (Section~\ref{ch1:sec:scope}):
 \begin{itemize}
-\item an explicit execution budget and the ranking of candidate tests before the search;
 \item filesystem paths as a third resource family;
-\item running diagnoses inside a locked-down container;
-\item runtime evidence, kept as a fallback for cases static analysis cannot explain (ADR-001);
+\item running diagnoses inside a hardened container;
+\item runtime evidence for cases static analysis cannot explain (ADR-001), and the resource
+  intervention check (ADR-015, accepted as a spike only);
 \item evaluation against published baselines, including iFixFlakies and RankF, on a frozen
   benchmark of real projects.
 \end{itemize}
@@ -239,8 +280,8 @@ change the behaviour it studies, and the tool must refuse to answer rather than 
 These are not separate requirements that can be met one after another: each one limits the others.
 
 The team claims seven of the nine Seoul Accord characteristics of a complex computing problem.
-Table~\ref{ch2:tab:ccp} gives the evidence for each and states how much of it Iteration~1 already
-shows; parts that depend on the execution budget are planned for later iterations.
+Table~\ref{ch2:tab:ccp} gives the evidence for each and states how much of it is shown at the FYP-1
+Final.
 
 \begin{table}[tbp]
 \centering
@@ -249,13 +290,13 @@ shows; parts that depend on the execution budget are planned for later iteration
 \caption{Seoul Accord characteristics claimed by FlakeTrace}\label{ch2:tab:ccp}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
 \toprule
-\textbf{Characteristic} & \textbf{Why it applies} & \textbf{Evidence in Iteration~1} \\
+\textbf{Characteristic} & \textbf{Why it applies} & \textbf{Evidence at the FYP-1 Final} \\
 \midrule
 Conflicting requirements &
 More resource coverage and more repeated runs give stronger evidence but cost more analysis and CI
 time, and a fixed budget must be split between searching and verifying. &
-Partly. Deeper static analysis explains more real cases but costs more per pair and adds false
-edges (ADR-006). The budget split comes later. \\
+Shown. Deeper static analysis explains more real cases but costs more per pair and adds false
+edges (ADR-006). The budget ledger holds back a verification reserve from the search (ADR-014). \\
 \addlinespace
 Depth of analysis &
 The possible test orders form a large search space; the failure can need several polluters
@@ -266,8 +307,8 @@ shuffled orders. \\
 Depth of knowledge &
 Program analysis, software testing, delta debugging, statistical estimation, sequential
 decision-making and secure execution are all needed. &
-Partly. Bytecode analysis, delta debugging and Wilson intervals are built; planning and the
-locked-down container come later. \\
+Partly. Bytecode analysis, delta debugging, deletion checks, Wilson intervals and the budget are
+built; the hardened container is FYP-2. \\
 \addlinespace
 Beyond standard practice &
 Retrying, dashboards and quarantining do not produce a checkable explanation of one failure. &
@@ -276,13 +317,14 @@ interval. \\
 \addlinespace
 Significant consequences &
 A wrong diagnosis wastes engineering effort, or leads a team to ignore a real regression. &
-Shown in the design: the victim-alone check and typed \texttt{UNRESOLVED} reasons (N1--N3). \\
+Shown: the victim-alone check and typed \texttt{UNRESOLVED} reasons (N1--N4). \\
 \addlinespace
 Interdependence &
 Evidence quality changes candidate ranking, ranking changes execution cost, and execution results
 change verification and the decision to abstain. &
-Partly. The polluters found by reruns decide which pairs are analysed, and \texttt{VERIFIED} needs
-both a resource edge and the interval. The ranking loop is due in Iteration~2. \\
+Shown. The polluters found by reruns decide which pairs are analysed, \texttt{VERIFIED} needs both
+a static overlap and the interval, and the \texttt{ranked} policy orders the search by the static
+evidence (ADR-014). On FJ-03 there is no evidence, so \texttt{ranked} equals \texttt{original}. \\
 \addlinespace
 Ill-defined cause &
 At the start, the responsible test, the shared resource and the conditions that reproduce the
@@ -334,7 +376,9 @@ single polluter, but fixture case F3 fails only when two tests have both run bef
 F3, the one-by-one search ends with no single polluter after 12 runs. FlakeTrace then runs delta
 debugging \cite{zeller2002ddmin} over the earlier tests (ADR-007). Delta debugging returns a
 \emph{1-minimal} set, one from which no single test can be removed, and may miss other
-combinations, so the report never calls the result ``minimum''.
+combinations, so the report never calls the result ``minimum''. FlakeTrace's delta debugging runs
+each trial once, so since Iteration~2 it also removes each kept test and reruns the rest 20 times;
+the report calls a kept test needed only under that rule (ADR-011).
 
 \paragraph{Failures that do not reproduce.} The order FlakeTrace discovers may not be the order
 the CI server ran, so repeating it can never show a failure that needs another order. FlakeTrace
@@ -356,14 +400,23 @@ trace code would be injected and whether the analysed code would be modified. Th
 post-defence plan named a runtime Java agent as the preferred way to observe shared state, while the team's report contract fixes the evidence level at
 static-only for Iteration~1. ADR-001 resolved this: Iteration~1 uses controlled reruns and static
 bytecode analysis with no instrumentation, and a runtime agent is kept as the Iteration~2 fallback for
-cases static analysis cannot explain.
+cases static analysis cannot explain. The agent was not built in Iteration~2: the team accepted
+ADR-015's cheaper intervention check as a spike instead, and it is not built either. FlakeTrace
+therefore still injects nothing into the code under test.
+
+\paragraph{State that the extractor cannot see.} On fastjson FJ-03 the polluter fills a static
+\texttt{ThreadLocal} that the victim later takes back. In bytecode both tests only \emph{read} the
+static field; the change happens inside \texttt{ThreadLocal.set}, JDK code that the extractor does
+not follow. There is no write/read pair, so no edge, at any depth up to~5. The report says
+\texttt{NO\_SUPPORTED\_RESOURCE\_EVIDENCE} and the result is \texttt{CANDIDATE}, never
+``independent'': the reruns still show the dependence (Chapter~\ref{ch7m1:chap}).
 
 \paragraph{Open challenges.}
 \begin{itemize}
-\item The overhead of runtime evidence collection has no measured value yet; it will be measured
-  before any threshold is set.
-\item FlakeTrace's own code has so far been run on one real project, fastjson, which relies
-  heavily on global static configuration and is therefore favourable to static analysis.
+\item Runtime evidence is not built, so its overhead has no measured value yet; it will be
+  measured before any threshold is set.
+\item FlakeTrace has so far been run on one real project, fastjson; one of its three cases (FJ-03)
+  is already beyond the static evidence.
 \item The published baseline tools, including iFixFlakies and RankF, have not been run yet; only
   the team's own baseline has been run, on fixture cases F1--F4.
 \end{itemize}
@@ -406,9 +459,10 @@ ADR-008; option \texttt{-{}-shuffles} \\
 \addlinespace
 Delta debugging returns a 1-minimal result \cite{zeller2002ddmin}; iFixFlakies applies it to the
 tests before the victim \cite{shi2019ifixflakies}. &
-Use delta debugging when no single polluter is found, and always call the result ``1-minimal'',
-never ``minimum''. &
-ADR-007 \\
+Use delta debugging when no single polluter is found, never call its result ``minimum'', and
+check each kept test by removing it and rerunning 20 times (a kept test is needed only under that
+rule). &
+ADR-007, ADR-011 \\
 \addlinespace
 82\% of dependent tests can be revealed by at most two tests, so the rest need more
 \cite{zhang2014independence}; RankF leaves multi-test cases out \cite{rahman2025rankf}. &
@@ -418,18 +472,19 @@ ADR-007 \\
 Of 324 polluting tests PolDet reported, manual inspection judged 194 relevant
 \cite{gyori2015poldet}. &
 Shared state supports a conclusion but never makes one: \texttt{VERIFIED} needs controlled reruns
-\emph{and} a resource edge. &
+\emph{and} a static overlap, and the overlap is reported as a possible mechanism, not the cause. &
 \texttt{eval/\allowbreak outcome.py} \\
 \addlinespace
 Sound dependency detection slowed execution by about 20 times \cite{bell2015electrictest}; a
 single added delay exposed 85\% of asynchronous-wait failures \cite{luo2014empirical}. &
-Iteration~1 adds no instrumentation: reruns plus static bytecode analysis; a runtime agent is the
-Iteration~2 fallback. &
-ADR-001 \\
+Iterations~1 and~2 add no instrumentation: reruns plus static bytecode analysis; runtime evidence
+and the intervention check are FYP-2. &
+ADR-001, ADR-015 \\
 \addlinespace
 Static fields and the filesystem are among the common root causes \cite{zhang2014independence};
 PolDet monitors heap state and the filesystem \cite{gyori2015poldet}. &
-Static fields and system properties in Iteration~1; filesystem paths in FYP-2. &
+Static fields and system properties for FYP-1 (confirmed by the supervisor, 1~December~2026);
+filesystem paths in FYP-2. &
 \texttt{resource-\allowbreak evidence.md} \\
 \addlinespace
 The Wald interval's coverage is erratic for small samples; the Wilson interval is recommended
@@ -457,7 +512,7 @@ led to the rule that a test failing alone is classified, never ``fixed'' by chan
 environment. Its fake polluters led to the rule that the runner must reproduce the project's own
 execution context.
 
-Two questions remain open for later iterations. Evaluation will use the metrics RankF reports, such as the
+Two questions remain open for FYP-2. Evaluation will use the metrics RankF reports, such as the
 rank of the first true polluter, so that results can be compared directly with it
 \cite{rahman2025rankf}. No paper reviewed gives a ratio for splitting a fixed budget between
 searching and verifying, so the split is project policy, and running without a verification
