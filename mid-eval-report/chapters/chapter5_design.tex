@@ -212,8 +212,9 @@ The budget of 31 shuffled orders comes from a published study of Python projects
 Figure~\ref{ch5:fig:proposal-arch} is the block diagram we presented at the proposal defence; Figure~\ref{ch5:fig:arch} is the design as built. The components are the same, but one thing changed in how they connect. In the proposal, evidence comes \emph{before} the search: the collector fills a test--resource graph and the planner uses it to choose experiments. In Iteration 1, evidence came \emph{after} the search: the runner found the polluter by execution alone, and only then did \texttt{runner/cli.py} ask the extractor to explain it, once per polluter. Iteration 2 added the first step back towards the proposal: with \texttt{-{}-policy ranked}, the extractor's \texttt{rank\_candidates} orders the candidates before the search, through the \texttt{priority} argument of \texttt{find\_polluter} (ADR-014). Ranking changes only the order in which candidates are tried, never the verdict; on the real case FJ-03 the extractor finds no edge, so ranking has nothing to use there.
 
 \begin{figure}[H]\centering
+  \fbox{\textbf{PROPOSAL BASELINE (September 2026), not the built system}}\par\smallskip
   \includegraphics[height=0.5\textheight]{figures/shared/proposal_block_diagram}
-  \caption{System block diagram as presented at the proposal defence}\label{ch5:fig:proposal-arch}
+  \caption{Historical proposal baseline: the system block diagram as presented at the proposal defence. Its planned parts (dynamic collection, the resource graph, gated repair) are not built; Table~\ref{ch5:tab:evolution} gives each block's current or planned status}\label{ch5:fig:proposal-arch}
 \end{figure}
 
 Table~\ref{ch5:tab:evolution} lists every block of the proposal diagram, what exists now, and the decision behind the change.

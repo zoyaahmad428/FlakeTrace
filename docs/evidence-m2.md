@@ -2477,3 +2477,14 @@ own copy of the code, not from the review's description.
   Figures 5.1 to 5.10 print in number order next to their text (5.2 before 5.3).
 - **Limitation:** the report text on p. 51 still says the packages "meet only through the contracts"; the review
   asks for different wording, not part of these figure fixes.
+
+## Report diagram fixes after the Form 5 review, Group D: historical figures, Gantt, UC IDs (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, findings 3.1, 4.1 (Chapter 6 IDs), 5.10 (now 5.11), A.1, D.1.
+- **Checked:** the branch-protection screenshots (`figures/m2/branch_protection_2.png`, `_3.png`): four required
+  checks (evidence, python-eval, runner, fixture-build); "Require deployments to succeed before merging" unchecked.
+  Table 5.4 confirms the proposal's dynamic collection, resource graph and gated repair are not built.
+- **Gantt:** `py -3 mid-eval-report/scripts/gantt.py` -> wrote `figures/final/gantt.png`, 2220 x 2406 px; the
+  changed row inspected in a crop (first wording clipped at the right edge, rewrapped).
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 222 pages, no undefined or multiply defined references, no todo;
+  the proposal-baseline label and image checked on the same page.

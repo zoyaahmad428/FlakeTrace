@@ -1746,3 +1746,14 @@ stay out of the figure.
 
 Ownership checkpoint: explain the OrderRunner wrapper chain, and the two paths by which a report reaches the web
 UI's result screens.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group D: historical figures, Gantt status, UC IDs)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** label the historical figures, make the Gantt's partial row visible, explain the 2 vs 4 December dates,
+align Chapter 6's UC IDs. **Kept:** captions written from what the screenshots and Table 5.4 actually show; one
+Gantt row changed from Done to Partial. **Wrong in a draft:** the new Gantt status text clipped at the edge;
+rewrapped. **What I changed:** set the scope.
+
+Ownership checkpoint: why the CLI/CI row is Partial, and what Figure D.1 does and does not show.

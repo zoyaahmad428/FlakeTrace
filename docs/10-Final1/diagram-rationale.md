@@ -511,6 +511,17 @@ dropped (not features); larger text (6.1 pt printed).
 and `eval/reports/baseline_results.json` (F1-F4, #54); `eval/README.md` lists the idoft cases as not yet run. Not in the code: sandbox, dynamic collection, resource graph, certificate,
 repair verification, a threat-model document. FYP-2 items: `docs/10-Final1/iteration-2-plan.md` "After the Final".
 
+**Changed after the 4 Dec review (Form 5 review, Figure 3.1, and the historical figures).** Gantt: the "CLI / CI
+integration, container security" row was "Done early" although container security hardening is FYP-2; it now reads
+"Partial: CLI, CI, web UI, container done early (#26, #99, #153); security hardening FYP-2". The caption and Chapter 3
+text say the bars and status are a 2 December snapshot (no later merge drawn) while the text describes 4 December,
+and name the two labels corrected on 4 December (benchmark row, this row). Historical figures: 5.11 (proposal block
+diagram) carries a "PROPOSAL BASELINE" label above the image and a caption naming its unbuilt parts, with Table 5.4
+unchanged; A.1 (proposal Gantt) captioned as the historical baseline, original dates and legend kept; D.1 (branch
+protection) captioned with its capture date (12 Oct 2026), the four required checks it shows (evidence, python-eval,
+runner, fixture-build) and the unchecked "Require deployments to succeed". Chapter 6's "UC1–UC7" now names the Mid
+report's IDs (tag `mid-eval-v1`) and maps them to the current UC1.
+
 ## Final review (2026-12-02)
 
 All 12 diagrams were reviewed against Larman (who overrides), the co-supervisor's comments, the handbook, and the
