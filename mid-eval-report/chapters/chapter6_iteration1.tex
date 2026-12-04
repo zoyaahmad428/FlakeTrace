@@ -47,13 +47,21 @@ Path & Contents & Owner\\
 \end{longtable}}
 
 \subsection{Setup and running}
-FlakeTrace needs Python 3.11 or newer, a JDK 8 or newer (\texttt{java}, \texttt{javac}, \texttt{javap}) and Maven on \texttt{PATH}. The commands below are copied from the root \path{README.md} and are run from the repository root; this is the Windows form (the README also gives the same steps for Linux and macOS):
+FlakeTrace needs Python 3.11 or newer, a JDK 8 or newer (\texttt{java}, \texttt{javac}, \texttt{javap}) and Maven on \texttt{PATH}. The commands below are copied from the root \path{README.md} and are run from the repository root; this is the Windows \texttt{cmd} form, where a line ending in \texttt{\^{}} continues on the next line (the README also gives the same steps for Linux and macOS). It is the historical October setup; the Final setup is Section~\ref{ch7:sec:manual}:
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,breakatwhitespace=true,columns=fullflexible,caption={Setup and checks (Windows), from \texttt{README.md}},label=ch6:lst:setup]
 py -m pip install -r eval/requirements.txt
-py -m unittest -v eval.tests.test_baseline eval.tests.test_examples eval.tests.test_outcome eval.tests.test_report eval.tests.test_schema_validator eval.tests.test_stats eval.tests.test_yield_report
+py -m unittest -v eval.tests.test_baseline eval.tests.test_examples ^
+  eval.tests.test_outcome eval.tests.test_report ^
+  eval.tests.test_schema_validator eval.tests.test_stats ^
+  eval.tests.test_yield_report
 mvn -B -f fixtures/od-fixture/pom.xml test-compile
-py -m unittest -v runner.tests.test_cli runner.tests.test_diagnose runner.tests.test_discovery runner.tests.test_integrity runner.tests.test_minimise runner.tests.test_order_runner runner.tests.test_orders runner.tests.test_recording runner.tests.test_search
-py -m runner diagnose --project fixtures/od-fixture --victim odfixture.ConfigVictimTest#expectsDefaultMode
+py -m unittest -v runner.tests.test_cli runner.tests.test_diagnose ^
+  runner.tests.test_discovery runner.tests.test_integrity ^
+  runner.tests.test_minimise runner.tests.test_order_runner ^
+  runner.tests.test_orders runner.tests.test_recording ^
+  runner.tests.test_search
+py -m runner diagnose --project fixtures/od-fixture ^
+  --victim odfixture.ConfigVictimTest#expectsDefaultMode
 mvn -B -q -f evidence/tests/resources/m1-selftest/pom.xml test-compile
 py -m unittest -v evidence.tests.test_extract
 \end{lstlisting}

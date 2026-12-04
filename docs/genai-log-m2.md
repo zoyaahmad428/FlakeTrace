@@ -1757,3 +1757,15 @@ Gantt row changed from Done to Partial. **Wrong in a draft:** the new Gantt stat
 rewrapped. **What I changed:** set the scope.
 
 Ownership checkpoint: why the CLI/CI row is Partial, and what Figure D.1 does and does not show.
+
+## 2026-12-05 — Form 5 review fixes, Group 1: reproducibility (manual, listings, Document Control, PR anchor)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** fix the clipped manual and listings, write a complete walkthrough, identify the build revisions and anchor
+the PR counts. **Kept:** a walkthrough written only after running it on this machine; FJ-03 marked as a saved run
+with M1's replay as the record; CI and PDF run ids confirmed from the public API before citing them. **Wrong in a
+draft:** a table reference to a non-existent label; fixed-width listing columns that still wrapped commands.
+**What I changed:** set the scope.
+
+Ownership checkpoint: run the walkthrough yourself and say what each exit code means.

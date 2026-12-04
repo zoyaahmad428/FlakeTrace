@@ -33,7 +33,7 @@ The working rules are in \path{CONTRIBUTING.md}:
 
 Reviews found real problems, and the code records them. Two examples from Member 2's reviews of Member 3's report assembly: a merge order in which the command would have crashed with a stack trace instead of exiting with code 3, and report text that said ``given order'' when no order had been given (both noted ``flagged by Member 2'' in \path{eval/report.py}).
 
-Table~\ref{ch9:tab:git} counts the history on \texttt{main} at commit \texttt{75de2da} (4 December 2026), before this report's own pull requests (\texttt{git shortlog -sne -{}-no-merges} and the 202 merge commits of pull requests). Member 2's commits include three made on 9 October under a second e-mail address. A pull request is credited to the member who wrote most of its commits. At the Mid (\texttt{4bc3fde}, 13 October) the counts were 66, 105 and 49 commits and 32, 33 and 27 pull requests.
+Table~\ref{ch9:tab:git} counts the history on \texttt{main} up to and including commit \texttt{75de2da} (4 December 2026), the cutoff for every pull-request count in this report (\texttt{git shortlog -sne -{}-no-merges} and the 202 merge commits of pull requests up to that commit). Pull requests merged after \texttt{75de2da}, including later report changes, are not counted. Member 2's commits include three made on 9 October under a second e-mail address. A pull request is credited to the member who wrote most of its commits. At the Mid (\texttt{4bc3fde}, 13 October) the counts were 66, 105 and 49 commits and 32, 33 and 27 pull requests.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
@@ -83,6 +83,14 @@ Merged & Milestone & Pull request & Owner\\
 \end{longtable}}
 
 CI results are recorded in the evidence logs: the first runner pull requests with their run numbers in \path{docs/evidence-m2.md} (for example run 37971869749 on \pr{11}); later runs are recorded there by pull request with their test counts, such as 144 runner tests in 105.2\,s on \pr{49}.
+
+Four different things are evidenced separately, and none stands for another:
+\begin{itemize}
+  \item \textbf{Merged code:} commit \texttt{5121207} on \texttt{main} (4 December 2026), the product revision named in Document Control.
+  \item \textbf{Automated tests:} the CI workflow on that commit, GitHub Actions run 47386818428 (push, 4 December 2026), passed in all five jobs (\texttt{python-eval}, \texttt{fixture-build}, \texttt{runner}, \texttt{evidence}, \texttt{ui}).
+  \item \textbf{Local launch:} the one-fixture walkthrough of Section~\ref{ch7:sec:manual}, run on 5 December 2026 on Windows 11 (\path{docs/evidence-m2.md}). FlakeTrace is not deployed to any server; it runs on the user's machine or in the reproduction container.
+  \item \textbf{PDF build:} the Report workflow on the same commit, run 47386818424, built this report and uploaded it as the artifact \texttt{mid-eval-report-pdf}. The submitted PDF is built at the tag \texttt{final1-v1}.
+\end{itemize}
 \section{Tools and Tool-Assisted Development}\label{ch9:sec:genai}
 All three members used generative AI, and this section discloses it per artefact, as the FYP GenAI guide requires. Every materially assisted code, test or design change is recorded in \path{docs/08-MidEval/genai-register.md} (up to the Mid) and \path{docs/10-Final1/genai-register.md} (after it), with the date, member, tool, level, what was used, what the member changed, how it was verified and what was rejected, and session-level detail in \path{docs/genai-log-m1.md}, \path{-m2.md} and \path{-m3.md}. The levels are those of the guide:
 \begin{itemize}

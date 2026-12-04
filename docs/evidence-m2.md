@@ -2488,3 +2488,31 @@ own copy of the code, not from the review's description.
   changed row inspected in a crop (first wording clipped at the right edge, rewrapped).
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 222 pages, no undefined or multiply defined references, no todo;
   the proposal-baseline label and image checked on the same page.
+
+## Final user manual walkthrough, run before writing it (2026-12-05, Form 5 review FT009/FT017)
+
+- **Requirement:** the 4 Dec Form 5 review asks for a complete, reproducible one-fixture walkthrough in report 7.5.11
+  with real expected outputs.
+- **Machine and build:** Windows 11 (10.0.26300), Python 3.14.0, OpenJDK 21.0.9, Maven 3.10.0, jsonschema 4.26.0;
+  FlakeTrace at `7dd21c9` (branch `m2/report-diagram-fixes`; `git diff --stat 5121207 7dd21c9` outside
+  `mid-eval-report/` and `docs/` is empty, so the code equals `main` `5121207`). Output folders in a scratch
+  directory, not the repository.
+- **diagnose:** `py -3 -m runner diagnose --project fixtures/od-fixture --victim
+  odfixture.ConfigVictimTest#expectsDefaultMode --records <scratch>/records --bundle <scratch>/bundles` ->
+  `VERIFIED (sequence)`, polluter `ConfigPolluterTest#pollute`, static field `odfixture.Config mode`, reproduced 20/20
+  (lower bound 0.839), alone 0/20 same and 0/20 other, spent 67 invocations (reserve 60), exit 0, 50.1 s.
+- **verify:** `py -3 -m eval.bundle verify <bundle>` -> `OK`, exit 0.
+- **replay:** `py -3 -m runner replay <bundle> --project fixtures/od-fixture` -> `VERIFIED -> VERIFIED same`, polluter,
+  sequence 20/20, alone 20/20, deletion NEEDED same, environment same, exit 0, 50.5 s.
+- **FJ-03 saved bundles:** `verify` on `20261122T120044Z-...MaxBufSizeTest#test_max_buf` (unconstrained pair mode,
+  CANDIDATE, 798 invocations) and on `20261127T104310Z-...` (W39 seed 1) -> `OK`, exit 0 each. Replay of FJ-03 not run
+  here (needs JDK 8 and the fastjson checkout); M1's replay of the W39 seed 1 bundle on 2 Dec is the record
+  ([[evidence-m1]], W41b).
+- **CI and PDF runs on the reviewed head (public GitHub API, 5 Dec):** run 47386818428 (CI, `5121207`, push, success;
+  jobs ui, python-eval, runner, fixture-build, evidence all success); run 47386818424 (Report, `5121207`, success,
+  artifact `mid-eval-report-pdf`).
+- **PR count anchor:** `git rev-list --count --first-parent --merges 75de2da` -> 202; `git log --first-parent
+  --no-merges 75de2da` -> 8 commits, all before PR #1.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 224 pages, no undefined references, no todo; listings 6.1, 7.1,
+  7.2 and Document Control checked as images, no clipped line.
+- **Not run here:** the container, the web UI launch, the FJ-03 replay.

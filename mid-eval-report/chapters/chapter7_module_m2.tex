@@ -48,13 +48,41 @@ The panel asked how the code block is isolated (A4). The committed bundle of fix
 The report's verdict is \texttt{VERIFIED}: the sequence's lower bound is above the 0.70 threshold at 95\%, the alone check is clean, every kept test is needed, and a static overlap supports it. That is strong evidence for this sequence on this fixture, not causal proof; confirming the mechanism is FYP-2 (ADR-015).
 
 \subsection{Running it (user manual)}\label{ch7:sec:manual}
-FlakeTrace needs Python 3.11 or newer with \path{eval/requirements.txt} installed, a JDK 8 or newer and Maven on the \texttt{PATH}; the web UI also needs Node.js 20 or newer. From the repository root:
-\begin{lstlisting}[basicstyle=\small\ttfamily]
+\textbf{What is needed.} Python 3.11 or newer, a JDK 8 or newer and Maven on the \texttt{PATH}; the web UI also needs Node.js 20 or newer (\path{ui/web/package.json}). Trusted projects only: the order runner gives no security isolation.
+
+\textbf{Which build.} The walkthrough below was run on 5 December 2026 (\path{docs/evidence-m2.md}) at commit \texttt{7dd21c9}, whose code (everything outside \path{mid-eval-report/} and \path{docs/}) is identical to \texttt{main} at \texttt{5121207}. The Final will be tagged \texttt{final1-v1}; until then, check out \texttt{5121207}. Tools on that run: Windows 11, Python 3.14.0, OpenJDK 21.0.9, Maven 3.10.0.
+
+\textbf{One fixture, end to end (Windows \texttt{cmd}, from the repository root).} The Linux and macOS form is the same with \texttt{python3} for \texttt{py -3} and \texttt{\textbackslash} for \texttt{\^{}} (root \path{README.md}, ``Run the checks'').
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,caption={One-fixture walkthrough, as run on 5 December 2026},label=ch7:lst:walkthrough]
+git clone https://github.com/zoyaahmad428/FlakeTrace.git
+cd FlakeTrace
+git checkout 5121207
 py -3 -m pip install -r eval/requirements.txt
-py -3 -m runner diagnose --project fixtures/od-fixture \
-    --victim odfixture.ConfigVictimTest#expectsDefaultMode --bundle flaketrace-bundles
-py -3 -m runner replay flaketrace-bundles/<bundle-folder> --project fixtures/od-fixture
-ui\start.cmd          (web UI: backend on 127.0.0.1:8765, open http://127.0.0.1:5174)
-docker build -t flaketrace:w27 .     (the pinned container, Member 3's W27)
+py -3 -m runner diagnose --project fixtures/od-fixture ^
+  --victim odfixture.ConfigVictimTest#expectsDefaultMode ^
+  --bundle flaketrace-bundles
+py -3 -m eval.bundle verify "flaketrace-bundles\<bundle folder>"
+py -3 -m runner replay "flaketrace-bundles\<bundle folder>" ^
+  --project fixtures/od-fixture
 \end{lstlisting}
-\texttt{diagnose} writes the report and the execution record to \path{flaketrace-records/} and exits with 0 when a report is written, 1 when Maven or the JVM fails, 2 for rejected input and 3 when a status cannot be reported. \texttt{-{}-help} lists every option. The steps to check and replay a committed bundle are in \path{eval/bundles/README.md}.
+\texttt{<bundle folder>} is the name \texttt{diagnose} prints on its \texttt{bundle:} line; keep the quotes, because the name contains \texttt{\#}. Expected results, as observed on that run:
+\begin{itemize}
+  \item \texttt{diagnose} (about 50\,s): \texttt{VERIFIED (sequence)}, polluter \texttt{ConfigPolluterTest\#pollute}, static field \texttt{odfixture.Config.mode} (a static overlap, a possible mechanism, not confirmed), reproduced 20/20 (lower bound 0.839), alone 0/20 matching and 0/20 other, 67 test-method invocations spent; exit 0. The report and the execution record are written to \path{flaketrace-records/}, the bundle to \path{flaketrace-bundles/}.
+  \item \texttt{verify}: \texttt{OK: <folder>}; exit 0. It reruns no test: it checks the checksums and the schema, and recounts the tallies.
+  \item \texttt{replay} (about 50\,s): \texttt{verdict: VERIFIED -> VERIFIED same}, the same polluter, sequence, alone and deletion results, and an environment comparison; it writes its own bundle; exit 0.
+\end{itemize}
+Other exit codes: \texttt{diagnose} gives 1 when a tool fails (Maven, the JVM, the project copy, evidence extraction, the bundle write), 2 for rejected input, and 3 only on the defensive guard; \texttt{verify} gives 1 for problems found; \texttt{replay} gives 4 for a different verdict, 2 when the bundle or checkout is refused, and 1 when a tool fails.
+
+\textbf{The real case, FJ-03 (a saved run).} The fastjson results in this report come from committed bundles: saved runs, not runs made while writing. To check one, follow the step-by-step section of \path{eval/bundles/README.md} (W41b). The subject is fastjson at commit \texttt{e05e9c5e4be580691cc55a59f3256595393203a1}, built with JDK 8 (it does not build on later JDKs here):
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,columns=fullflexible,caption={FJ-03: check and replay a saved bundle (JDK 8 first on PATH)},label=ch7:lst:fj03]
+git clone https://github.com/alibaba/fastjson.git CHECKOUT
+git -C CHECKOUT checkout e05e9c5e4be580691cc55a59f3256595393203a1
+set JAVA_HOME=C:\path\to\jdk8
+set PATH=%JAVA_HOME%\bin;%PATH%
+set B=eval\bundles\20261127T104310Z-com.alibaba.json.bvt.serializer.MaxBufSizeTest#test_max_buf
+py -3 -m eval.bundle verify "%B%"
+py -3 -m runner replay "%B%" --project CHECKOUT
+\end{lstlisting}
+\texttt{verify} on this bundle gave \texttt{OK}, exit 0, on this machine on 5 December; the replay was \emph{not run here}, because it needs JDK 8 and the fastjson checkout. Member 1 ran both on her machine on 2 December with JDK 1.8.0\_512: \texttt{CANDIDATE (NO\_SUPPORTED\_RESOURCE\_EVIDENCE) -> same}, exit 0 (\path{docs/evidence-m1.md}, W41b). \texttt{-{}-help} lists every option.
+
+\textbf{Web UI and container.} \path{ui\start.cmd} starts the backend on \texttt{127.0.0.1:8765} and the web UI on \texttt{http://127.0.0.1:5174}. The pinned container (\texttt{docker build -t flaketrace:w27 .}, then the \texttt{docker run} line in the root \path{README.md}, ``Reproduce in a container'') is for reproduction on trusted projects; it was not run for this walkthrough.
