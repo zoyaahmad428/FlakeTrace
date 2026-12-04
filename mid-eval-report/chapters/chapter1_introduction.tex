@@ -29,8 +29,9 @@ team's report schema (Figure~\ref{ch5:fig:datamodel}). The report gives one of t
   the victim passed alone in every one of 20 runs; each kept test was needed under the
   repeated-removal rule (ADR-011); and a static write/read overlap exists. It is about the sequence:
   the shared resource is a static overlap, a possible mechanism, not confirmed as the cause;
-\item \texttt{CANDIDATE}: a sequence that reproduces, but without a supported static overlap or below
-  the replay threshold;
+\item \texttt{CANDIDATE}: a sequence that reproduces, but with one or more of these reasons: no
+  supported static overlap, below the replay threshold, deletion evidence incomplete or
+  inconclusive, or the verification budget exhausted;
 \item \texttt{UNRESOLVED}: no conclusion, with a typed reason such as \texttt{VICTIM\_FAILS\_ALONE},
   \texttt{NOT\_REPRODUCED} or \texttt{BUDGET\_EXHAUSTED}.
 \end{itemize}
@@ -51,8 +52,9 @@ detect that the instability exists but still have no bounded, reproducible, evid
 to identify which earlier test interaction caused it and decide what to inspect next.
 \end{quote}
 Stated precisely: a test suite runs in some order, and one test, the \emph{victim}, fails in that
-order but passes when run alone. The problem is to find the smallest set of earlier tests, the
-\emph{polluters}, whose running before the victim makes it fail; to show how reliably that reduced
+order but passes when run alone. The problem is to find earlier tests, the \emph{polluters}, whose running
+before the victim makes it fail, as a reduced sequence whose retained predecessors are each needed
+under the repeated-removal rule where that check passes; to show how reliably that reduced
 order reproduces the same failure; to name the shared state that links the polluters to the
 victim, at the exact places in the code where it is written and read; and, when the evidence does
 not support an answer, to say so with a reason instead of guessing.
@@ -117,6 +119,9 @@ active-diagnosis pipeline that combines bounded resource-event evidence with con
 interventions and returns a statistically verified replay certificate or an explicit abstention,
 evaluated against current research baselines on a frozen, project-separated Java benchmark.
 \end{quote}
+This statement describes the complete product at the end of FYP-2. Two parts of it are target
+capabilities for FYP-2, not built in FYP-1: the controlled interventions (ADR-015) and the evaluation
+on a frozen, project-separated benchmark (Chapter~10).
 The project does not claim a new algorithm, and it does not claim to fix flaky tests. It defends
 three properties of the complete product:
 \begin{enumerate}
@@ -181,10 +186,13 @@ O5 & Do not change the analysed project's files. &
 Project files hashed around each diagnosis (top-level \texttt{target/} and \texttt{.git/} excluded)
 are identical. &
 Met in all eight fixture reports (\texttt{source\_integrity.passed}). Runs on a disposable copy by
-default. Trusted projects only. \\
+default. Trusted projects only. This shows the project's files were unchanged under the stated
+exclusions; it does not by itself show that running the tests has no other effect (files outside the
+project, external state), which is not validated. \\
 \addlinespace
 O6 & Diagnose at lower cost than existing approaches. &
-At least 25\% fewer test-method invocations (median) than the strongest baseline, losing at most 5
+At least 25\% fewer test-method invocations (median) than the strongest task-matched baseline
+(iFixFlakies' minimiser or unguided delta-debugging minimisation, Chapter~10), losing at most 5
 percentage points of success at the same budget. &
 Not yet measured. The budget ledger and the \texttt{original}, \texttt{ranked} and \texttt{random}
 policies are built (ADR-014); on FJ-03 \texttt{ranked} equals \texttt{original} because there is no
@@ -457,7 +465,8 @@ No \texttt{VERIFIED} result on any negative control. &
 Design rule. \\
 \addlinespace
 Cost &
-At least 25\% fewer test-method invocations (median) than iFixFlakies or unguided minimisation, at the same
+At least 25\% fewer test-method invocations (median) than the strongest task-matched baseline
+(iFixFlakies' minimiser or unguided delta-debugging minimisation), at the same
 isolation success, on the cases both can solve. &
 Project-set target. \\
 \addlinespace

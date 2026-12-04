@@ -2556,3 +2556,17 @@ own copy of the code, not from the review's description.
   and FT013/FT014 (Partly), Panel status filled only from the 1 Dec confirmations.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 230 pages, no undefined references, no todo; Table A.1 checked as
   an image.
+
+## Form 5 review fixes, Group 4a: abstract, summary, Chapters 1, 2, 4, 5, conclusion (2026-12-05)
+
+- **Wilson bounds checked with the project's code:** `py -3 -c "from eval.stats import wilson_interval; ..."` ->
+  18/20 0.6990, 19/20 0.7639, 20/20 0.8389 (as the review states); VERIFIED at the default n = 20 needs >= 19/20.
+- **Abstract:** 125 words (`wc -w` on the paragraph, `	exttt{}` stripped), five sentences; first sentence narrowed
+  to the reviewed tools; "a real fastjson development case".
+- **Checked before writing:** replay is command-line only in the web UI (`ui/web/src/lib/labels.ts`); the
+  prior-FYP repository holds titles and summaries (`docs/01-Literature/prior-fyp-comparison.md`); FJ-01/FJ-02 are PoC
+  scan cases measured for ADR-006; deletion checks use m = n (`runner/diagnose.py` `_certify`); depth 2 to 5
+  (`evidence/extract.py` DEFAULT_DEPTH, MAX_DEPTH).
+- **Found:** the security NFR was "Partial" on the strength of path redaction only; now "Pending, FYP-2", trusted
+  projects only. Section 5.5 said exit 3 still serves NO_SINGLE_POLLUTER; now historical, exit 3 is the guard.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references.

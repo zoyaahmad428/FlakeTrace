@@ -1794,3 +1794,15 @@ removed. **What I changed:** set the scope; M1 and M3 agreed to fixes in their f
 
 Ownership checkpoint: for each Mid finding, say the team status, what the supervisor accepted and when, and what
 carries forward.
+
+## 2026-12-05 — Form 5 review fixes, Group 4a (abstract, summary, Chapters 1, 2, 4, 5, conclusion)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** the review's remaining items outside the figures and Groups 1-3. **Kept:** claims narrowed to the
+reviewed tools, the supported static overlap and one development case; kind labels on success criteria; the 25%
+target named the same way in Chapters 1 and 10; Wilson thresholds computed with our code. **Found:** an overclaimed
+security status and a stale exit-3 statement. **What I changed:** set the scope; M1 and M3 agreed to fixes in their
+files.
+
+Ownership checkpoint: why 18 of 20 is CANDIDATE and 19 of 20 can be VERIFIED.

@@ -73,7 +73,7 @@ Process 2 of Figure~\ref{ch5:fig:dfd-level1} is my module, \path{evidence/extrac
 \item calls into the JDK or libraries are only listed, not followed;
 \item anything else the extractor cannot model becomes a typed unsupported observation.
 \end{itemize}
-\texttt{find\_edges} then keeps the resources that the polluter writes and the victim reads. If there is no edge but some walk stopped at the depth limit, the pair is analysed again one level deeper, up to depth~5 (ADR-006). Finally \texttt{report\_fields} puts the first edge into the three top-level report fields and every edge into \texttt{resource\_edges}. With \texttt{-{}-policy ranked}, the same analysis, through \texttt{rank\_candidates}, orders the candidates before the search (the flow from process 2 to process 1).
+\texttt{find\_edges} then keeps the resources that the polluter writes and the victim reads. If there is no edge but some walk stopped at the depth limit, the pair is analysed again one level deeper, up to depth~5 (ADR-006). Finally \texttt{report\_fields} puts the first edge into the three top-level report fields and every edge into \texttt{resource\_edges}. Supported families and limits: static fields, and system properties with a constant key, only; the walk starts at depth~2 (\texttt{DEFAULT\_DEPTH}) and deepens to at most 5 (\texttt{MAX\_DEPTH}, \path{evidence/extract.py}); calls into the JDK or libraries are not followed. Several edges mean several possible overlaps, each listed with its depth: the headline fields show one of them (on F3, \texttt{Toggles.flagA} of two), and with several polluters \texttt{VERIFIED} needs an edge for every polluter (\texttt{combine\_fields} in \path{runner/cli.py}). With \texttt{-{}-policy ranked}, the same analysis, through \texttt{rank\_candidates}, orders the candidates before the search (the flow from process 2 to process 1).
 
 An empty result gives resource level \texttt{NONE}; it never means the two tests are independent, and a found sequence then stays \texttt{CANDIDATE}. The extractor reads only compiled classes and never runs a test, so a write that the polluter restores later is still reported as a write: every edge is a static overlap, a possible mechanism that is not confirmed.
 
@@ -87,21 +87,21 @@ Design element & Code & Tests \\
 \midrule
 One fresh JVM per order, every test reported, class-grouped lifecycle & \nolinkurl{runner/order_runner.py} & \nolinkurl{runner/tests/test_order_runner.py} \\
 Finding the project's tests & \nolinkurl{runner/discovery.py} & \nolinkurl{runner/tests/test_discovery.py} \\
-Reproduce, one-by-one search, pair mode & \nolinkurl{runner/search.py} & \nolinkurl{runner/tests/test_search.py} \\
+Reproduce, one-by-one search, pair mode & \nolinkurl{runner/search.py} & \nolinkurl{runner/tests/test_search.py}; FJ-03 pair bundle \nolinkurl{eval/bundles/20261122T120044Z-...MaxBufSizeTest#test_max_buf} \\
 Shuffled orders (ADR-008) & \nolinkurl{runner/orders.py} & \nolinkurl{runner/tests/test_orders.py} \\
 Minimisation with \texttt{ddmin} (ADR-007) & \nolinkurl{runner/minimise.py} & \nolinkurl{runner/tests/test_minimise.py} \\
-Deletion checks (ADR-011) & \nolinkurl{runner/deletion.py} & \nolinkurl{runner/tests/test_deletion.py} \\
+Deletion checks (ADR-011) & \nolinkurl{runner/deletion.py} & \nolinkurl{runner/tests/test_deletion.py}; F3 bundle \nolinkurl{eval/bundles/20261121T184910Z-odfixture.ToggleVictimTest#expectsNotBothFlagsSet} \\
 Phases, alone check, tallies, repeated runs & \nolinkurl{runner/diagnose.py}, \nolinkurl{runner/verify.py} & \nolinkurl{runner/tests/test_diagnose.py} \\
 Budget ledger (ADR-014) & \nolinkurl{runner/budget.py} & \nolinkurl{runner/tests/test_budget.py} \\
 Search policy and ranking & \nolinkurl{runner/policy.py}; \nolinkurl{evidence/extract.py} (\texttt{rank\_candidates}) & \nolinkurl{runner/tests/test_policy.py}; \nolinkurl{evidence/tests/test_extract.py} \\
 Execution record & \nolinkurl{runner/recording.py} & \nolinkurl{runner/tests/test_recording.py} \\
-Project copy and source integrity & \nolinkurl{runner/workspace.py}, \nolinkurl{runner/integrity.py} & \nolinkurl{runner/tests/test_workspace.py}, \nolinkurl{test_integrity.py} \\
+Project copy and source integrity & \nolinkurl{runner/workspace.py}, \nolinkurl{runner/integrity.py} & \nolinkurl{runner/tests/test_workspace.py}, \nolinkurl{runner/tests/test_integrity.py} \\
 Roots, walk, edges, deepening, \texttt{report\_fields} & \nolinkurl{evidence/extract.py} & \nolinkurl{evidence/tests/test_extract.py} \\
 Command, per-polluter evidence, exit codes & \nolinkurl{runner/cli.py} & \nolinkurl{runner/tests/test_cli.py} \\
-Bundle and replay (ADR-013) & \nolinkurl{runner/bundle.py}, \nolinkurl{runner/replay.py} & \nolinkurl{runner/tests/test_bundle.py}, \nolinkurl{test_replay.py} \\
-Bundle check & \nolinkurl{eval/bundle.py} & \nolinkurl{eval/tests/test_committed_bundles.py} \\
+Bundle and replay (ADR-013) & \nolinkurl{runner/bundle.py}, \nolinkurl{runner/replay.py} & \nolinkurl{runner/tests/test_bundle.py}, \nolinkurl{runner/tests/test_replay.py}; bundle \nolinkurl{eval/bundles/20261121T093338Z-odfixture.ConfigVictimTest#expectsDefaultMode} \\
+Bundle check & \nolinkurl{eval/bundle.py} & \nolinkurl{eval/tests/test_bundle.py}, \nolinkurl{eval/tests/test_committed_bundles.py} \\
 Wilson interval & \nolinkurl{eval/stats.py} & \nolinkurl{eval/tests/test_stats.py} \\
-Outcome decision & \nolinkurl{eval/outcome.py} & \nolinkurl{eval/tests/test_outcome.py} \\
+Outcome decision & \nolinkurl{eval/outcome.py} & \nolinkurl{eval/tests/test_outcome.py}; the eight reports \nolinkurl{eval/reports/*.json} \\
 Report assembly and schema check & \nolinkurl{eval/report.py}, \nolinkurl{eval/schema_validator.py} & \nolinkurl{eval/tests/test_report.py}, \nolinkurl{eval/tests/test_schema_validator.py} \\
 \bottomrule
 \end{tabular}
