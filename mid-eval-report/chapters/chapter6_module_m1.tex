@@ -10,8 +10,8 @@ Member 2's runner, it names the shared resource the polluter writes and the vict
 exact bytecode locations of that write and read. It works only from the project's compiled
 classes, read with the JDK's \texttt{javap}: it runs no tests, adds no instrumentation and never
 writes to the project (ADR-001, ADR-002). It is 716 lines of Python in one file, using only the
-standard library, with 505 lines of tests (\texttt{wc -l}, 12 October 2026). Figure~\ref{ch5:fig:evidence-dfd}
-shows its data flow.
+standard library, with 505 lines of tests (\texttt{wc -l}, 12 October 2026). Process 2 of Figure~\ref{ch5:fig:dfd-level1}
+shows its data flow; what changed in Iteration 2 is in Section~\ref{ch7:sec:m1}.
 
 \subsubsection{Files and main functions}
 Table~\ref{ch6:tab:m1-files} lists the module's files and their main functions.
@@ -158,9 +158,10 @@ polluter with the victim, and \texttt{combine\_fields} joins the results. With o
 report holds \texttt{report\_fields} unchanged. With several, it shows the first polluter's edge and
 names the others in \texttt{limitations}, but only if \emph{every} polluter has an edge; otherwise the
 three resource fields are \texttt{null}, so that a \texttt{VERIFIED} result always means every
-blamed test has a found mechanism. The report holds one resource and one location per side, so
-\texttt{report\_fields} shows the first edge and its first write and read, and lists any other edges
-and locations in \texttt{limitations}. The module can also be run on its own, for example on F2:
+blamed test has a static overlap: a possible mechanism, not a confirmed one. At the Mid the report
+held one resource and one location per side, so \texttt{report\_fields} showed the first edge and its
+first write and read, and listed any other edges and locations in \texttt{limitations}; Iteration~2
+lists every edge in \texttt{resource\_edges} (Section~\ref{ch7:sec:m1}). The module can also be run on its own, for example on F2:
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true,breaklines=true]
 python3 -m evidence.extract --classes fixtures/od-fixture/target/classes \
     --test-classes fixtures/od-fixture/target/test-classes \
@@ -229,14 +230,15 @@ matter most in practice:
   but sets it and restores the old value in \texttt{tearDown}. The extractor sees a WRITE because it
   does not model the values written. This is why an edge alone never makes a result
   \texttt{VERIFIED}: the polluter must also be confirmed by reruns.
-\item \textbf{Two edges, one cause.} On both fastjson cases the state-setter's \texttt{setUp} writes
+\item \textbf{Two edges, one failure.} On both fastjson cases the state-setter's \texttt{setUp} writes
   both \texttt{defaultTimeZone} and \texttt{defaultLocale}, and the victim reads both, so both are
-  edges. Static analysis cannot say which one causes the failure; from the test's own constants it
-  is the time zone, but that has not been confirmed by a run. The report shows the first edge and
-  names the other in \texttt{limitations}.
+  edges. Static analysis cannot say which one the failure depends on; from the test's own constants
+  it is probably the time zone, but that has not been confirmed by a run. At the Mid the report
+  showed the first edge and named the other in \texttt{limitations}; it now lists both.
 \item \textbf{Evidence from one real project.} Two real cases from fastjson, a library built around
   global static configuration, are favourable to this kind of analysis. Whether depth~5 is enough
-  elsewhere is not yet known; where static analysis finds nothing, the result is
-  \texttt{UNRESOLVED} with \texttt{NO\_SUPPORTED\_RESOURCE\_EVIDENCE}, never ``independent'', and
-  runtime evidence is the planned fallback (ADR-001).
+  elsewhere is not yet known; where static analysis finds nothing, the result at the Mid was
+  \texttt{UNRESOLVED} with \texttt{NO\_SUPPORTED\_RESOURCE\_EVIDENCE} (under ADR-010 a found sequence
+  now stays \texttt{CANDIDATE} with that reason), never ``independent''; runtime evidence is the
+  planned fallback (ADR-001, ADR-015), not built.
 \end{itemize}
