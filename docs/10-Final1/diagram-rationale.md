@@ -365,8 +365,8 @@ report had no deployment diagram; the web UI, the Docker image and the extra CI 
 
 **Text summary (alt text).** Eighteen proposal features in four iterations (Aug 2026 – Jun 2027), each with its
 planned window as a coloured bar (by owner) and, below it, a black bar from the first to the last merge on `main`
-that built it, plus its status on 2 December. Iteration 1's five features are built, two partly (no threat model; no
-security sandbox). In Iteration 2, failure signatures and deletion minimisation are done, search and the statistics
+that built it, plus its status on 2 December. Iteration 1's five features are built, three partly (no threat model; no
+security sandbox; the random baseline run only on fixtures F1-F4, the five idoft cases never run). In Iteration 2, failure signatures and deletion minimisation are done, search and the statistics
 are partial, dynamic resource collection moved to FYP-2. In Iteration 3, the fixtures and bundle and the CLI, CI and
 web UI were built early, the non-perturbation check is partial, and the resource graph, certificate path and repair
 verification are not started. In Iteration 4, end-to-end runs exist on the fixtures and FJ-03; user acceptance and
@@ -385,7 +385,8 @@ dropped (not features); larger text (6.1 pt printed).
 **Trace to code.** `runner/integrity.py` (source hashes, #11) · `runner/workspace.py` (project copy, #104) ·
 `runner/policy.py`, `budget.py` (#132, #136) · pair mode (#160) · `runner/deletion.py` (#121) · `eval/baseline.py`
 `RunTally` (#103) · `runner/bundle.py`, `replay.py` (#142, #143) · `Dockerfile` (#153) · `ui/` (#99) · `eval/stats.py`,
-`eval/tools/fj03_rank_compare.py` (#150). Not in the code: sandbox, dynamic collection, resource graph, certificate,
+`eval/tools/fj03_rank_compare.py` (#150). Benchmark: `eval/benchmark/manifest.json` (14 cases; #1, #106), `eval/baseline.py`
+and `eval/reports/baseline_results.json` (F1-F4, #54); `eval/README.md` lists the idoft cases as not yet run. Not in the code: sandbox, dynamic collection, resource graph, certificate,
 repair verification, a threat-model document. FYP-2 items: `docs/10-Final1/iteration-2-plan.md` "After the Final".
 
 ## Final review (2026-12-02)

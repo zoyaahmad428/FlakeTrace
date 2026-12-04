@@ -1685,3 +1685,13 @@ Ownership checkpoint: why an unmarked attribute reads as private in Larman; what
 9a, and refused to defer UC5's missing extension point. Kept: right-angle lines with (a)/(b) markers; Report on top
 with the two tally types as data-type attributes (I chose it over keeping the old layout); the UC1 extension point.
 Rejected: a DOT redraw and several layouts that overprinted labels.
+
+## 2026-12-04 — Gantt correction: benchmark manifest and baselines
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** whether the Gantt's "Done" for the benchmark manifest and baselines was true. **Wrong before:** the status
+was copied from the Mid figure and checked only against PR titles. **Kept:** a partial status traced to the manifest,
+the baseline results and the eval README. **What I changed:** I questioned the claim and asked for it to be corrected.
+
+Ownership checkpoint: what the manifest holds, which cases the random baseline ran on, and why idoft is not run.
