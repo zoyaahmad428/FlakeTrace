@@ -2570,3 +2570,20 @@ own copy of the code, not from the review's description.
 - **Found:** the security NFR was "Partial" on the strength of path redaction only; now "Pending, FYP-2", trusted
   projects only. Section 5.5 said exit 3 still serves NO_SINGLE_POLLUTER; now historical, exit 3 is the guard.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references.
+
+## Form 5 review fixes, Group 4b: Chapters 6, 7, 9, 10 and the bibliography (2026-12-05)
+
+- **Checked before writing:** `git log -1 mid-eval-v1` -> `86d8355`, 2026-10-13; the Mid's `eval/reports/f3.json`
+  (tag) -> order 15 -> 3 (run of 11 Oct); the seconds limit is checked only before exploration launches and a run
+  costs the tests in its order (`runner/budget.py` `_fits`, `run_ordered`); deletion qualifies only with >= 10 runs
+  (`eval/report.py` l.218); GenAI registers: 74 and 138 rows, all L3; redaction scope (`runner/bundle.py` `redact`,
+  `assert_clean`); the false edge's denominator 728 = 30 + 698 non-affecting candidates of FJ-01 and FJ-02 (ADR-001,
+  ADR-006); web UI versions from `ui/web/package-lock.json` (React 19.3.0, Vite 8.3.0, TypeScript 5.9.3, Vitest 5.0.4).
+- **Bibliography:** the review says [1] and [2] differ from the published author lists. Checked against the papers'
+  own first pages (fetched from mir.cs.illinois.edu, the host the old link's certificate names; `pdftotext -f 1 -l 1`):
+  iDFlakies "Wing Lam, Reed Oei, August Shi, Darko Marinov, Tao Xie"; iFixFlakies "August Shi, Wing Lam, Reed Oei,
+  Tao Xie, Darko Marinov" -- both identical to our entries, so not changed. IEEEtran ignores `doi`, so a `url` to
+  https://doi.org/<doi> was added to the 9 entries in `refs-m1.bib` that already had a DOI (iFixFlakies' DOI matches
+  the one printed in the paper); `refs-m2.bib` and `refs-m3.bib` have no DOI fields.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references; chapters scanned for stray tab/CR
+  characters from shell escaping (two found and repaired).

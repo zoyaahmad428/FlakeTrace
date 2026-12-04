@@ -53,7 +53,7 @@ Table~\ref{ch10:tab:iterations} gives what each remaining iteration must produce
 \toprule
 \textbf{Iteration} & \textbf{Months} & \textbf{Exit evidence} \\
 \midrule
-3 & Feb -- Apr & The hardened container and threat model; the file-system family; the intervention check's go/no-go, and runtime evidence if it goes; the adaptive policy with its ablations; the comparators run on the same cases; the practitioner check recorded \\
+3 & Feb -- Apr & The threat model, then the hardened container; the file-system family; the intervention check's go/no-go, and runtime evidence if it goes; the adaptive policy with its ablations; the comparators run on the same cases; the practitioner check recorded \\
 4 & May -- Jun & The held-out evaluation frozen; the acceptance tasks run; the clean-machine install passed; final testing, deployment and handover \\
 \bottomrule
 \end{tabular}
@@ -67,22 +67,26 @@ The first FYP-2 increments, in the order the team proposed (\path{docs/10-Final1
   \item the adaptive cost-aware policy and its two ablations;
   \item the file-system resource family;
   \item the published comparators (iFixFlakies, RankF) on the overlapping cases, then the held-out run;
-  \item container hardening and the clean-machine install.
+  \item the threat model, then the container hardening it calls for;
+  \item the clean-machine install (NFR-2), last, on the hardened release.
 \end{enumerate}
 The second real project and the held-out evaluation stay in FYP-2 under the working plan, as the supervisor confirmed on 1 December 2026 (C4); a contrary panel direction would take precedence.
 
 \section{FYP-2 Evaluation Plan}\label{ch10:sec:evaluation}
 The evaluation plan (\path{docs/05-Testing/evaluation-plan.md}) asks whether the approach is better under stated budgets. FYP-1 has run the pipeline on one real case only; the comparison below has not been run.
 \begin{itemize}
-  \item \textbf{Baselines:} random order (built, run on F1--F4 only), the one-by-one search in original order (FlakeTrace's \texttt{original} policy), the iFixFlakies minimiser, RankF, and an oracle ceiling from the single exhaustive scan.
+  \item \textbf{Baselines:} the historical random-order baseline (built at the Mid, run on F1--F4 only; Appendix~\ref{appc:sec:baseline}), which is separate from the random \emph{pair-search} policy already run on FJ-03 (Chapter~8), the one-by-one search in original order (FlakeTrace's \texttt{original} policy), the iFixFlakies minimiser, RankF, and an oracle ceiling from the single exhaustive scan.
   \item \textbf{Benchmark:} the frozen manifest (\path{eval/benchmark/manifest.json}): the eight fixture cases, FJ-03, and the five idoft cases, which still have to be cloned, built and run; plus a second real project.
   \item \textbf{Metrics:} test-method invocations to a diagnosis (the cost unit); success at a stated budget; how many \texttt{VERIFIED} results are later shown wrong; how often each kept test is needed under the repeated-removal rule; and the share of cases that end in a typed refusal.
   \item \textbf{Held-out rule:} cases are split by project into development, validation and untouched sets, never by test; a fix commit used as an algorithm input may never also be the oracle that judges it; thresholds are frozen before the untouched set is run.
-  \item \textbf{Success:} at least 25\% fewer median invocations than the strongest task-matched comparator (iFixFlakies' minimiser or unguided delta-debugging minimisation, whichever is eligible for the task) on the overlapping solvable subset; success at budget no more than 5 percentage points lower, with paired intervals; and no false \texttt{VERIFIED} on any control. A \texttt{VERIFIED} result later shown wrong is the worst outcome the project can produce, worse than any baseline doing better.
+  \item \textbf{Eligibility and inputs, fixed before running:} single-predecessor ranking is compared with RankF; multi-predecessor minimisation with the iFixFlakies minimiser and unguided delta debugging; end-to-end diagnosis with the one-by-one search. Each tool gets the same inputs (the project at a pinned commit, the victim, and for order-based tools the failing order), and every test method a tool executes counts as one invocation, whichever tool runs it. The comparison and the rule for which cases count as solvable by both are chosen before any run.
+  \item \textbf{Denominators:} success at budget is reported over \emph{all} eligible cases, with the reason for every case that gives no result (no reproduction, build failure, budget, tool error); cost is reported on the paired subset that both tools solve; both denominators are stated.
+  \item \textbf{Few projects:} with a small number of independent projects, results are reported per project and intervals are treated as exploratory, not as a general claim.
+  \item \textbf{Success:} at least 25\% fewer median invocations than the strongest task-matched comparator (iFixFlakies' minimiser or unguided delta-debugging minimisation, whichever is eligible for the task) on the overlapping solvable subset; success at budget no more than 5 percentage points lower, with paired intervals; and no false \texttt{VERIFIED} on any control. A \texttt{VERIFIED} result later shown wrong is the worst outcome the project can produce, worse than any baseline doing better. \textbf{False-\texttt{VERIFIED} check:} every \texttt{VERIFIED} result on the held-out set is re-examined against the project's own fix or an intervention run; any that fails is counted and reported.
 \end{itemize}
 
 \section{Testing and Deployment Plan}
-Testing stays continuous: every change test-first, every test in CI (Chapter~8). Deployment is defined by NFR-2: a third party installs FlakeTrace on a clean Linux machine from the documentation, runs one frozen case, obtains the same certificate class, replays it, and removes every container and workspace it created. Tests will run in two network phases: a networked dependency-fetch stage, then test execution with the network disabled, as a separate container run.
+Testing stays continuous: every change test-first, every test in CI (Chapter~8). The practitioner check (Iteration~3) is measured by task completion: whether the participant replays the order, names the suspected predecessor, the shared resource, the evidence strength and the remaining limitation, and chooses a next action, each recorded as done or not done. Deployment is defined by NFR-2, and it is closed only by a named record (the third party, the machine, the commands, the result and the date) in the evidence log. NFR-2: a third party installs FlakeTrace on a clean Linux machine from the documentation, runs one frozen case, obtains the same certificate class, replays it, and removes every container and workspace it created. Tests will run in two network phases: a networked dependency-fetch stage, then test execution with the network disabled, as a separate container run.
 
 \section{Tentative Timeline}
 Table~\ref{ch10:tab:gates} gives the remaining gates (\path{docs/00-Meta/roadmap.md}).

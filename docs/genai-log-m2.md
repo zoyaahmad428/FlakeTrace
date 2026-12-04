@@ -1806,3 +1806,16 @@ security status and a stale exit-3 statement. **What I changed:** set the scope;
 files.
 
 Ownership checkpoint: why 18 of 20 is CANDIDATE and 19 of 20 can be VERIFIED.
+
+## 2026-12-05 — Form 5 review fixes, Group 4b (Chapters 6, 7, 9, 10, bibliography)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** the remaining review items. **Kept:** a marked historical snapshot in Chapter 6 with dated Mid numbers;
+the deletion-round, invocation, time-cutoff and partial-verification mechanics from the code; VERIFIED's conditions
+with computed Wilson bounds; the real Form 13 status (not yet signed); the evaluation rules in Chapter 10.
+**Checked rather than assumed:** the bibliography author order against the papers themselves -- the review's point
+did not hold, so nothing was changed there. **Wrong in drafts:** shell escaping turned two `	` into tabs; found
+by a scan and repaired.
+
+Ownership checkpoint: what the bundle checker does not check, and why the false-edge rate's denominator is 728.
