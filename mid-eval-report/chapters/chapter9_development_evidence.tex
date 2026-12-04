@@ -7,10 +7,10 @@
 % ===========================================================================
 \chapter{Project Management and Development Evidence}
 \section{Work Completed}\label{ch9:sec:done}
-Eleven of Iteration 1's fourteen work packages are merged (Table~\ref{ch6:tab:wps}). One command, \texttt{py -m runner diagnose}, takes a failing test through ordered re-execution, polluter search, minimisation, bytecode evidence and the outcome decision to a schema-validated report, and has done so for all seven fixture cases (\path{eval/reports/}). Nine of the ten proposal actions are complete (Section~\ref{ch3:sec:register}).
+\textbf{Iteration 1} built one command, \texttt{py -m runner diagnose}, that takes a failing test through ordered re-execution, polluter search, minimisation, bytecode evidence and the outcome decision to a schema-validated report (Table~\ref{ch6:tab:wps}). \textbf{Iteration 2} corrected what the Mid committee found and extended it: run tallies and a verdict contract that keeps sequence and resource evidence apart, deletion checks under repetition, the class-grouped lifecycle and a measured reset boundary, a disposable copy of the project, evidence bundles with \texttt{verify} and \texttt{replay}, a budget ledger, search policies, pair mode, a web UI over the command line and a pinned container image (Chapter~\ref{ch7:chap:iteration2}). The whole pipeline ran on eight fixture cases and on one real case, FJ-03 from fastjson. Table~\ref{ch3:tab:it2} gives the state of every Iteration 2 work package.
 
 \section{Work Remaining}\label{ch9:sec:remaining}
-Before the Mid evaluation: this report and the evidence worksheet, the tag \texttt{mid-eval-v1}, and a rehearsed demonstration (W11--W13). After it, Iteration 2's commitments (Section~\ref{ch3:sec:it2}) and the deviations still open in Table~\ref{ch3:tab:deviations}: the container, the test--resource graph, the threat model and a first real project end to end.
+Before the Final: this report's approval and signatures, the tag \texttt{final1-v1}, the deck and a rehearsed demonstration (W28, W33), and the poster (W30). After it, the open rows of Table~\ref{ch3:tab:deviations} and the plan in the chapter ``Remaining FYP Plan'': the hardened container, the test--resource graph, the threat model, dynamic resource evidence, the certificate path, repair verification, and the practitioner check moved to Iteration 3.
 
 \section{Individual Responsibilities}\label{ch9:sec:responsibilities}
 Each member owns one package of code and its work packages (Table~\ref{ch3:tab:members}); each chapter of this report has one owner, named in its source file. The next section has each member's own account.
@@ -28,16 +28,16 @@ The working rules are in \path{CONTRIBUTING.md}:
   \item \textbf{Branches} are named after their owner and topic (\texttt{m2/order-runner}, \texttt{docs/report-m2}); since the restructure into one repository (\pr{1}), nothing is committed to \texttt{main} directly.
   \item \textbf{Pull requests} need passing CI and an approval from another member; every pull request was reviewed by a member who did not write it (as stated by the team; Appendix~\ref{app:repository}). A pull-request template asks for the member and area, how the change was verified, its effect on the contracts, and the evidence and GenAI logs.
   \item \textbf{Commits} are made by the member after reading the change, with a title \texttt{[M<N>] <area>: <what changed>} and a \texttt{Verified:} line giving the real command and result.
-  \item \textbf{CI} (\path{.github/workflows/ci.yml}) runs four jobs on every pull request on Linux with JDK 8: evaluation tests and the yield report, the fixture's premises, the runner tests and the evidence tests. A second workflow (\path{report.yml}) builds this report's PDF.
+  \item \textbf{CI} (\path{.github/workflows/ci.yml}) runs five jobs on every pull request on Linux with JDK 8: the evaluation tests (including a check that every committed bundle verifies) and the yield report, the fixture's premises, the runner tests with the lifecycle control, the evidence tests, and the web UI's backend and frontend tests. A second workflow (\path{report.yml}) builds this report's PDF.
 \end{itemize}
 
 Reviews found real problems, and the code records them. Two examples from Member 2's reviews of Member 3's report assembly: a merge order in which the command would have crashed with a stack trace instead of exiting with code 3, and report text that said ``given order'' when no order had been given (both noted ``flagged by Member 2'' in \path{eval/report.py}).
 
-Table~\ref{ch9:tab:git} counts the history on \texttt{main} at commit \texttt{4bc3fde} (13 October 2026), before this table was updated (\texttt{git shortlog} and the merge commits). Member 2's commits include three made on 9 October under a second e-mail address. A pull request is credited to the member who wrote most of its commits.
+Table~\ref{ch9:tab:git} counts the history on \texttt{main} at commit \texttt{75de2da} (4 December 2026), before this report's own pull requests (\texttt{git shortlog -sne -{}-no-merges} and the 202 merge commits of pull requests). Member 2's commits include three made on 9 October under a second e-mail address. A pull request is credited to the member who wrote most of its commits. At the Mid (\texttt{4bc3fde}, 13 October) the counts were 66, 105 and 49 commits and 32, 33 and 27 pull requests.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
-\caption{Commits and merged pull requests on \texttt{main} (13 October 2026)}\label{ch9:tab:git}\\
+\caption{Commits and merged pull requests on \texttt{main} (4 December 2026)}\label{ch9:tab:git}\\
 \toprule
 Member & Commits (excluding merges) & Merged pull requests\\
 \midrule
@@ -46,16 +46,16 @@ Member & Commits (excluding merges) & Merged pull requests\\
 Member & Commits (excluding merges) & Merged pull requests\\
 \midrule
 \endhead
-M1: Zoya Ahmad & 66 & 32\\
-M2: Abdul Raffay & 105 & 33\\
-M3: Zarpash Nasim & 49 & 27\\
+M1: Zoya Ahmad & 99 & 59\\
+M2: Abdul Raffay & 213 & 85\\
+M3: Zarpash Nasim & 90 & 58\\
 \bottomrule
 \end{longtable}}
 
 Commit counts measure activity, not size or value: Member 2's count includes the repository restructure, CI and the report, and the three members' code packages differ in kind.
 
 \section{Milestones and Commit Evidence}\label{ch9:sec:milestones}
-Table~\ref{ch9:tab:milestones} dates each Iteration~1 milestone by the merge of its pull request into \texttt{main}.
+Table~\ref{ch9:tab:milestones} dates each Iteration~1 milestone by the merge of its pull request into \texttt{main}; Table~\ref{ch3:tab:it2} gives the same for Iteration~2, with the pull requests that built each work package.
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}}
 \caption{Iteration 1 milestones on \texttt{main}}\label{ch9:tab:milestones}\\
@@ -84,7 +84,7 @@ Merged & Milestone & Pull request & Owner\\
 
 CI results are recorded in the evidence logs: the first runner pull requests with their run numbers in \path{docs/evidence-m2.md} (for example run 37971869749 on \pr{11}); later runs are recorded there by pull request with their test counts, such as 144 runner tests in 105.2\,s on \pr{49}.
 \section{Tools and Tool-Assisted Development}\label{ch9:sec:genai}
-All three members used generative AI, and this section discloses it per artefact, as the FYP GenAI guide requires. Every materially assisted code, test or design change is recorded in \path{docs/08-MidEval/genai-register.md} (date, member, tool, level, what was used, what the member changed, how it was verified, what was rejected), with session-level detail in \path{docs/genai-log-m1.md}, \path{-m2.md} and \path{-m3.md}. The levels are those of the guide:
+All three members used generative AI, and this section discloses it per artefact, as the FYP GenAI guide requires. Every materially assisted code, test or design change is recorded in \path{docs/08-MidEval/genai-register.md} (up to the Mid) and \path{docs/10-Final1/genai-register.md} (after it), with the date, member, tool, level, what was used, what the member changed, how it was verified and what was rejected, and session-level detail in \path{docs/genai-log-m1.md}, \path{-m2.md} and \path{-m3.md}. The levels are those of the guide:
 \begin{itemize}
   \item \textbf{L1 supportive:} grammar, formatting, brainstorming, small debugging hints;
   \item \textbf{L2 assisted:} significant code, tests, diagrams or text generated, then reviewed, changed, tested and fully explainable by the member;
@@ -92,7 +92,7 @@ All three members used generative AI, and this section discloses it per artefact
   \item \textbf{L4 substituted:} the member cannot explain or change it. No artefact is at L4.
 \end{itemize}
 
-Two rules applied to all assisted work: the member, not the AI, makes every commit after reading the change (\path{CLAUDE.md}, \path{CONTRIBUTING.md}), and no result is written down unless a command was actually run. Table~\ref{ch9:tab:genai} gives the disclosure per artefact; the counts are rows in the register on 11 October 2026.
+Two rules applied to all assisted work: the member, not the AI, makes every commit after reading the change (\path{CLAUDE.md}, \path{CONTRIBUTING.md}), and no result is written down unless a command was actually run. Table~\ref{ch9:tab:genai} gives the disclosure per artefact; the counts are rows in the two registers on 4 December 2026, where every row is at L3 after the members reconciled their levels (FT015). For the handbook's tool, API and GenAI disclosure sheet (Form 13) we map L1--L2 to \emph{Support}, L3 to \emph{Core-assist} and L4 to \emph{Core-replacement}; the handbook does not give this mapping, so it is our proposal for the supervisor to confirm. The AI usage logs are submitted with that sheet, countersigned by the supervisor.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
@@ -105,14 +105,16 @@ Artefact (member) & Tool & Level & What the member did; an AI output rejected or
 Artefact (member) & Tool & Level & What the member did; an AI output rejected or corrected & Verification\\
 \midrule
 \endhead
-Runner code and tests, CI, repository rules (M2) & Claude Opus 5.5 in Claude Code & L3 & Designed each step in an ADR before code; read every diff and committed it. Rejected: a dummy seed and container entry in the execution record (A7); a one-line change that would have hidden a second polluter's evidence depth & Tests seen failing first, mutation checks, CI on JDK 8, real runs on the fixture (\path{docs/evidence-m2.md})\\
-Evidence extractor and tests (M1) & Claude Code & L3 (6 rows), L2 (4) & Corrected: an annotation constant-pool bug found on JDK 8; a first mutation script that changed nothing; an ADR-006 draft that wrongly said callers need no change & 39 tests, CI on JDK 8, fixture ground truth, fastjson runs (\path{docs/evidence-m1.md})\\
-Evaluation, statistics, schema, fixtures (M3) & Claude Sonnet 5 & L2 (18 rows), L1 (1) & Corrected: a Wilson test tolerance and a schema \texttt{oneOf} bug; three wrong claims in one README & Wilson values checked against \texttt{statsmodels}; 85 tests (\path{docs/evidence-m3.md})\\
-M2's diagrams (Chapters 3 and 5) & Claude Opus 5.5 in Claude Code & L3 & Chose what each diagram shows (built code only in behaviour diagrams; planned parts dashed in the architecture and Gantt); supplied the undocumented phase dates and the defence date & Each box and arrow checked against the code; two ordering errors in the sequence diagram fixed before commit\\
+Runner code and tests, CI, repository rules, Iteration 1 (M2) & Claude Opus 5.5 in Claude Code & L3 (45 rows to the Mid) & Designed each step in an ADR before code; read every diff and committed it. Rejected: a dummy seed and container entry in the execution record (A7); a one-line change that would have hidden a second polluter's evidence depth & Tests seen failing first, mutation checks, CI on JDK 8, real runs on the fixture (\path{docs/evidence-m2.md})\\
+Evidence extractor and tests (M1) & Claude Code & L3 (10 rows to the Mid, 29 after it) & Corrected: an annotation constant-pool bug found on JDK 8; a first mutation script that changed nothing; an ADR-006 draft that wrongly said callers need no change & 39 tests, CI on JDK 8, fixture ground truth, fastjson runs (\path{docs/evidence-m1.md})\\
+Evaluation, statistics, schema, fixtures (M3) & Claude Sonnet 5 & L3 (19 rows to the Mid, 40 after it) & Corrected: a Wilson test tolerance and a schema \texttt{oneOf} bug; three wrong claims in one README & Wilson values checked against \texttt{statsmodels}; 85 tests (\path{docs/evidence-m3.md})\\
+M2's diagrams at the Mid (Chapters 3 and 5, v1.0) & Claude Opus 5.5 in Claude Code & L3 & Chose what each diagram shows; supplied the undocumented phase dates and the defence date & Each box and arrow checked against the code; two ordering errors in the sequence diagram fixed before commit\\
+Runner, bundle, replay, budget, policy, pair mode, web UI; Iteration 2 (M2) & Claude Opus 5.5 in Claude Code & L3 (60 rows after the Mid, with the diagrams below) & Wrote and approved each interface with M1 and M3 before code; chose the design options (tallies beside the old fields, the disposable copy as default, pair mode's adoption rule). Rejected or corrected: a pair-mode budget minimum at which no pair could be adopted; a status line not backed by the run; the UI omitting deletion checks, which made the A4 page overclaim & Each change test-first (failing output in \path{docs/evidence-m2.md}); fresh reviews; real runs on the fixture and FJ-03; reproduced by M1 or M3\\
+All report diagrams for v2.0 (M2, W38) & Claude Opus 5.5 in Claude Code & L3 & Chose Larman's notation over conflicting comments; approved each sketch; asked for the missing use cases and views, the layout fixes and the data-type modelling; challenged a ``Done'' status in the Gantt & Notation lint with tests; every figure traced to code and measured for print size (\path{docs/10-Final1/diagram-rationale.md})\\
 Report skeleton, \pr{60} (M2) & Claude Opus 5.5 in Claude Code & L3 & Set chapter ownership and the per-file headers & Compiled in CI\\
-Report text: Chapters 3, 5.1--5.5, 6 (frame and runner module), 8 (frame), Appendix~A (M2) & Claude Opus 5.5 in Claude Code & L3 & Approved an outline before each section; chose the scope and the decisions to highlight; read and committed each section. Dates not recorded in the repository are labelled as stated by the team; causes nobody recorded are left open, not filled in & Every figure traced to a file in the repository; each section compiled and its pages checked\\
-Report text and diagrams (M1): Ch.~1, 2, 5.6--5.8 with three PlantUML diagrams, my module section of Ch.~6, my parts of Ch.~8 and 9, the Conclusion, the Abstract and Executive Summary drafts, Appendices E and F & Claude Code & L2 & Approved an outline before each file and read every section before committing; chose the claims and what to leave out (e.g.\ the seven Seoul Accord characteristics, iteration wording instead of ``FYP-2''); confirmed opening every cited paper. Corrected before commit: a sentence saying no interviews had been done, bibliography names typed from memory, and an ``18 of 20'' rule the code does not implement & Every number traced to a repository file (\path{docs/evidence-m1.md}, ADRs, \path{eval/reports/*.json}, literature notes); fixture claims checked against the ground truth; Wilson bounds recomputed with \texttt{eval.stats}; each section built and its overfull count compared with \texttt{main}\\
-Report text and diagrams (M3) & Claude Sonnet 5 in Claude Code & L2 & Approved an outline before each section (Ch.~4, Ch.~7 and Appendix~B, the Ch.~6 module, the Ch.~8 contribution, Ch.~9, two PlantUML diagrams); drafted only from committed evidence (\path{docs/evidence-m3.md}, \path{eval/reports/*.json}). Corrected: FR-1 and FR-4 first drafted ``Done'', changed to ``Partial'' after reading \path{runner/cli.py} (no pinned commit, module or budget input; no ranking passed to \texttt{find\_polluter}); a ``$\geq$18/20'' Verified threshold that Wilson's formula never clears, changed to $\geq$19/20 after computing \texttt{wilson\_interval(18, 20, 0.95)}; ``11/20 (45\%)'', corrected to 55\% & Every diagram box and requirement claim checked against the code or evidence file it describes; not compiled locally, relied on \path{report.yml} CI and teammates' builds; evaluation suite re-run after each change, 85/85 passing\\
+Report text, v1.0 and v2.0: front matter, Chapters 3, 5.1--5.5, 6 and 7 (frames and runner sections), 9 (frame), Appendices A and D (M2) & Claude Opus 5.5 in Claude Code & L3 & Approved an outline before each section; chose the scope and the decisions to highlight; read and committed each section. Dates not recorded in the repository are labelled as stated by the team; causes nobody recorded are left open, not filled in & Every figure traced to a file in the repository; each section compiled and its pages checked\\
+Report text and diagrams, v1.0 (M1): Ch.~1, 2, 5.6--5.8 with three PlantUML diagrams, my module section of Ch.~6, my parts of Ch.~8 and 9, the Conclusion, the Abstract and Executive Summary drafts, Appendices E and F & Claude Code & L2 & Approved an outline before each file and read every section before committing; chose the claims and what to leave out (e.g.\ the seven Seoul Accord characteristics, iteration wording instead of ``FYP-2''); confirmed opening every cited paper. Corrected before commit: a sentence saying no interviews had been done, bibliography names typed from memory, and an ``18 of 20'' rule the code does not implement & Every number traced to a repository file (\path{docs/evidence-m1.md}, ADRs, \path{eval/reports/*.json}, literature notes); fixture claims checked against the ground truth; Wilson bounds recomputed with \texttt{eval.stats}; each section built and its overfull count compared with \texttt{main}\\
+Report text and diagrams, v1.0 (M3) & Claude Sonnet 5 in Claude Code & L2 & Approved an outline before each section (Ch.~4, Ch.~7 and Appendix~B, the Ch.~6 module, the Ch.~8 contribution, Ch.~9, two PlantUML diagrams); drafted only from committed evidence (\path{docs/evidence-m3.md}, \path{eval/reports/*.json}). Corrected: FR-1 and FR-4 first drafted ``Done'', changed to ``Partial'' after reading \path{runner/cli.py} (no pinned commit, module or budget input; no ranking passed to \texttt{find\_polluter}); a ``$\geq$18/20'' Verified threshold that Wilson's formula never clears, changed to $\geq$19/20 after computing \texttt{wilson\_interval(18, 20, 0.95)}; ``11/20 (45\%)'', corrected to 55\% & Every diagram box and requirement claim checked against the code or evidence file it describes; not compiled locally, relied on \path{report.yml} CI and teammates' builds; evaluation suite re-run after each change, 85/85 passing\\
 \bottomrule
 \end{longtable}}
 
@@ -141,11 +143,11 @@ fastjson (Apache-2.0) and json-iterator (MIT) & Open-source projects used as rea
 \end{longtable}}
 
 \section{Risks and Mitigation}\label{ch9:sec:risks}
-The project's risk register (\path{docs/00-Meta/risk-register.md}) gives each risk a mitigation and a trigger that would force a change of plan. Table~\ref{ch9:tab:risks} gives the risks that matter most after Iteration 1, with their status today.
+The project's risk register (\path{docs/00-Meta/risk-register.md}) gives each risk a mitigation and a trigger that would force a change of plan. Table~\ref{ch9:tab:risks} gives the risks that matter most after Iteration 2, with their status at the Final.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
-\caption{Main risks and their status on 11 October 2026}\label{ch9:tab:risks}\\
+\caption{Main risks and their status on 4 December 2026}\label{ch9:tab:risks}\\
 \toprule
 Risk & Mitigation (register) & Trigger for change & Status now\\
 \midrule
@@ -154,32 +156,31 @@ Risk & Mitigation (register) & Trigger for change & Status now\\
 Risk & Mitigation (register) & Trigger for change & Status now\\
 \midrule
 \endhead
-Historical build rot: real projects may not build in time & Frozen versions; report yield and exclusions honestly & Too few reproducing cases & Open: no real project has been diagnosed end to end yet; first one planned for FYP-1 Final\\
-Invisible resources: polluter or explanation missed & Bound the resource families; abstain when evidence is missing & Any false confident certificate & No false \texttt{VERIFIED} on the fixture: all three negative controls are \texttt{UNRESOLVED}; on fastjson the extractor found 1 false edge among 728 candidates (ADR-001)\\
-Multi-predecessor cases: a pairwise search cannot find them & 1-minimal wording; multi-test candidates kept; fixture F3 & Deletion checks contradict the certificate & Mitigated: \texttt{ddmin} finds both of F3's polluters (Section~\ref{ch6:sec:ddmin})\\
-Scope inflation & Written tiers with gates & FYP-1 lacks an end-to-end certificate or a measured baseline & Not triggered: real reports exist for seven cases and the random-order baseline was run on F1--F4 (\pr{54})\\
-Three-person overload: integration cost & Contracts frozen early; CDR gated & FYP-1 milestones slip & Partly triggered: the container, the graph and the threat model slipped (Table~\ref{ch3:tab:deviations})\\
-Secret leakage: paths or credentials in logs & Redaction; offline flag & Any secret found in an artefact & Open: execution records store the analysed project's absolute path and the operating system, unredacted; they stay local and are git-ignored\\
+Historical build rot: real projects may not build in time & Frozen versions; report yield and exclusions honestly & Too few reproducing cases & Partly mitigated: one real case, FJ-03 from fastjson at a pinned commit, built and diagnosed; the five idoft cases in the benchmark manifest were never run\\
+Invisible resources: polluter or explanation missed & Bound the resource families; abstain when evidence is missing & Any false confident certificate & No false \texttt{VERIFIED} seen: the negative controls end \texttt{UNRESOLVED}; on FJ-03 the extractor finds no edge, so its verdicts stay \texttt{CANDIDATE}; on fastjson the extractor found 1 false edge among 728 candidates (ADR-001)\\
+Multi-predecessor cases: a pairwise search cannot find them & Bounded minimisation wording; multi-test candidates kept; fixture F3 & Deletion checks contradict the certificate & Mitigated on the fixture: \texttt{ddmin} keeps both of F3's polluters and the deletion checks show each needed (Section~\ref{ch7:sec:a4}); pair mode finds single polluters only\\
+Scope inflation & Written tiers with gates & FYP-1 lacks an end-to-end certificate or a measured baseline & Not triggered: eight fixture cases and FJ-03 run end to end; the random-order baseline ran on F1--F4 only (\pr{54})\\
+Three-person overload: integration cost & Contracts frozen early; CDR gated & FYP-1 milestones slip & Partly triggered: the hardened container, the graph and the threat model slipped, the practitioner check moved to Iteration 3, and the intervention spike was cut (Table~\ref{ch3:tab:deviations})\\
+Secret leakage: paths or credentials in logs & Redaction; offline flag & Any secret found in an artefact & Mitigated for bundles: personal paths are removed and the bundle is checked before it is written (\path{runner/bundle.py}); local execution records still hold the absolute path and stay git-ignored\\
 \bottomrule
 \end{longtable}}
 
 \section{Security and Privacy Considerations}\label{ch9:sec:security}
-FlakeTrace runs other people's tests, so it executes code it did not write. At Iteration 1:
+FlakeTrace runs other people's tests, so it executes code it did not write. At the Final:
 \begin{itemize}
-  \item \textbf{No sandbox.} Tests run as ordinary processes with the user's permissions, with a 120\,s timeout and nothing else. The required rootless container with no network, resource limits and verified cleanup (\path{docs/02-Requirements/non-functional.md}) is not built. Until it is, FlakeTrace should only be used on projects the user trusts, which is the risk register's own fallback.
+  \item \textbf{No security isolation.} The order runner runs each order in a fresh JVM, in a disposable copy of the project, with a 120\,s timeout; the tests still run as ordinary processes with the user's permissions. The pinned container image (W27) is for reproducibility, not security. The required rootless container with no network, resource limits and verified cleanup (\path{docs/02-Requirements/non-functional.md}) is FYP-2. Until it exists, FlakeTrace should only be used on projects the user trusts, which is the risk register's own fallback.
   \item \textbf{Network.} FlakeTrace's own code makes no network calls. Maven may download the analysed project's dependencies, and the project's tests may use the network themselves.
-  \item \textbf{The analysed source is not changed.} Every file except \path{target/} and \path{.git/} is hashed before and after a diagnosis, and the record folder may not be inside the project (Section~\ref{ch5:sec:arch}).
-  \item \textbf{Data stays local.} Reports and execution records are written to \texttt{flaketrace-\allowbreak records/}, which git ignores. They contain test names, failure messages with numbers and paths masked, the project's absolute path, its git commit and the operating system; nothing is redacted further and nothing is sent anywhere.
+  \item \textbf{The analysed source is checked, not trusted.} The project's files are hashed around a diagnosis, the top-level \path{target/} and \path{.git/} excluded, and a change forces \texttt{UNRESOLVED}; by default the diagnosis runs in a disposable copy, and the record folder may not be inside the project (Section~\ref{ch7:sec:reset}).
+  \item \textbf{Data stays local.} Reports and execution records are written to \texttt{flaketrace-\allowbreak records/}, which git ignores. They contain test names, failure messages with numbers and paths masked, the project's absolute path, its git commit and the operating system; nothing is sent anywhere. An evidence bundle, which is meant to be shared, has personal paths removed (\path{runner/bundle.py}).
   \item \textbf{AI in the product.} None: generative AI was used to develop FlakeTrace (Section~\ref{ch9:sec:genai}), not inside it.
 \end{itemize}
 
 \section{Current Limitations}\label{ch9:sec:limitations}
-Each module's limitations are in its own section of Chapter~6. Across the system:
+Each module's limitations are in its own sections of Chapters~6 and~7. Across the system:
 \begin{itemize}
-  \item evidence is static only, for two resource families (static fields and system properties);
+  \item resource evidence is static only (a possible mechanism, not confirmed), for two resource families (static fields and system properties);
   \item JUnit 3 and 4 only, run through Maven projects;
-  \item a report shows one shared resource; with several polluters the others are named in its limitations;
-  \item no diagnosis has yet run end to end on a real project;
-  \item no sandbox (Section~\ref{ch9:sec:security});
+  \item one real project so far (FJ-03 from fastjson), on which no static edge exists, so its verdicts are \texttt{CANDIDATE};
+  \item no security isolation (Section~\ref{ch9:sec:security});
   \item the budget of 31 shuffled orders is taken from a study of Python projects~\cite{gruber2021flaky}.
 \end{itemize}

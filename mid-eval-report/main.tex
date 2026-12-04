@@ -2,7 +2,7 @@
 %\documentclass{article}
 
 % ---------------------------------------------------------------------------
-% FlakeTrace — FYP-1 Mid Report (F26-214)
+% FlakeTrace — FYP-1 Final Report, version 2.0 (F26-214). Version 1.0 (Mid) is tag mid-eval-v1.
 % Owner of this file: M2 (Abdul Raffay). Other members: change it only by PR.
 % Rules for editing the report: mid-eval-report/CLAUDE.md
 % ---------------------------------------------------------------------------
@@ -62,7 +62,7 @@
 \department{FAST School of Computing}
 \faculty{Computer Science}
 \degreeyear{2026}
-\degreemonth{October}
+\degreemonth{December}
 \degreename{Computer Science}
 \campuscity{Islamabad}
 \authorone{Zoya Ahmad}{23i-0805}
@@ -85,6 +85,21 @@
 
 \cleardoublepage
 \pagenumbering{roman}
+\chapter*{Document Control}
+\addcontentsline{toc}{chapter}{Document Control}
+\noindent\begin{tabular}{@{}llll@{}}
+\toprule
+Version & Date & Occasion & Status \\
+\midrule
+1.0 & 13 October 2026 & FYP-1 Mid evaluation (tag \texttt{mid-eval-v1}) & Submitted \\
+2.0 & December 2026 & FYP-1 Final evaluation & Draft for supervisor approval \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\noindent Authors: Zoya Ahmad (23i-0805), Abdul Raffay (23i-0587), Zarpash Nasim (23i-0027).
+Supervisor: Dr.\ Ali Zeeshan. Version 2.0 is version 1.0 corrected and extended with Iteration 2.
+
 \input{chapters/01_students_submission}
 \input{chapters/02_anti_plagiarism}
 \input{chapters/03_authors_declaration}
@@ -92,6 +107,14 @@
 \input{chapters/05_acknowledgments}
 \input{chapters/06_executive_summary}
 \input{chapters/07_abbreviations}
+
+% The contents and lists, once, after the front matter (the class no longer prints them in \maketitle).
+\cleardoublepage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
 
 \cleardoublepage
 \pagenumbering{arabic}
@@ -101,6 +124,11 @@
 \input{chapters/chapter4_requirements}
 \input{chapters/chapter5_design}
 \input{chapters/chapter6_iteration1}
+% Iteration 2 (new in v2.0). Each file is loaded only if it exists, so the report builds in any merge order.
+\InputIfFileExists{chapters/chapter7_iteration2}{}{}
+\InputIfFileExists{chapters/chapter7_module_m1}{}{}
+\InputIfFileExists{chapters/chapter7_module_m2}{}{}
+\InputIfFileExists{chapters/chapter7_module_m3}{}{}
 \input{chapters/chapter8_testing}
 \input{chapters/chapter9_development_evidence}
 \input{chapters/chapter10_fyp2_plan}

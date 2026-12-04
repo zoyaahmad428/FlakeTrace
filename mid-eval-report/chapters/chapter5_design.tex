@@ -1,63 +1,121 @@
 % ===========================================================================
 % OWNER: M2 (Abdul Raffay) for 5.1-5.5; M1 for 5.6-5.8 (in chapter5_data_behaviour.tex)
-% GRADED BY: Form 3 #5 Architecture & component/interface design (15) - gate: diagrams must match the code
-% DRAW FROM: docs/03-Design/architecture.md, docs/contracts/interfaces.md, report-schema.md, resource-evidence.md, docs/03-Design/decisions/ADR-001..008, runner/, evidence/, eval/ READMEs
+% GRADED BY: Form 5 design artefacts with rationale (20) - gate: diagrams must match the code; planned parts never drawn
+% DRAW FROM: docs/10-Final1/diagram-rationale.md (sections 3-7, 11), mid-eval-report/diagrams/final/*.puml, docs/contracts/*, docs/03-Design/decisions/ADR-001..016, runner/, evidence/, eval/, ui/ READMEs
 % NOTE: Design Evolution must show the proposal block diagram next to the current architecture and say what changed and which ADR changed it
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{System Design}
 \section{System Architecture}\label{ch5:sec:arch}
-FlakeTrace is three Python packages, one per member: \texttt{runner/} (Member 2), \texttt{evidence/} (Member 1) and \texttt{eval/} (Member 3). They meet only through the contracts in \texttt{docs/contracts/}: \texttt{interfaces.md} (who calls whom), \texttt{report-schema.md} (the report every part feeds) and \texttt{resource-evidence.md} (the evidence format). Figure~\ref{ch5:fig:arch} shows every module and call as it is on \texttt{main}; solid boxes are implemented, dashed grey boxes are planned, each labelled with the iteration the roadmap gives it (\path{docs/00-Meta/roadmap.md}). Iteration 2 ends at the FYP-1 Final evaluation; only the gated CDR module is FYP-2 alone.
+FlakeTrace is three Python packages, one per member: \texttt{runner/} (Member 2), \texttt{evidence/} (Member 1) and \texttt{eval/} (Member 3), plus a web UI over the command line (\texttt{ui/}, Member 2). They meet only through the contracts in \texttt{docs/contracts/}. This section first shows the concepts the system works with (the domain model), then how the code is layered. Every figure in this chapter shows only what is built on \texttt{main}; planned parts are in the chapter ``Remaining FYP Plan''. The diagrams follow Larman's \emph{Applying UML and Patterns}; their sources are in \path{mid-eval-report/diagrams/final/}.
 
-One command, \texttt{py -m runner diagnose -{}-project DIR -{}-victim Class\#method}, starts a diagnosis. \texttt{runner/cli.py} is the only place that calls all three packages, in five layers:
-\begin{enumerate}
-  \item \textbf{Entry:} \texttt{cli.py} checks the arguments and maps every outcome to an exit code (0, 1, 2 or 3).
-  \item \textbf{Orchestration:} \texttt{diagnose.py} discovers the tests, then \texttt{run\_steps} reproduces the failure, checks the victim alone, searches for the polluter, minimises and verifies (Figure~\ref{ch5:fig:search-activity}).
-  \item \textbf{Execution:} every run goes through \texttt{RecordingRunner}, which logs it, to \texttt{OrderRunner}, which starts one fresh JVM per order and runs the tests in exactly that order with JUnit's \texttt{JUnitCore} (\texttt{runner/harness/FtHarness.java}).
-  \item \textbf{Bytecode evidence:} only when a polluter is found, \texttt{evidence/extract.py} reads the compiled classes with \texttt{javap} and names the static field or system property the polluter writes and the victim reads.
-  \item \textbf{Decision and report:} \texttt{eval/report.py} turns the raw run counts into Wilson intervals and an outcome with \texttt{eval/outcome.py}, and validates the report against \texttt{eval/schema/report.schema.json}.
-\end{enumerate}
+\subsection{Domain model}
+Figure~\ref{ch5:fig:domain} shows the concepts of order-dependent test diagnosis. A \emph{Diagnosis} of a victim \emph{Test} performs \emph{Runs} of \emph{Test orders} within a \emph{Budget}, checks each kept polluter with a \emph{Deletion check}, and is concluded by a \emph{Report} that cites \emph{Static overlaps} on \emph{Shared resources}; an \emph{Evidence bundle} packages the Report with the \emph{Execution record} of the Runs.
 
-The analysed project is only read. Maven compiles it into its own \texttt{target/} folder (\texttt{maven\_test\_classpath}, \texttt{runner/order\_runner.py}); \texttt{runner/integrity.py} hashes every other file with SHA-256 before and after the diagnosis and reports any file changed, added or removed; and \texttt{diagnose()} refuses a record folder inside the project, because the record itself would break that check (\texttt{runner/diagnose.py}, ADR-004). The execution record (one JSON line per JVM run) and the report are written to \texttt{flaketrace-records/}.
+\textbf{Rationale.} Conceptual classes with attributes but no types or methods, and named associations with a reading direction and multiplicities. There is no aggregation, which UML gives no defined meaning. Composition is used twice, each passing the lifetime test: a test outcome exists only inside the run that produced it, and a deletion check belongs to one diagnosis (ADR-011). Everything else is a plain association. \textbf{Changed since the Mid:} the Mid model used composition and aggregation five times, carried code names, and had no budget, deletion check, bundle or static-overlap concepts; those come from ADR-010, 011, 013 and 014, built in Iteration 2. \textbf{Trace:} \path{eval/baseline.py}, \path{runner/diagnose.py}, \path{runner/budget.py}, \path{runner/deletion.py}, \path{eval/report.py}, \path{evidence/extract.py}, \path{runner/bundle.py}, \path{runner/recording.py}.
 
 \begin{figure}[p]\centering
-  \includegraphics[width=0.92\textheight,angle=90]{figures/m2/architecture}
-  \caption{FlakeTrace architecture: implemented at Iteration 1 (solid) and planned for later iterations (dashed grey)}\label{ch5:fig:arch}
+  \includegraphics[width=0.92\textheight,angle=90]{figures/final/domain_model}
+  \caption{Domain model}\label{ch5:fig:domain}
 \end{figure}
-\section{Architectural Components}\label{ch5:sec:components}
-Table~\ref{ch5:tab:components} maps each component of the proposal's architecture (\path{docs/03-Design/architecture.md}) to the code that implements it at Iteration 1. ``Partial'' means part of the component's responsibility exists and the rest is named.
+
+\subsection{Logical architecture}
+Figure~\ref{ch5:fig:arch} shows the code in five layers: the UI (web UI, HTTP backend, command-line interface) above the application (diagnosis, replay, bundle check), above the domain (search, minimisation, deletion checks, verification, budget and policy, outcome decision, report assembly, evidence extraction, the core test model), above technical services (test execution, recording, workspace and integrity, bundle storage, schema validation), above the external tools (Maven, the JVM, \texttt{javap}). Table~\ref{ch5:tab:layers} maps each package to its modules.
+
+\textbf{Rationale.} Larman's logical architecture: layers as UML packages, each using only layers below it, with relaxed layering so the UI may use the domain and technical services directly. Every dependency drawn was read from the modules' \texttt{import} statements. The web UI never imports Python code: the HTTP backend runs the command line as a subprocess (ADR-009), so the command line is the single authority. Two known deviations are drawn and kept for FYP-2 rather than refactored before the freeze: (a)~Replay uses three helpers from the command-line interface (\path{runner/replay.py} imports \path{runner/cli.py}), and (b)~Report assembly uses the \texttt{DiagnosisRuns} type from Diagnosis (\path{eval/report.py} imports \path{runner/diagnose.py}). The command-line interface also does some application work itself: it assembles the report. \textbf{Changed since the Mid:} the Mid architecture was a flat component diagram that mixed built and planned parts; it is replaced by layers with built parts only, and gains the web UI, replay, bundles, budget and policy.
+
+\begin{figure}[p]\centering
+  \includegraphics[width=\textwidth]{figures/final/logical_architecture}
+  \caption{Logical architecture in layers; (a) and (b) are the two upward dependencies}\label{ch5:fig:arch}
+\end{figure}
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
-\caption{Proposal components and their Iteration 1 implementation}\label{ch5:tab:components}\\
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}}
+\caption{Packages of the logical architecture and their modules}\label{ch5:tab:layers}\\
 \toprule
-Component & Implemented in & Owner & Status at Mid\\
+Layer & Package & Modules\\
 \midrule
 \endfirsthead
 \toprule
-Component & Implemented in & Owner & Status at Mid\\
+Layer & Package & Modules\\
 \midrule
 \endhead
-Project adapter & \texttt{runner/discovery.py}, \texttt{order\_runner.py} (\texttt{maven\_test\_classpath}), \texttt{diagnose.py} (\texttt{environment}) & M2 & Partial: discovers tests by Surefire's default includes and records project commit, uncommitted changes, OS and JDK; no pinned repository, module or budget input\\
-Sandbox runner & \texttt{runner/order\_runner.py}, \texttt{harness/FtHarness.java} & M2 & Partial: one fresh JVM per order, 120\,s timeout; no container, no budget beyond the timeout\\
-Outcome normaliser & \texttt{eval/baseline.py} (\texttt{FailureSignature}), \texttt{runner/order\_runner.py} & M3, M2 & Built: exception type plus stack trace cut at the first JUnit/reflection frame; message masked\\
-Evidence collector & \texttt{evidence/extract.py} & M1 & Partial: static-only (\texttt{javap}), static fields and system properties, depth 2 deepening to 5; no filesystem paths, no runtime collection\\
-Evidence store / graph & --- & M1 & Planned (Iteration 2); pair mode per found polluter instead\\
-Diagnosis planner & \texttt{runner/search.py} (\texttt{priority} argument only) & M2 & Planned (Iteration 2); the CLI passes no priority\\
-Minimiser / verifier & \texttt{runner/search.py}, \texttt{orders.py}, \texttt{minimise.py}, \texttt{verify.py}; \texttt{eval/stats.py} & M2, M3 & Built: single-polluter search, \texttt{ddmin} to a 1-minimal set, $n$ repeated runs, Wilson interval\\
-Certificate generator & \texttt{eval/report.py}, \texttt{outcome.py}, \texttt{schema\_validator.py}; \texttt{runner/cli.py} (summary) & M3, M2 & Partial: schema-validated JSON and console summary; no human-readable renderer or replay command; no report for \texttt{NO\_SINGLE\_POLLUTER}\\
-CLI / CI adapter & \texttt{runner/cli.py}; \path{.github/workflows/ci.yml} & M2 & Partial: \texttt{py -m runner diagnose} built; CI tests FlakeTrace itself, no adapter for a user's pipeline\\
-Source integrity, execution record & \texttt{runner/integrity.py}, \texttt{recording.py} & M2 & Built: report fields \texttt{source\_integrity} and \texttt{execution\_\allowbreak record\_\allowbreak reference}\\
-CDR (gated) & --- & M3 & Planned (gated, FYP-2), only for \texttt{VERIFIED} reports\\
+UI & Web UI; HTTP backend; command-line interface & \path{ui/web/}; \path{ui/server.py}; \path{runner/cli.py}, \path{runner/__main__.py}\\
+Application & Diagnosis; Replay; Bundle check & \path{runner/diagnose.py}; \path{runner/replay.py}; \path{eval/bundle.py}\\
+Domain & Search; Minimisation; Deletion checks; Verification; Budget and policy; Outcome decision; Report assembly; Evidence extraction; Core test model & \path{runner/search.py}, \path{orders.py}; \path{minimise.py}; \path{deletion.py}; \path{verify.py}; \path{budget.py}, \path{policy.py}; \path{eval/outcome.py}, \path{stats.py}; \path{eval/report.py}; \path{evidence/extract.py}; \path{eval/baseline.py}\\
+Technical services & Test execution; Recording; Workspace and integrity; Bundle storage; Schema validation & \path{runner/order_runner.py}, \path{harness/}, \path{discovery.py}; \path{recording.py}; \path{workspace.py}, \path{integrity.py}; \path{runner/bundle.py}; \path{eval/schema_validator.py}\\
+External & Maven; JVM; \texttt{javap} & called by test execution and evidence extraction\\
 \bottomrule
 \end{longtable}}
 
+\section{Architectural Components}\label{ch5:sec:components}
+Below the layers, three component views show how the major parts are wired (the co-supervisor's ``major components, then sub-components''). Provided interfaces (balls) and required interfaces (sockets) are named after the real functions.
+
+\textbf{Diagnosis (Figure~\ref{ch5:fig:comp-diag}).} The diagnosis component, with its search, minimisation, deletion-check, verification and policy parts, provides \texttt{diagnose} and requires one interface, \texttt{OrderRunner}. That interface is provided by a budgeted runner, which requires it from a recording runner, which requires it from the JVM order runner. This is the central design choice of the runner: the budget ledger (ADR-014) and the execution record (ADR-013) are wrappers that provide and require the same interface, so search, minimisation and deletion checks never know whether they are counted or recorded. The policy part requires \texttt{rank\_candidates} from evidence extraction.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\textwidth]{figures/final/components_diagnosis}
+  \caption{Component view: diagnosis and the runner chain}\label{ch5:fig:comp-diag}
+\end{figure}
+
+\textbf{Evidence and report (Figure~\ref{ch5:fig:comp-report}).} The command-line interface is the integrator: it requires \texttt{diagnose}, \texttt{analyse\_pair} and \texttt{report\_fields}, \texttt{assemble\_report} and \texttt{write\_bundle}. Report assembly requires \texttt{decide} and \texttt{validate\_report}; the outcome decision requires \texttt{wilson\_interval}; the bundle check requires \texttt{read\_bundle}, \texttt{decide} and \texttt{validate\_report}; evidence extraction reads class files with \texttt{javap}.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.7\textwidth]{figures/final/components_report}
+  \caption{Component view: the command line, evidence, report and bundle check}\label{ch5:fig:comp-report}
+\end{figure}
+
+\textbf{Web UI (Figure~\ref{ch5:fig:comp-webui}).} The web UI's source, target and result screens and its run state reach FlakeTrace only through one HTTP API, provided by the HTTP backend. The backend verifies bundles and validates reports itself, and runs the command-line interface as a subprocess for a diagnosis (ADR-009).
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.75\textwidth]{figures/final/components_webui}
+  \caption{Component view: the web UI over the command line}\label{ch5:fig:comp-webui}
+\end{figure}
+
+\textbf{Changed since the Mid:} there were no component-level views; the budget and recording wrappers, bundles, the bundle check and the web UI are Iteration 2 work. Only selected collaborators are drawn; private helpers are left out. \textbf{Trace:} \path{runner/diagnose.py} (\texttt{diagnose}, \texttt{run\_steps}), \path{runner/budget.py} (\texttt{BudgetedRunner}), \path{runner/recording.py} (\texttt{RecordingRunner}), \path{runner/order_runner.py}, \path{runner/policy.py}, \path{runner/cli.py}, \path{eval/report.py}, \path{eval/bundle.py}, \path{ui/server.py}.
+
+\subsection{Behaviour of the main use case}
+Figure~\ref{ch5:fig:diagnose-seq} is the design sequence diagram for UC1, ``Diagnose an order-dependent test''. The developer asks the command line to diagnose a victim; it calls the diagnosis (detailed in Figure~\ref{ch5:fig:diagnosis-steps}), analyses each polluter--victim pair for evidence, and asks report assembly for the report. If the report is assembled, the command line writes it next to the execution record, optionally writes a bundle, and exits with code 0; if the status cannot be reported, it exits with code 3.
+
+Figure~\ref{ch5:fig:diagnosis-steps} is that diagnosis. It copies and hashes the project, lists the test methods, ranks the candidates when the policy is \texttt{ranked}, then either reproduces the failure in order mode (the original order, then shuffled orders, the victim alone, a one-by-one polluter search, and delta debugging when no single polluter suffices) or searches \texttt{[candidate, victim]} pairs in pair mode. A spent budget stops exploration with nothing blamed. It then removes each kept test and re-runs the rest (the deletion checks), repeats the kept sequence, and checks that the project is unchanged before deleting the copy. Every run goes through \texttt{OrderRunner}, which counts and records it.
+
+\textbf{Rationale.} Larman's design interaction diagrams, started by the actor (the co-supervisor's comment), with an interaction use (\texttt{ref}) splitting the overview from the detail so each stays at one level and readable. Lifelines are the components of Figures~\ref{ch5:fig:comp-diag}--\ref{ch5:fig:comp-report}. The \texttt{break [budget spent]} comes after exploration because the verification reserve ($3n$ invocations, ADR-014) keeps the deletion checks and the final repeats affordable. \textbf{Changed since the Mid:} the Mid sequence had no actor, started at \path{cli.py}, used file names as lifelines, and had no budget, pair mode, policy, deletion checks or workspace copy. \textbf{Trace:} \path{runner/cli.py} (\texttt{diagnose}, the \texttt{analyse\_pair} loop, \texttt{assemble\_report}, \texttt{UnhandledStatus} $\rightarrow$ exit 3, \texttt{write\_bundle}); \path{runner/diagnose.py} (\texttt{diagnose}, \texttt{run\_steps}, \texttt{\_steps}, \texttt{check\_deletions}, the final \texttt{repeat}); \path{runner/policy.py} (\texttt{choose\_order}).
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\textwidth]{figures/final/diagnose_sequence}
+  \caption{Design sequence diagram for UC1: overview}\label{ch5:fig:diagnose-seq}
+\end{figure}
+
+\begin{figure}[p]\centering
+  \includegraphics[width=\textwidth]{figures/final/diagnosis_steps}
+  \caption{Design sequence diagram for UC1: the diagnosis steps}\label{ch5:fig:diagnosis-steps}
+\end{figure}
+
+Figure~\ref{ch5:fig:search-activity} shows the same search as control flow, with every decision. After the candidate order is chosen, order mode runs the original order and, if the victim does not fail, shuffled orders; a failure never reproduced ends as \texttt{NOT\_REPRODUCED}, or \texttt{VICTIM\_FAILS\_ALONE} if the victim fails on its own. Once the failure is reproduced, the victim is run alone; failing alone ends as \texttt{VICTIM\_FAILS\_ALONE}. Otherwise tests are tried one at a time and, with no single polluter, the order is shrunk by delta debugging. Pair mode runs the victim alone, then \texttt{[candidate, victim]} pairs; no failing pair ends as \texttt{NOT\_REPRODUCED}. A budget spent during exploration ends as \texttt{BUDGET\_EXHAUSTED} with nothing blamed. Otherwise each kept test is removed and re-run, the sequence is repeated, and the search ends as \texttt{POLLUTER\_FOUND} or \texttt{INCONSISTENT}. The verdict is decided from these five end states by the outcome decision (Chapter~\ref{ch7:chap:iteration2}).
+
+\textbf{Rationale.} Larman's activity diagram: rounded actions, decisions and merges as diamonds (the co-supervisor's comment), a guard on every outgoing flow, and one final node per outcome. There are no swimlanes, because every action is FlakeTrace's and no responsibility passes between participants; which module does what is Figure~\ref{ch5:fig:diagnosis-steps}. \textbf{Changed since the Mid:} decisions were hexagons with text inside and several branches had no guard; pair mode, the shuffled-order loop, the budget stop and the deletion checks are Iteration 2 work. \textbf{Trace:} \path{runner/diagnose.py} (\texttt{run\_steps}, \texttt{\_steps}, \texttt{\_pair\_steps}, \texttt{\_certify}).
+
+\begin{figure}[p]\centering
+  \includegraphics[height=0.9\textheight,width=\textwidth,keepaspectratio]{figures/final/search_activity}
+  \caption{Activity diagram of the search}\label{ch5:fig:search-activity}
+\end{figure}
+
+\subsection{Deployment}
+Figure~\ref{ch5:fig:deployment} shows where FlakeTrace runs. On the developer's machine, a web browser talks HTTP to the Vite development server, which serves the web UI and passes \texttt{/api} to the HTTP backend on \texttt{127.0.0.1:8765}; the backend runs the command line as a subprocess, and the runner starts one fresh JVM per test order. Alternatively, the same runner runs inside the pinned container image \texttt{flaketrace:w27} (Maven 3.9.9, Temurin JDK 8, Python 3) on Docker, sharing only the bundles folder with the host. The machine pushes to the GitHub repository, and a push triggers the CI jobs on GitHub Actions.
+
+\textbf{Rationale.} Larman's deployment notation: «device» nodes for hardware, «executionEnvironment» nodes for software that hosts software, artifacts inside the nodes they run on, and communication paths labelled with their protocol. The container sits inside Docker inside the developer machine because it ran on members' laptops (W27). The native path and the container path are alternatives; the container's purpose is a pinned toolchain for reproducibility, not security (ADR-012 §5). CI runs FlakeTrace's own tests, not users' diagnoses. \textbf{Changed since the Mid:} the Mid report had no deployment diagram; the web UI, the container image and the extra CI jobs are Iteration 2 work. \textbf{Trace:} \path{ui/server.py}, \path{ui/web/vite.config.ts}, \path{ui/start.cmd}, \path{Dockerfile}, \path{.github/workflows/ci.yml}.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\textwidth]{figures/final/deployment}
+  \caption{Deployment diagram}\label{ch5:fig:deployment}
+\end{figure}
+
 Four rules keep the components honest with each other; each is enforced in code, not only in documents:
 \begin{itemize}
-  \item \textbf{Every test is reported.} A crash, timeout or skip becomes a failure with a \texttt{flaketrace.*} exception type, never a missing entry or a pass (\texttt{runner/README.md}, ``Every test is always reported'').
-  \item \textbf{Only the reference failure counts.} \texttt{FailureSignature.matches()} compares exception type and normalised stack trace and ignores the message, because the message changes between runs of the same bug (\texttt{eval/baseline.py}). A \texttt{flaketrace.*} failure never becomes the reference (\texttt{runner/search.py}).
-  \item \textbf{No evidence is not ``no dependency''.} When no edge is found, the resource fields are \texttt{null} and the outcome is \texttt{UNRESOLVED(NO\_SUPPORTED\_RESOURCE\_EVIDENCE)} (\texttt{docs/contracts/interfaces.md}).
-  \item \textbf{The runner reports counts, not verdicts.} \texttt{diagnose()} returns raw counts in \texttt{DiagnosisRuns}; only \path{eval/outcome.py} decides the outcome (\path{runner/diagnose.py}).
+  \item \textbf{Every test is reported.} A crash, timeout or skip becomes a failure with a \texttt{flaketrace.*} exception type, never a missing entry or a pass (\path{runner/README.md}).
+  \item \textbf{Only the reference failure counts.} \texttt{FailureSignature.matches()} compares the exception type and normalised stack trace and ignores the message, because the message changes between runs of the same bug (\path{eval/baseline.py}). A \texttt{flaketrace.*} failure never becomes the reference (\path{runner/search.py}).
+  \item \textbf{No evidence is not ``no dependency''.} When no resource edge is found, the resource fields are \texttt{null}, the resource level is \texttt{NONE}, and a found sequence stays \texttt{CANDIDATE} with the reason \texttt{NO\_SUPPORTED\_RESOURCE\_EVIDENCE} (ADR-010).
+  \item \textbf{The runner reports counts, not verdicts.} \texttt{diagnose()} returns run tallies and deletion checks in \texttt{DiagnosisRuns}; only \path{eval/outcome.py} decides the outcome.
 \end{itemize}
 \section{Interfaces and Dependencies}\label{ch5:sec:interfaces}
 The three packages are joined by three interfaces, all defined in \path{docs/contracts/interfaces.md}. A change to any of them needs the agreement of all three members, recorded in the pull request.
@@ -69,7 +127,7 @@ class OrderRunner(Protocol):
     def run_ordered(self, order: List[TestIdentifier])
             -> Dict[TestIdentifier, RunOutcome]: ...
 \end{lstlisting}
-The contract adds five rules, and \path{runner/order_runner.py} keeps all of them: every test in \texttt{order} runs in \emph{one} JVM in exactly that order, because shared static state only survives inside one JVM; each call uses a \emph{fresh} JVM, so calls cannot pollute each other; every test appears in the result, so a crash is reported as a failure; a failed test carries a \texttt{FailureSignature}; and the target project's source files are never written to. Three implementations use it: \texttt{OrderRunner}, \texttt{RecordingRunner} (which wraps another runner and logs every run) and Member 3's \texttt{FakeOrderRunner}, which exists only under \path{eval/tests/}.
+The contract adds five rules, and \path{runner/order_runner.py} keeps all of them: every test in \texttt{order} runs in \emph{one} JVM in exactly that order, because shared static state only survives inside one JVM; each call uses a \emph{fresh} JVM, so calls cannot pollute each other; every test appears in the result, so a crash is reported as a failure; a failed test carries a \texttt{FailureSignature}; and the target project's source files are not written to (checked by hashing around a diagnosis, Section~\ref{ch3:sec:deviations}). Four implementations use it: \texttt{OrderRunner}; \texttt{RecordingRunner}, which wraps another runner and logs every run; \texttt{BudgetedRunner}, which wraps another runner and counts every test-method invocation against the budget (ADR-014); and Member 3's \texttt{FakeOrderRunner}, which exists only under \path{eval/tests/}.
 
 Inside \texttt{OrderRunner}, Python talks to the JVM through a small text protocol: \texttt{java FtHarness <result-file>} reads one \texttt{Class\#method} per line on standard input and writes one line per test, \texttt{index}, test, \texttt{PASS|FAIL|SKIP}, exception class, message and stack frames, separated by tabs (\path{runner/README.md}, ``Harness protocol''). The classpath is passed in the \texttt{CLASSPATH} variable, which avoids the Windows command-line length limit.
 
@@ -99,20 +157,22 @@ Field & Produced by & Meaning\\
 \texttt{reproduction}, \texttt{victim\_alone} & M3 from M2's counts & Successes out of $n$ with the Wilson interval\\
 \texttt{shared\_resource}, \texttt{polluter\_write\_location}, \texttt{victim\_read\_location} & M1 & Resource and bytecode offsets; \texttt{null} when no edge is found\\
 \texttt{failure\_signature}, \texttt{source\_integrity}, \texttt{execution\_record\_reference} & M2 & Reference failure, SHA-256 check, path of the run log\\
-\texttt{outcome}, \texttt{unresolved\_reason} & M3 & \texttt{VERIFIED}, \texttt{CANDIDATE} or \texttt{UNRESOLVED} with a typed reason\\
+\texttt{outcome}, \texttt{unresolved\_reason}, \texttt{candidate\_reasons}, \texttt{assurance} & M3 & \texttt{VERIFIED}, \texttt{CANDIDATE} or \texttt{UNRESOLVED} with typed reasons; sequence and resource assurance kept separate (ADR-010)\\
+\texttt{deletion\_checks}, \texttt{budget}, \texttt{order\_exploration}, \texttt{reproduced\_by} & M2 & Each kept test removed and re-run (ADR-011); invocations spent per phase (ADR-014); orders tried; order or pair mode (ADR-016)\\
+\texttt{resource\_edges} & M1 & Every static-overlap edge found, not only the first\\
 \bottomrule
 \end{longtable}}
 
 \subsection{External dependencies}
 FlakeTrace needs a JDK 8 or newer (\texttt{java}, \texttt{javac}, \texttt{javap}), Maven, and Python 3; its only Python package is \texttt{jsonschema} 4.26.0 (\path{eval/requirements.txt}). The analysed project needs no added dependency: the runner uses the JUnit jar the project already declares. CI runs on Temurin JDK 8 and Python 3.11 (\path{.github/workflows/ci.yml}); the runner was also run locally on JDK 21 (\path{runner/README.md}). Supported tests are JUnit 4 and JUnit 3; JUnit 5 is not supported.
 
-Two dependencies differ from the contract's picture. First, \path{interfaces.md} draws a straight pipeline from runner to evidence to eval, while in the code \texttt{runner/cli.py} calls all three (Figure~\ref{ch5:fig:arch}). Second, \path{eval/report.py} imports \texttt{DiagnosisRuns} from \path{runner/diagnose.py}, so \texttt{eval} depends back on \texttt{runner}: report assembly cannot be used without the runner package. The offline scripts \path{eval/tools/run_baseline_real.py} and \path{run_w9_integration.py} also import the runner, to run real experiments.
+Two dependencies differ from the contract's picture. First, \path{interfaces.md} draws a straight pipeline from runner to evidence to eval, while in the code \texttt{runner/cli.py} calls all three (Figure~\ref{ch5:fig:comp-report}). Second, \path{eval/report.py} imports \texttt{DiagnosisRuns} from \path{runner/diagnose.py}, so \texttt{eval} depends back on \texttt{runner}: report assembly cannot be used without the runner package. The offline scripts \path{eval/tools/run_baseline_real.py} and \path{run_w9_integration.py} also import the runner, to run real experiments.
 \section{Architecture Decisions and Rationale}\label{ch5:sec:adrs}
-Every design choice that affects more than one member is written as an Architecture Decision Record (ADR) in \path{docs/03-Design/decisions/}. The owner proposes it, the other two members accept it in a pull request, and only then is it implemented. Each ADR records the constraint that forced the choice, so a later reader can tell when the choice may change. Table~\ref{ch5:tab:adrs} summarises the eight ADRs of Iteration 1.
+Every design choice that affects more than one member is written as an Architecture Decision Record (ADR) in \path{docs/03-Design/decisions/}. The owner proposes it, the other two members accept it in a pull request, and only then is it implemented. Each ADR records the constraint that forced the choice, so a later reader can tell when the choice may change. Table~\ref{ch5:tab:adrs} summarises the sixteen ADRs: eight from Iteration 1 and eight from Iteration 2, which answer the Mid committee's findings.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
-\caption{Architecture decisions of Iteration 1}\label{ch5:tab:adrs}\\
+\caption{Architecture decisions of Iterations 1 and 2}\label{ch5:tab:adrs}\\
 \toprule
 ADR & Decision & Constraint that forced it & Rejected alternative\\
 \midrule
@@ -129,6 +189,14 @@ ADR & Decision & Constraint that forced it & Rejected alternative\\
 006 & Depths 1--5; pair mode starts at 2 and deepens one level only when nothing was found and a walk was cut off & On fastjson, the real cases need depth 4 (FJ-01) and 5 (FJ-02); FJ-02 at depth 5 took 26.3\,s (\path{docs/evidence-m1.md}), against about 3--6\,s at depth 2 (ADR-006) & A fixed default of 5: every pair pays the deepest cost and the most over-approximation\\
 007 & Delta debugging (\texttt{ddmin}) over the earlier tests when no single polluter exists; full order re-run first & F3 fails only when both \texttt{setFlagA} and \texttt{setFlagB} run first, so the one-by-one search found nothing & Bisection: with two polluters in different halves, neither half fails; one-at-a-time deletion: one run per earlier test\\
 008 & Accept the real failing order (\texttt{-{}-order}); if nothing reproduces, try up to 31 distinct class-first shuffled orders; always run the alone check; report \texttt{NOT\_REPRODUCED} honestly & The discovered order may not be the order CI ran, and no number of reruns proves a test reliable & Reusing Member 3's random-order baseline: it is what FlakeTrace is evaluated against, and it interleaves classes, which JUnit cannot produce\\
+009 & A web UI over the command line: the backend runs the CLI as a subprocess and never imports the diagnosis code. Accepted by M1 (approval of \pr{99}, 15 October) and M3 (WhatsApp, recorded 4 December) & One authority for every verdict; the UI must not drift from the CLI & The UI calling the Python modules directly\\
+010 & Verdict contract v2: run tallies of passed, matched, other and infrastructure outcomes; sequence assurance and resource evidence reported separately; \texttt{VERIFIED} only at a Wilson lower bound of 0.70 at 95\% with a clean alone check & FT003: the Mid build counted a different failure alone as a pass; FT005: a static edge was worded as a cause & One overall confidence number mixing sequence and resource\\
+011 & Deletion evidence: each kept test is removed and the rest re-run $m$ times; it is reported \texttt{NEEDED} only under that repeated-removal rule & FT004: ``1-minimal'' was claimed from a single \texttt{ddmin} pass & Trusting one \texttt{ddmin} result\\
+012 & Execution semantics: class-grouped lifecycle by default, as under Maven Surefire; the reset boundary stated; a disposable copy of the project by default; a pinned container for reproducibility, not security & FT006, FT021: the Mid called every \texttt{@BeforeClass} per test and claimed more isolation than it had & Calling the runner a sandbox\\
+013 & Evidence bundle: report, record, environment and replay commands in one folder; \texttt{verify} recounts the report from the record; \texttt{replay} re-runs it on a checkout & FT009: a reviewer could not check a verdict without rerunning everything & Shipping only the report\\
+014 & Budget ledger: every test-method invocation counted, a $3n$ reserve kept for verification, \texttt{BUDGET\_EXHAUSTED} when spent; candidate order by policy (\texttt{original}, \texttt{ranked}, \texttt{random}) & FT007: no bound on cost; ranking was promised but not built & A wall-clock limit only\\
+015 & Resource intervention check, accepted as a spike only & Static overlap cannot confirm a mechanism & --- (not built; first in the cut order)\\
+016 & Pair mode: when no order makes the victim fail, run \texttt{[candidate, victim]} pairs from the victim alone; \texttt{reproduced\_by} in the report & The real case FJ-03 never failed in any order we could run & Stopping at \texttt{NOT\_REPRODUCED}\\
 \bottomrule
 \end{longtable}}
 
@@ -136,7 +204,7 @@ Three of these decisions replaced parts of earlier ones, and the code follows th
 
 The budget of 31 shuffled orders comes from a published study of Python projects that gives about 31 random-order runs for 95\% confidence that a test is not order-dependent~\cite{gruber2021flaky}. That the figure carries over to JUnit is an assumption, and ADR-008 says so.
 \section{Design Evolution}\label{ch5:sec:evolution}
-Figure~\ref{ch5:fig:proposal-arch} is the block diagram we presented at the proposal defence; Figure~\ref{ch5:fig:arch} is the design as built. The components are the same, but one thing changed in how they connect. In the proposal, evidence comes \emph{before} the search: the collector fills a test--resource graph and the planner uses it to choose experiments. In Iteration 1, evidence comes \emph{after} the search: the runner finds the polluter by execution alone, and only then does \texttt{runner/cli.py} ask the extractor to explain it, once per polluter. The evidence explains a result; it does not yet guide the search. The \texttt{priority} argument of \texttt{find\_polluter} is where it will plug in once the planner exists.
+Figure~\ref{ch5:fig:proposal-arch} is the block diagram we presented at the proposal defence; Figure~\ref{ch5:fig:arch} is the design as built. The components are the same, but one thing changed in how they connect. In the proposal, evidence comes \emph{before} the search: the collector fills a test--resource graph and the planner uses it to choose experiments. In Iteration 1, evidence came \emph{after} the search: the runner found the polluter by execution alone, and only then did \texttt{runner/cli.py} ask the extractor to explain it, once per polluter. Iteration 2 added the first step back towards the proposal: with \texttt{-{}-policy ranked}, the extractor's \texttt{rank\_candidates} orders the candidates before the search, through the \texttt{priority} argument of \texttt{find\_polluter} (ADR-014). Ranking changes only the order in which candidates are tried, never the verdict; on the real case FJ-03 the extractor finds no edge, so ranking has nothing to use there.
 
 \begin{figure}[H]\centering
   \includegraphics[height=0.5\textheight]{figures/shared/proposal_block_diagram}
@@ -149,27 +217,27 @@ Table~\ref{ch5:tab:evolution} lists every block of the proposal diagram, what ex
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}}
 \caption{Design changes since the proposal}\label{ch5:tab:evolution}\\
 \toprule
-Proposal block & Now (Iteration 1) & Why & Decision\\
+Proposal block & Now (Iteration 2) & Why & Decision\\
 \midrule
 \endfirsthead
 \toprule
-Proposal block & Now (Iteration 1) & Why & Decision\\
+Proposal block & Now (Iteration 2) & Why & Decision\\
 \midrule
 \endhead
-Pinned repository, module, test, budget & \texttt{-{}-project}, \texttt{-{}-victim}, optional \texttt{-{}-order}, \texttt{-{}-n}, \texttt{-{}-shuffles}, \texttt{-{}-seed}; the project's commit and uncommitted changes are recorded, not pinned; no budget & A developer diagnoses one failing test at a time; the real failing order may come from CI & ADR-005, ADR-008\\
+Pinned repository, module, test, budget & \texttt{-{}-project}, \texttt{-{}-victim}, optional \texttt{-{}-order}, \texttt{-{}-n}, \texttt{-{}-shuffles}, \texttt{-{}-seed}; the project's commit and uncommitted changes are recorded, not pinned; \texttt{-{}-budget-invocations} and \texttt{-{}-budget-seconds} bound the cost & A developer diagnoses one failing test at a time; the real failing order may come from CI; the Mid found no bound on cost & ADR-005, 008, 014\\
 Project adapter & Test discovery by Surefire's default includes; classpath from Maven & Needed before any run & ADR-004\\
-Sandbox runner & One fresh JVM per order through a JUnitCore harness; 120\,s timeout; no container & Surefire cannot run an arbitrary method-level order; the container is not built yet & ADR-003\\
+Sandbox runner (proposal name) & The order runner: one fresh JVM per order through a JUnitCore harness, class-grouped lifecycle, 120\,s timeout, a disposable copy of the project; a pinned container image for reproducibility; no security isolation & Surefire cannot run an arbitrary method-level order; the hardened container is FYP-2, so FlakeTrace is for trusted projects only & ADR-003, 012\\
 Evidence collector (static + dynamic) & Static only: \texttt{javap} over compiled classes, depth 2 deepening to 5 & The panel asked whether code is injected; fastjson's real cases need depth 4 and 5 & ADR-001, 002, 006\\
 Outcome normaliser & Inside the runner: \texttt{FailureSignature} with a normalised stack & Signatures must match across runs and across JDK 8 and 21 & ADR-003\\
-Test--resource graph / evidence store & Not built; evidence is computed per polluter--victim pair after the polluter is found & Agreed by all three: the extractor runs per pair, after the runner has found the polluter (open question I2, \path{interfaces.md}) & ADR-006\\
-Planner $\rightarrow$ minimiser $\rightarrow$ verifier & No planner; one-by-one search, then \texttt{ddmin}, then $n = 20$ repeats with a Wilson interval & F3 needs two polluters; \texttt{ddmin} was planned for Dec--Feb and was brought forward & ADR-004, ADR-007\\
+Test--resource graph / evidence store & Not built (re-planned into Iteration 3); evidence is computed per polluter--victim pair after the polluter is found, and per candidate for ranking & Agreed by all three: the extractor runs per pair, after the runner has found the polluter (open question I2, \path{interfaces.md}) & ADR-006\\
+Planner $\rightarrow$ minimiser $\rightarrow$ verifier & A policy orders the candidates (\texttt{original}, \texttt{ranked}, \texttt{random}); one-by-one search or pair mode, then \texttt{ddmin}, then deletion checks, then $n = 20$ repeats with a Wilson interval; no adaptive planner & F3 needs two polluters; FJ-03 needed pair mode; the Mid found single-pass minimisation too weak & ADR-004, 007, 011, 014, 016\\
 \emph{(new)} Order exploration & Up to 31 class-first shuffled orders when the starting order never fails; the alone check always runs & The discovered order may not be the order that failed in CI & ADR-008\\
-Certificate generator & Schema-validated JSON report plus a console summary; \texttt{NOT\_REPRODUCED} also gets a report & A report must say what was tried, never ``the test is fine'' & ADR-005, ADR-008\\
-CLI / CI adapter & \texttt{py -m runner diagnose}; no installable command, no CI adapter & Installing needs package renaming across all three members & ADR-005\\
+Certificate generator & Schema-validated JSON report (schema v3) for every status, plus an evidence bundle that can be checked (\texttt{verify}) and re-run (\texttt{replay}) & A report must say what was tried; a reviewer must be able to check it without trusting us & ADR-005, 008, 010, 013\\
+CLI / CI adapter & \texttt{py -m runner diagnose} and \texttt{replay}; a web UI over the CLI; no installable command, no adapter for a user's CI pipeline & Installing needs package renaming across all three members & ADR-005, 009\\
 CDR (gated) & Unchanged: planned, only for \texttt{VERIFIED} reports & Depends on a trustworthy certificate first (\path{docs/07-Defense/decisions/cdr-gated-module.md}) & Defence decision\\
 \bottomrule
 \end{longtable}}
 
-Three blocks were built earlier than planned. The proposal schedule put deletion minimisation in December to February, failure signatures and repeated-run verification in January to March, and the CLI in March to May (Figure~\ref{ch3:fig:gantt}); all three exist at the Mid evaluation. Two blocks scheduled to start in Iteration 1 are not built: the container (planned August to October) and the test--resource graph (planned September to January). Chapter 3, ``Delays, Deviations and Recovery Plan'', explains these deviations.
+Three blocks were built earlier than planned: deletion minimisation, failure signatures with repeated-run verification, and the command line (Figure~\ref{ch3:fig:gantt}). Two blocks are still not built: the hardened container and the test--resource graph. Section~\ref{ch3:sec:deviations} explains these deviations.
 % Sections 5.6-5.8 are owned by M1:
 \input{chapters/chapter5_data_behaviour}
