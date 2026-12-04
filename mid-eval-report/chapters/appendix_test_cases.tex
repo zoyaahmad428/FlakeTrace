@@ -1,62 +1,70 @@
 % ===========================================================================
 % OWNER: M3 (Zarpash Nasim); M1/M2 add their test rows by PR
-% GRADED BY: Form 3 #8
-% DRAW FROM: eval/tests, runner/tests, evidence/tests, CI run links
+% GRADED BY: Form 5 testing evidence (20): inputs, expected, actual, bugs, edge cases
+% DRAW FROM: eval/reports/*.json, fixtures/od-fixture/src, eval/tests, runner/tests, evidence/tests, docs/evidence-m1/2/3.md
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Detailed Test Cases}\label{app:test-cases}
 
 \section{Detailed Per-Case Results}\label{appc:sec:percase}
-Table \ref{ch8:tab:fixture-results} in Chapter 7 gives the summary numbers for all seven cases.
-This section adds the exact assertion each victim makes and the measured counts the summary
-table does not have room for, all read directly from the committed reports in
-\texttt{eval/reports/*.json} and the fixture source under \texttt{fixtures/od-fixture/src/}.
+Table~\ref{ch8:tab:fixture-results} in Chapter~8 gives the summary for all eight fixture cases. This section adds the exact assertion each victim makes and the counts the summary has no room for, read from the committed reports in \path{eval/reports/*.json} and the fixture source under \path{fixtures/od-fixture/src/}.
 
-\begin{longtable}{p{1.6cm}p{5.4cm}p{6.9cm}}
-\caption{What each victim actually asserts, and the real measured counts}\\
+\begin{longtable}{p{1.0cm}p{5.6cm}p{7.3cm}}
+\caption{What each victim asserts, and the measured counts}\\
 \toprule
-\textbf{Case} & \textbf{Assertion} & \textbf{Measured} \\
+\textbf{Case} & \textbf{Input: the assertion} & \textbf{Actual (from the committed report)} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Case} & \textbf{Assertion} & \textbf{Measured} \\
+\textbf{Case} & \textbf{Input: the assertion} & \textbf{Actual (from the committed report)} \\
 \midrule
 \endhead
-F1 & \texttt{assertEquals(0, Config.mode)} --- fails when the polluter has set it to 1 & 20/20
-  reproduced (Wilson 0.84--1.00), 0/20 alone; original order 3 tests, minimised to 2 \\
-F2 & \texttt{assertFalse(FeatureFlags.\allowbreak{}isTurboEnabled())} --- the helper reads
-  \texttt{odfixture.turbo} internally, not the test method itself & 20/20 reproduced (Wilson
-  0.84--1.00), 0/20 alone; original order 6 tests, minimised to 2 \\
-F3 & \texttt{assertFalse(Toggles.flagA \&\&\allowbreak{} Toggles.flagB)} --- true only once \emph{both}
-  polluters have run & 20/20 reproduced (Wilson 0.84--1.00), 0/20 alone; original order 15
-  tests, minimised to 3 (both polluters + victim) \\
-F4 & \texttt{assertFalse(LateFlag.isSet)} --- the polluter class \texttt{ZzzLatePolluterTest}
-  sorts after the victim alphabetically, so the natural order never triggers it & 20/20
-  reproduced via shuffle seed 1 (Wilson 0.84--1.00), 0/20 alone; original order 3 tests,
-  minimised to 2 \\
-N1 & \texttt{assertEquals(2, 1)} --- unconditionally false & 20/20 alone-failures (deterministic
-  by construction) \\
-N2 & A random boolean (\texttt{new Random().nextBoolean()}) gates the assertion --- intermittent
-  by design, independent of order & 9/20 (45\%) alone-failures in the committed report
-  (\texttt{eval/reports/n2.json}); the exact count varies run to run by design. A separate,
-  earlier verification run on Linux/JDK8 measured 10/20 (50\%) during the mechanism fix itself
-  (Chapter 7's defects table) --- a different run, not this one, cited here only to say the fix
-  is balanced on both platforms rather than one \\
-N3 & Checks an environment variable (\texttt{FLAKETRACE\_N3\_NEVER\_SET}) nothing in this
-  project's toolchain ever sets & 0/20 in the discovered order, 0/20 across 31 shuffled orders,
-  0/20 alone --- never fails under FlakeTrace's control \\
+F1 & \texttt{assertEquals(0, Config.mode)}; fails once the polluter has set it to 1 & 20/20 reproduced (Wilson 0.84--1.00), 0/20 alone; order of 3 tests reduced to 2 \\
+F2 & \texttt{assertFalse(FeatureFlags.\allowbreak{}isTurboEnabled())}; the helper reads \texttt{odfixture.turbo}, not the test method & 20/20 reproduced, 0/20 alone; order of 8 reduced to 2 \\
+F3 & \texttt{assertFalse(Toggles.flagA \&\&\allowbreak{} Toggles.flagB)}; true only once both polluters have run & 20/20 reproduced, 0/20 alone; order of 17 reduced to 3 (both polluters and the victim); both kept tests \texttt{NEEDED} \\
+F4 & \texttt{assertFalse(LateFlag.isSet)}; the polluter class sorts after the victim, so the discovered order never fails & Reproduced through shuffle seed 6, after 7 shuffled orders; 20/20 reproduced, 0/20 alone; order of 14 reduced to 2 \\
+N1 & \texttt{assertEquals(2, 1)}; always false & 20/20 alone failures with the same failure; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
+N2 & A random boolean (\texttt{new Random().nextBoolean()}) gates the assertion; intermittent by design & 6/20 alone failures in the committed report; the count varies from run to run by design; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
+N3 & Checks an environment variable (\texttt{FLAKETRACE\_N3\_NEVER\_SET}) that nothing in the toolchain sets & 0/20 in the discovered order, nothing across 31 shuffled orders, 0/20 alone; \texttt{UNRESOLVED (NOT\_REPRODUCED)} \\
+N4 & \texttt{assertEquals(2, DualFailureState.state)}; fails one way after its polluter and another way alone & 20/20 reproduced after the polluter; alone, 20/20 failed with a \emph{different} failure (counted as ``other''); \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE\_DIFFERENTLY)}, the FT003 case \\
 \bottomrule
 \end{longtable}
 
+\section{Iteration 2 Test Cases}\label{appc:sec:it2}
+The tests added in Iteration~2 for the Mid findings, each seen failing on the unfixed code before the fix (dates and failing output in the named evidence logs).
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}}
+\caption{Iteration 2 test cases: input, expected and actual}\label{appc:tab:it2}\\
+\toprule
+Test (file) & Input & Expected & Actual\\
+\midrule
+\endfirsthead
+\toprule
+Test (file) & Input & Expected & Actual\\
+\midrule
+\endhead
+\texttt{TestDecisionTableRows} (\path{eval/tests/test_outcome.py}) & Every row of the ADR-010 decision table, including a victim that fails alone differently & The row's outcome and reason & Passes (M3, W19)\\
+\texttt{TestTallies} (\path{runner/tests/test_diagnose.py}) & Scripted runs with passes, matches, other failures and crashes & Four separate counts per phase & 7 errors, 1 failure before; passes after (M2)\\
+\texttt{TestDeletionChecks}, \texttt{test\_deletion.py} & A kept test whose removal does or does not stop the failure & \texttt{NEEDED}, \texttt{NOT\_NEEDED}, \texttt{INCONCLUSIVE}, \texttt{NOT\_RUN} at the right counts (19 matched of 20 $\to$ \texttt{NOT\_NEEDED}; 18 $\to$ \texttt{INCONCLUSIVE}) & Failed before; passes after (M2)\\
+\texttt{TestDeletionChecksW20} (\path{eval/tests/test_report.py}) & Runner deletion checks in a report & The report's deletion fields and assurance & Passes (M3)\\
+\texttt{test\_inconsistent\_gives\_a\_real\_report\_not\_unhandled} (\path{eval/tests/test_report.py}) & An inconsistent search & \texttt{UNRESOLVED (INCONSISTENT\_OUTCOMES)}, exit 0 & Passes; exercised by M1\\
+\texttt{ResourceEdgesTest}, \texttt{Ft005ControlsTest} (\path{evidence/tests/test_extract.py}) & A two-edge pair; the two FT005 control projects & Every edge listed; one edge for control 1, two for control 2 & 3 errors before; passes after (M1)\\
+\texttt{TestResetControl} (\path{runner/tests/test_order_runner.py}) & A writer test, then reader tests in new JVMs & Static field and property reset; temp-folder and working-directory files not reset & Error before; passes after (M2), re-run by M3\\
+\texttt{TestBudget}, \path{runner/tests/test_budget.py} & A diagnosis under a small limit & \texttt{BUDGET\_EXHAUSTED}, the next run not started, the reserve kept & Failed before; passes after (M2)\\
+\texttt{TestFindPair}, \texttt{TestPairMode} (\path{runner/tests/}) & A victim no order makes fail & A pair adopted only after failing twice; nothing blamed otherwise & Failed before; passes after (M2)\\
+\texttt{test\_changing\_one\_byte\_of\_the\_record\_breaks\_the\_checksum}, \texttt{test\_deleting\_one\_alone\_line\ldots} (\path{eval/tests/test_bundle.py}) & A tampered bundle & Rejected by the checksum or by the recount & Passes (M3)\\
+\texttt{test\_not\_reproduced\_shape\_with\_shuffles\_tried\_too} (\path{eval/tests/test_bundle.py}) & N3's real bundle shape & The recount agrees with the report & Failed before; passes after (M3, 21 Nov)\\
+\path{eval/tests/test_committed_bundles.py} & Every committed bundle & \texttt{verify} OK for each & Passes in CI (29 bundles)\\
+\path{scripts/test_json_to_tex.py} & The eight reports; a report changed to \texttt{CANDIDATE} & A row per case; the reasons shown & 2 failures before; passes after (4 Dec)\\
+\bottomrule
+\end{longtable}}
+
 \section{CI Run Evidence}\label{appc:sec:ci}
-Chapter 7 cites the real CI run confirming all tests pass: CI run \texttt{38155613996} (4 jobs,
-\texttt{.github/workflows/ci.yml}) and Report run \texttt{38155613976} (1 job,
-\texttt{.github/workflows/report.yml}), both on \texttt{main} commit \texttt{0fbad3e}. Table
-\ref{appc:tab:ci} gives each job's real start/end time, fetched from the GitHub Actions API, not
-estimated.
+At the Mid, the cited CI run was \texttt{38155613996} (four jobs, \path{.github/workflows/ci.yml}) with report run \texttt{38155613976}, both on \texttt{main} commit \texttt{0fbad3e}; Table~\ref{appc:tab:ci} gives each job's start and end, fetched from the GitHub Actions API (UTC, 11 October 2026). Since then CI has five jobs plus the report build (Table~\ref{ch8:tab:ci}), and every pull request must pass them before it merges.
 
 \begin{table}[H]\centering
-\caption{Job timing for the cited CI run}\label{appc:tab:ci}
+\caption{Job timing for the CI run cited at the Mid}\label{appc:tab:ci}
 \begin{tabular}{p{2.6cm}p{2.2cm}p{2.2cm}p{2.0cm}}
 \toprule
 \textbf{Job} & \textbf{Started} & \textbf{Completed} & \textbf{Duration} \\
@@ -70,33 +78,21 @@ estimated.
 \end{tabular}
 \end{table}
 
-\noindent All five concluded \texttt{success} (UTC timestamps, 11 October 2026). The
-\texttt{runner} job is the slowest, consistent with it being the only job running 144 tests
-against real JVMs rather than a Python-only or static-analysis workload.
-
 \section{Baseline Run Detail}\label{appc:sec:baseline}
-Chapter 4's Acceptance Criteria (Table \ref{ch4:tab:acceptance}) and claim B11 cite the random-
-order baseline's headline result; Table \ref{appc:tab:baseline} gives the real per-trial counts
-behind it, from \texttt{eval/reports/baseline\_results.json}
-(\texttt{eval/tools/run\_baseline\_real.py}, native JDK 24, 4 independent trials per case, base
-seeds 0/100/200/300, \texttt{max\_runs=50}).
+Chapter~4's acceptance criteria (Table~\ref{ch4:tab:acceptance}) cite the random-order baseline; Table~\ref{appc:tab:baseline} gives its per-trial counts from \path{eval/reports/baseline_results.json} (\path{eval/tools/run_baseline_real.py}, JDK 24, four trials per case, base seeds 0/100/200/300, at most 50 runs per trial). It was run on F1--F4 only; the five idoft cases in the benchmark manifest were never run.
 
 \begin{table}[H]\centering
 \caption{Random-order baseline: shuffles needed to find the bug, per trial}\label{appc:tab:baseline}
-\begin{tabular}{p{1.2cm}p{2.0cm}p{6.5cm}}
+\begin{tabular}{p{1.2cm}p{4.4cm}p{6.5cm}}
 \toprule
 \textbf{Case} & \textbf{Pool size} & \textbf{Shuffles to find it (seeds 0/100/200/300)} \\
 \midrule
 F1 & 6 (1 polluter) & 1, 1, 3, 2 \\
 F2 & 6 (1 polluter) & 1, 1, 3, 2 \\
 F3 & 7 (2 polluters, both required) & 1, 2, 3, 1 \\
-F4 & 6 (1 polluter, order-needs-reshuffle) & 1, 1, 3, 2 \\
+F4 & 6 (1 polluter, order needs reshuffling) & 1, 1, 3, 2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\noindent Found the bug in all 16 trials (4 cases $\times$ 4 seeds). F1, F2 and F4's trials are
-byte-for-byte identical because their candidate pools are the same shape (6 single-method
-classes) --- the shuffle only depends on pool structure, not test identity, so identical shapes
-reliably produce identical sequences for the same seed. F3's different shape (7 classes, two
-required polluters) gives a different but similarly small result.
+\noindent The bug was found in all 16 trials. F1, F2 and F4 give identical sequences because their candidate pools have the same shape, and the shuffle depends only on the pool's structure.
