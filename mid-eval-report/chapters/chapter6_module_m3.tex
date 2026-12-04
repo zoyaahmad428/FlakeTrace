@@ -51,7 +51,7 @@ on purpose, because panels respect ``that is our acceptance policy, frozen on [d
 punish blurring it with a published finding.
 
 \subsubsection{The outcome decision table}
-\texttt{decide()} implements the table in Figure~\ref{ch5:fig:outcome}, evaluated top to bottom,
+At the Mid, \texttt{decide()} implemented this table (its Iteration~2 version, the verdict contract of ADR-010, is in Section~\ref{ch7:sec:m3}), evaluated top to bottom,
 first match wins: source integrity, then whether the victim fails alone, then whether the
 sequence reproduces at all (split further into clean/infrastructure-failure/signature-mismatch
 sub-cases added by ADR-008), then whether a resource edge exists, then the Wilson threshold.
@@ -66,9 +66,10 @@ reaching the threshold check at all).
 dict, then \texttt{validate\_report} checks it against the schema before \texttt{runner/cli.py}
 saves it --- an invalid report is never written. Three of \texttt{DiagnosisRuns}'s four statuses
 are handled (\texttt{POLLUTER\_FOUND}, \texttt{VICTIM\_FAILS\_ALONE}, \texttt{NOT\_REPRODUCED});
-\texttt{NO\_SINGLE\_POLLUTER} is deliberately not, since the schema has no
-\texttt{unresolved\_reason} for it yet (\texttt{UnhandledStatus}, exit code 3 from Member 2's
-CLI) --- a real, open question, not an oversight.
+\texttt{NO\_SINGLE\_POLLUTER} was deliberately not, since the schema had no
+\texttt{unresolved\_reason} for it (\texttt{UnhandledStatus}, exit code 3 from Member 2's
+CLI). Iteration~2 gave an inconsistent search its own typed report (FT010,
+Section~\ref{ch7:sec:m3}), and exit code 3 is now only a guard.
 
 \subsubsection{The fixture suite}
 \path{fixtures/od-fixture} has seven real cases, their expected outcomes written to
