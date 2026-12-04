@@ -1,10 +1,11 @@
 % ===========================================================================
-% OWNER: JOINT, written LAST (M2 assembles, all three approve)
-% GRADED BY: Form 3 #1-#3
-% DRAW FROM: finished chapters 1-10 only
-% NOTE: 150-200 words: problem, method, key results (real numbers from ch8), conclusion
+% OWNER: JOINT, written LAST (M2 assembles, all three approve; M1 checks every number)
+% GRADED BY: Form 5; FT019 / W41c: 50-125 words, 3-5 sentences, its own page (supervisor, 1 Dec 2026)
+% DRAW FROM: finished chapters only. Structure: context, objective, methods, results, conclusion (one sentence each)
+% Numbers: 8 fixture cases (Table 8.x, eval/reports); FJ-03 798 invocations, CANDIDATE (Section 7.x, docs/evidence-m2.md 22 Nov)
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-When a Java test passes on its own but fails after other tests, developers can see the instability but have no bounded, checkable way to find which earlier test caused it and why. FlakeTrace is a self-hosted command-line tool that diagnoses one such order-dependent failure in a Maven project. It reproduces the failure, checks the failing test alone, finds the responsible tests through controlled reruns and delta debugging, repeats the reduced order twenty times with a 95\% Wilson interval, and names the shared static field or system property with the exact bytecode locations where it is written and read, without changing the project. When the evidence is insufficient it refuses with a typed reason instead of guessing. Iteration 1 implements this path in one command. On a seeded fixture, all four order-dependent cases were verified, reproducing 20 of 20 times and never alone, and all three negative controls ended unresolved with a typed reason. The evidence extractor has also been run on one real project, fastjson. Iteration 2 and FYP-2 add candidate ranking, an execution budget, runtime evidence, a container and evaluation against published baselines on real projects.
+When a Java test passes alone but fails after other tests, developers have no bounded, checkable way to find which earlier tests cause it. FlakeTrace diagnoses one such order-dependent failure in a Maven project and returns either checkable evidence or a typed refusal. It reruns test orders in fresh JVMs, shrinks and re-checks the failing sequence, verifies it with Wilson intervals within a budget, and reads shared static state from bytecode. On eight pre-registered fixture cases, all four order-dependent cases were \texttt{VERIFIED} and all four controls abstained; on a real fastjson case, given only the target test, it constructed a reproducing pair, reported as \texttt{CANDIDATE} without static evidence. Bounded verdicts with honest refusals are feasible; confirming mechanisms and comparing against published tools remain for FYP-2.
+\clearpage
