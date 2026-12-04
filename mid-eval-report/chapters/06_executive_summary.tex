@@ -1,66 +1,24 @@
 % ===========================================================================
 % OWNER: JOINT, written LAST (M2 assembles, all three approve)
-% GRADED BY: Form 3 #1-#3
-% DRAW FROM: finished chapters; docs/00-Meta/project-one-pager.md
+% GRADED BY: Form 5
+% DRAW FROM: finished chapters only - every claim below is in Chapters 1-10
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter*{Executive Summary}
 \addcontentsline{toc}{chapter}{Executive Summary}
 \markboth{\MakeUppercase{Executive Summary}}{\MakeUppercase{Executive Summary}}
-\paragraph{The project.} FlakeTrace (F26-214) is a self-hosted command-line tool for one of the
-most common kinds of flaky test in Java: a test that passes on its own but fails after certain
-other tests have run, because they left shared state behind. Given a Maven project and the failing
-test, FlakeTrace returns either a result anyone can check, naming which tests cause the failure,
-through which shared state, at which code locations and how reliably, or a clear refusal with a
-typed reason. It never changes the project it analyses.
+\paragraph{The project.} FlakeTrace (F26-214) is a self-hosted tool for one of the most common kinds of flaky test in Java: a test that passes on its own but fails after certain other tests have run, because they left shared state behind. Given a Maven project and the failing test, FlakeTrace returns either a result anyone can check and replay, naming which tests the failure depends on, through which shared state, at which code locations, how reliably and at what cost, or a typed refusal saying why it cannot conclude.
 
-\paragraph{Motivation.} Order dependence accounts for half of the flaky tests in the iDFlakies
-study (Section~\ref{ch1:sec:context}). The three practitioners interviewed all find the culprit by
-hand, rerunning smaller and smaller groups of earlier tests, which takes from 15~minutes to a full
-working day per incident. Two of them said a tool that guesses is worse than one that says it does
-not know. The project is application-driven (Stream~B): it started from this workflow problem, not
-from a paper.
+\paragraph{Motivation.} Order dependence accounts for about half of the flaky tests in the iDFlakies study (Section~\ref{ch1:sec:context}). The practitioners interviewed find the responsible test by hand, which takes from 15 minutes to a full working day per incident, and two of them said a tool that guesses is worse than one that says it does not know.
 
-\paragraph{Scope.} The approved scope, narrowed after the proof of concept and the proposal
-defence, is set out in Table~\ref{ch1:tab:scope}: what Iteration~1 has built, what is committed but
-not yet built, what is gated (Certificate-Driven Remediation, JUnit~5, Gradle) and what is excluded
-(general flaky-test detection, other languages, automatic repair, claims of definitive causality).
-Iteration~1 targets Maven projects with JUnit~4 and JUnit~3 tests, and static fields and system
-properties as shared resources.
+\paragraph{Scope.} The approved scope (Table~\ref{ch1:tab:scope}) covers Maven projects with JUnit~4 and JUnit~3 tests, and static fields and system properties as shared resources, for trusted projects. The supervisor confirmed this resource boundary on 1 December 2026; the file system, runtime evidence and the hardened container are planned for FYP-2.
 
-\paragraph{Research findings.} Every part of the diagnosis has been solved separately: delta
-debugging reduces failing orders, RankF ranks likely polluters, and Takuan and PolDet explain
-shared state. What no reviewed system does is combine controlled reruns, a reproduction rate with a
-statistical interval, code-level evidence and a typed refusal for one failure
-(Section~\ref{ch2:sec:gaps}). The literature also set the design's rules: valid shuffled orders,
-1-minimal results, Wilson intervals, and never treating shared state alone as proof
-(Table~\ref{ch2:tab:decisions}). The proof of concept failed three of its five pre-registered gates
-in August and led the team to narrow the resource scope; a later pre-registered run under the
-corrected scope passed all five, on held-out cases from one project.
+\paragraph{Research findings.} Each part of the diagnosis has been solved on its own: delta debugging reduces failing orders, RankF ranks likely polluters, and Takuan and PolDet explain shared state. No reviewed system combines controlled reruns, a reproduction rate with a statistical interval, code-level evidence and a typed refusal for one failure (Section~\ref{ch2:sec:gaps}).
 
-\paragraph{Current implementation.} The three members' modules (search and verification,
-resource evidence, evaluation) meet only through written contracts and one report schema
-(Chapter~5). One command, \texttt{py -m runner diagnose}, runs the whole path: reproduction in the
-given, discovered or shuffled order; the victim-alone check; polluter search, with delta debugging
-when several tests are needed; 20 repeated runs with a Wilson interval; static bytecode evidence
-with auto-deepening; and the outcome decision, producing a schema-validated report and a record of
-every run (Chapter~6).
+\paragraph{What was built.} \emph{Iteration~1}, to the Mid, built one command, \texttt{py -m runner diagnose}, that takes a failing test through reproduction, the victim-alone check, polluter search, minimisation, repeated verification, static bytecode evidence and the outcome decision to a schema-validated report (Chapter~6). \emph{Iteration~2} answered the Mid committee's findings (Chapter~7): run tallies and a verdict contract that keeps sequence and resource evidence apart; a deletion check of every kept test under repetition; class-grouped execution and a measured reset boundary; a disposable copy of the project; evidence bundles that a reviewer can recount and replay; an invocation budget; ranked and random search policies; pair mode for a failure no order reproduces; a web UI over the command line; and a pinned container for reproducibility. The design is drawn in Larman's notation and every figure traces to code (Chapter~5).
 
-\paragraph{Validation status.} On the team's seeded fixture, whose ground truth was written before
-any run, the four order-dependent cases are \texttt{VERIFIED}, each reproducing 20 of 20 times and
-never alone, with the correct polluters and resource; the three negative controls end
-\texttt{UNRESOLVED} with a typed reason (Table~\ref{ch8:tab:fixture-results}). 268 tests run in CI
-on every pull request. These are hand-made cases built to have known answers; the evidence
-extractor has also run on one real project, fastjson, and user acceptance testing has not yet been
-run.
+\paragraph{Validation.} On the eight fixture cases, whose expected outcomes were registered before any run, the four order-dependent cases are \texttt{VERIFIED} and the four negative controls end \texttt{UNRESOLVED} with a typed reason (Table~\ref{ch8:tab:fixture-results}). Each Mid finding's regression test failed before its fix and passes after it, and every committed evidence bundle verifies in CI (Chapter~8). On the real fastjson case FJ-03, order mode never reproduced the failure; given only the target test, pair mode constructed a reproducing pair after 798 test-method invocations, reported as \texttt{CANDIDATE} because no static evidence supports it (Section~\ref{ch8:sec:realcase}). Each member reproduced others' work on their own machine.
 
-\paragraph{Risks.} Real-project evidence comes from one project, a library that favours static
-analysis; the overhead of runtime evidence has no measured value yet; published baselines have not
-been run; diagnosis does not yet run inside a container; and none of the interviewed practitioners
-uses Java (Sections~\ref{ch2:sec:challenges} and~\ref{ch1:sec:constraints}).
+\paragraph{What the evidence does not show.} A static overlap is a possible mechanism, not a confirmed one, and \texttt{VERIFIED} is not causal proof. The results come from one fixture we wrote and one real case; no published tool has been run on the same cases; the practitioner check moved to Iteration~3; and FlakeTrace gives no security isolation (Section~\ref{ch9:sec:limitations}).
 
-\paragraph{Remaining work.} Iteration~2, before the FYP-1 Final evaluation, runs one real benchmark
-project end to end, ranks candidates using the evidence module, makes a first container deployment
-and adds runtime evidence where static evidence is not enough. Later iterations add the execution
-budget, and FYP-2 adds filesystem evidence and the held-out evaluation against published
-baselines (Section~\ref{ch3:sec:it2} and the Remaining FYP Plan).
+\paragraph{Remaining work.} FYP-2 adds the hardened container and threat model, the file-system family, runtime evidence and the resource intervention check, the adaptive policy, the resource graph and certificate path, a second real project with a held-out evaluation against published tools, the practitioner check, and the clean-machine install (the chapter ``Remaining FYP Plan'').
