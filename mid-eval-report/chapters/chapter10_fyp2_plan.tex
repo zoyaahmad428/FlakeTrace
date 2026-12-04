@@ -1,171 +1,104 @@
 % ===========================================================================
-% OWNER: JOINT - lead M3 (Zarpash Nasim); each member adds their module's remaining work by PR
-% GRADED BY: Form 3 #3 (feasibility), Form 2 #2
-% DRAW FROM: docs/00-Meta/roadmap.md, docs/08-MidEval/iteration-plan.md, docs/05-Testing/evaluation-plan.md, docs/07-Defense/decisions/cdr-gated-module.md
+% OWNER: JOINT - lead M3 (Zarpash Nasim); M1 and M2 review it in the PR
+% GRADED BY: Form 5 R&D continuation and FYP-2 evaluation plan (10)
+% DRAW FROM: docs/10-Final1/iteration-2-plan.md ("After the Final"), docs/05-Testing/evaluation-plan.md,
+%            docs/05-Testing/real-case-protocol.md, docs/02-Requirements/scope-boundary.md, the Pending rows of
+%            Appendix B, figures/final/gantt.png, docs/07-Defense/decisions/cdr-gated-module.md
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Remaining FYP Plan}
 
 \section{Remaining Scope}
-Scope was baselined at the proposal and has not been reopened; what remains is what was already
-committed but not yet built, plus two explicitly gated tiers (\path{docs/02-Requirements/
-scope-boundary.md}). \textbf{Committed, not yet built:} the filesystem resource-event family
-(static fields and system properties are built; filesystem is not); the cost-aware adaptive
-search policy and, in fact, \textbf{any ranking at all} --- \texttt{find\_polluter} accepts a
-\texttt{priority} list but the CLI never passes one, so Iteration 1 searches one-by-one in
-whatever order discovery or \texttt{--order} gives it, not a ranked order; rootless container
-sandboxing and the rest of the
-security posture (Chapter 4's Table~\ref{ch4:tab:fr} and Appendix B's Table~\ref{appb:tab:security}
-list exactly what is and is not built today); the test--resource graph beyond pairwise
-edges; and NFR-2's clean-machine deployment check by a third party. \textbf{Gated, conditional
-on the committed core:} Certificate-Driven Remediation (CDR) --- enabled only after the
-committed core reaches its Final-1 exit criteria and ranking/explanation quality clears an
-acceptance threshold on the development benchmark (\path{docs/07-Defense/decisions/
-cdr-gated-module.md}) --- and the other optional tier (JUnit 5, Gradle, GitHub Checks,
-issue-tracker export, a history dashboard, database/network resource adapters), each gated the
-same way. If the team is behind at Final-1, the recorded cut order is CDR first, then
-filesystem evidence (reduced to an opaque event), then the adaptive policy (ranked one-by-one
-stays default --- \path{docs/02-Requirements/scope-boundary.md}); \textbf{the committed core
-end-to-end path is cut last, because it is the project.}
+Scope was set at the proposal and has not been reopened; the supervisor confirmed the resource boundary on 1 December 2026 (A10). What remains is everything committed but not built: the \emph{Pending, FYP-2} rows of the traceability table (Appendix~\ref{app:requirements}) and the planned rows of the schedule (Figure~\ref{ch3:fig:gantt}). Iteration~2 built several items this chapter listed at the Mid: ranked and random search policies, a budget, evidence bundles with \texttt{verify} and \texttt{replay}, the replay commands, a report for an inconsistent search, class-grouped execution, and a pinned container for reproducibility. They are no longer remaining work.
+
+\textbf{Gated, conditional on the committed core:} Certificate-Driven Remediation (CDR), enabled only after the committed core meets its exit criteria and ranking and explanation quality clear an acceptance threshold (\path{docs/07-Defense/decisions/cdr-gated-module.md}), and the other optional tier (JUnit 5, Gradle, GitHub Checks, a history dashboard, database and network resources), each gated the same way. If the team falls behind, the recorded cut order is CDR first, then the file-system family (reduced to an opaque event), then the adaptive policy; the committed end-to-end path is cut last, because it is the project (\path{docs/02-Requirements/scope-boundary.md}).
 
 \section{Remaining Modules and Features}
-\textbf{Evaluation (M3, confident --- this is my own module).} Integrate at least one published
-baseline (iFixFlakies minimiser, or RankFO) so claim B11 can move from ``partially'' to
-measured; run the ablations already designed but not executed (resource-only, order-only,
-static-only, no-cost-term, no-verification-reserve, the depth-sweep reporting both rank and
-overlap-set size); build the held-out evaluation split (development / validation / untouched
-projects, never split randomly by test); run the five user-acceptance tasks with the named
-participant (SH1) and a substitute plan for the other two.
+Table~\ref{ch10:tab:remaining} lists every planned item with its owner and iteration. Each is \emph{Pending} in Appendix~\ref{app:requirements} and planned in Figure~\ref{ch3:fig:gantt}; none is drawn in a design figure.
 
-\textbf{Resource evidence (M1).} Iteration~1 extracts static-field and system-property evidence
-for each polluter after the search has found it (Section~\ref{ch6:sec:m1}). What remains:
-\begin{itemize}
-\item \textbf{Evidence before the search.} To let Member~2 try evidence-backed candidates first
-  (FR-4), the module must analyse every earlier test against the victim before the search, not
-  only the polluters after it. On fastjson FJ-02 this took 148.3~s for all 722 candidates at
-  depth~2 (\path{docs/evidence-m1.md}).
-\item \textbf{The depth matrix at real scale}: depth used, false edges and time per pair on the
-  benchmark projects, not only on two fastjson cases.
-\item \textbf{Runtime evidence} as the fallback where static analysis cannot explain a case: an
-  agent run on a temporary copy, only for the already reduced order (ADR-001).
-\item \textbf{Filesystem paths} as the third resource family, with paths canonicalised so the
-  same file is one resource, as the team's resource-family decision requires
-  (\path{resource-family-boundaries.md} in \path{docs/07-Defense/decisions/}).
-\item \textbf{The test--resource graph} beyond single polluter--victim pairs, and an explanation
-  that can show more than the first edge when one test writes several fields, as with fastjson's
-  time zone and locale.
-\end{itemize}
-
-\textbf{Search, verification and CLI (M2).} Iteration 1's polluter search runs in the original
-order with no ranking: \texttt{find\_polluter} accepts a \texttt{priority} list, but the command
-never passes one. What remains: ranking through that hook, trying Member 1's evidence-backed
-candidates first (FR-4), and then the cost-aware adaptive policy (\path{docs/00-Meta/roadmap.md},
-Iteration 2); the container sandbox, rootless with the network disabled, resource limits,
-verified cleanup and budgets beyond the 120\,s timeout (\path{docs/02-Requirements/
-non-functional.md}); a human-readable certificate with the replay command, which closes the FR-6
-gap recorded in Table~\ref{ch4:tab:fr}; a report for \texttt{NO\_SINGLE\_POLLUTER}, which needs a new schema reason
-agreed with Member 3; running each test class's methods in one JUnit request, so
-\texttt{@BeforeClass} runs once per class as under Surefire; and an installable
-\texttt{flaketrace} command, which needs the packages renamed and the harness shipped as package
-data (ADR-005), followed by the NFR-2 clean-install check.
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\caption{Planned work for FYP-2}\label{ch10:tab:remaining}\\
+\toprule
+Item & Owner & Iteration & Done when\\
+\midrule
+\endfirsthead
+\toprule
+Item & Owner & Iteration & Done when\\
+\midrule
+\endhead
+Hardened container (rootless, network off during tests, resource limits, verified cleanup) & M2, M3 & 3 & The security table's rows (Table~\ref{appb:tab:security}) pass adversarial tests\\
+Threat model & All & 3 & Written from the security requirements before the container is built, since it defines what the container must stop\\
+File-system resource family, paths canonicalised & M1 & 3 & A file-system fixture case reaches a static overlap with the right path\\
+Runtime evidence and the resource intervention check (ADR-015) & M1, M2 & 3 & On a reduced sequence, changing the shared resource changes the outcome; the mechanism field moves beyond \texttt{NOT\_ASSESSED} only then\\
+Cost-aware adaptive search policy & M2 & 3 & Evaluated against \texttt{original}, \texttt{ranked} and \texttt{random} under the same budget\\
+Resource normalisation and the test--resource graph & M1 & 3 & Edges beyond single polluter--victim pairs, used by the search\\
+Certificate evidence path and coverage & M1 & 3 & Each certificate names what was and was not covered\\
+Repair verification (gated, CDR) & M3 & 3--4 & Only if CDR's gates are met\\
+Non-perturbation and regression verification & M3, M2 & 3 & An instrumented run shown not to change the outcome; a fixed test shown to stay fixed\\
+Practitioner workflow check (W32, FT018) & M1 & 3 & A dated, consented session record (moved to Iteration~3, accepted by the supervisor 1 Dec)\\
+Ablations and published comparators (iFixFlakies, RankF) & M3 & 3 & Run on the same cases and budget as FlakeTrace\\
+A second real project and the held-out evaluation set & M3, all & 3--4 & Results frozen on projects never used for development\\
+End-to-end integration and user acceptance & All & 4 & The five acceptance tasks run with participants; an accept or reject decision recorded\\
+Clean-machine deployment (NFR-2), installable command & M2 & 4 & A third party installs on clean Linux from the documentation and replays a frozen case\\
+\bottomrule
+\end{longtable}}
 
 \section{Remaining Iterations}
-Table~\ref{ch10:tab:iterations} maps the roadmap's own iteration plan
-(\path{docs/00-Meta/roadmap.md}) to what each iteration must produce as exit evidence, not just
-what work happens --- the roadmap itself insists a timeline answer is about evidence at each
-gate, not a list of activities.
+Table~\ref{ch10:tab:iterations} gives what each remaining iteration must produce as evidence, not only what work happens in it.
 
-\begin{table}[H]\centering
+\begin{table}[H]\centering\small
 \caption{Remaining iterations and their exit evidence}\label{ch10:tab:iterations}
-\begin{tabular}{p{1.6cm}p{2.2cm}p{9.3cm}}
+\begin{tabular}{p{1.6cm}p{2.0cm}p{9.5cm}}
 \toprule
-\textbf{Iteration} & \textbf{Months} & \textbf{Exit evidence (not activities)} \\
+\textbf{Iteration} & \textbf{Months} & \textbf{Exit evidence} \\
 \midrule
-2 & Nov -- Jan & Resource normalisation and the full graph; dynamic collection if static proves
-  insufficient; the adaptive policy and ablation harness; deletion minimisation (already landed
-  early, W10/ADR-007) \\
-3 & Feb -- Apr & Failure-signature and repeated-run verification hardening; the controlled
-  fixtures extended and a reproducibility bundle; the certificate's full evidence path;
-  CLI/CI and container security; the non-perturbation control as an automated check \\
-4 & May -- Jun & End-to-end integration on real projects; user acceptance tasks; final testing,
-  deployment and handover \\
+3 & Feb -- Apr & The hardened container and threat model; the file-system family; the intervention check's go/no-go, and runtime evidence if it goes; the adaptive policy with its ablations; the comparators run on the same cases; the practitioner check recorded \\
+4 & May -- Jun & The held-out evaluation frozen; the acceptance tasks run; the clean-machine install passed; final testing, deployment and handover \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Implementation Plan}
-My own near-term order: (1) wire one published baseline into \path{eval/baseline.py}'s existing
-\texttt{OrderRunner} interface, reusing the class-first shuffle discipline already built and
-tested; (2) extend the random-order comparison from the seeded fixture to the \texttt{idoft}
-benchmark cases already listed (metadata-only today) in \path{eval/benchmark/manifest.json};
-(3) build the held-out split once a second real project is cloned, per the leakage rule (a fix
-commit used as an algorithm input cannot also be the oracle that judges it); (4) run the
-acceptance tasks last, since they need a stable, demonstrable pipeline rather than one still
-changing week to week.
+The first FYP-2 increments, in the order the team proposed (\path{docs/10-Final1/iteration-2-plan.md}, ``After the Final''):
+\begin{enumerate}
+  \item brittle tests and state-setters, if the supervisor agrees;
+  \item the resource intervention check, if the spike says go (ADR-015);
+  \item the adaptive cost-aware policy and its two ablations;
+  \item the file-system resource family;
+  \item the published comparators (iFixFlakies, RankF) on the overlapping cases, then the held-out run;
+  \item container hardening and the clean-machine install.
+\end{enumerate}
+The second real project and the held-out evaluation stay in FYP-2, as the supervisor confirmed on 1 December 2026 (C4).
 
-Member 2's near-term order: (1) run one real project from the benchmark manifest end to end
-through \texttt{py -m runner diagnose}, the FYP-1 Final outcome in \path{docs/08-MidEval/
-iteration-plan.md}, first, because it will expose runner problems the seeded fixture cannot;
-(2) the first deployment attempt in a container, the other part of that outcome; (3) ranking
-through the \texttt{priority} hook with Member 1's evidence; (4) the human-readable certificate
-and replay command; (5) the installable command and the NFR-2 check, a Final-2 requirement.
-Step (1) also gives Member 3 the real-project data the held-out evaluation needs.
+\section{FYP-2 Evaluation Plan}\label{ch10:sec:evaluation}
+The evaluation plan (\path{docs/05-Testing/evaluation-plan.md}) asks whether the approach is better under stated budgets. FYP-1 has run the pipeline on one real case only; the comparison below has not been run.
+\begin{itemize}
+  \item \textbf{Baselines:} random order (built, run on F1--F4 only), the one-by-one search in original order (FlakeTrace's \texttt{original} policy), the iFixFlakies minimiser, RankF, and an oracle ceiling from the single exhaustive scan.
+  \item \textbf{Benchmark:} the frozen manifest (\path{eval/benchmark/manifest.json}): the eight fixture cases, FJ-03, and the five idoft cases, which still have to be cloned, built and run; plus a second real project.
+  \item \textbf{Metrics:} test-method invocations to a diagnosis (the cost unit); success at a stated budget; how many \texttt{VERIFIED} results are later shown wrong; how often each kept test is needed under the repeated-removal rule; and the share of cases that end in a typed refusal.
+  \item \textbf{Held-out rule:} cases are split by project into development, validation and untouched sets, never by test; a fix commit used as an algorithm input may never also be the oracle that judges it; thresholds are frozen before the untouched set is run.
+  \item \textbf{Success:} at least 25\% fewer median invocations than the strongest feasible comparator on the overlapping solvable subset; success at budget no more than 5 percentage points lower, with paired intervals; and no false \texttt{VERIFIED} on any control. A \texttt{VERIFIED} result later shown wrong is the worst outcome the project can produce, worse than any baseline doing better.
+\end{itemize}
 
-Member~1's near-term order: (1) the evidence-backed candidate order for Member~2's
-\texttt{priority} hook, first, because Member~2's ranking step needs it; (2) the extractor on the
-real benchmark project that Member~2 runs end to end, recording the depth matrix there; (3) runtime
-evidence only for the cases step~2 shows static analysis cannot explain; (4) the filesystem family,
-which the roadmap places in FYP-II's first phase; (5) the test--resource graph. Steps (1) and (2)
-depend on Member~2's real-project run, and Member~3's held-out split decides which projects may be
-used for development and which are kept for the final evaluation.
-
-\section{Testing and Validation Plan}
-The evaluation plan (\path{docs/05-Testing/evaluation-plan.md}) already defines what remains to
-be measured, not just tested: eight research questions (RQ1--RQ6 committed, RQ7--RQ8 gated with
-CDR), six baselines (random, one-by-one, iFixFlakies, RankFO/RankFL, Takuan, an oracle ceiling),
-and a pre-registered failure condition --- a Verified certificate later shown wrong is the single
-worst result the project can produce, more serious than any baseline underperforming. Testing
-itself (does the implementation meet its requirements) stays continuous, as in Chapter 7;
-evaluation (is the approach better under budget) and acceptance (would the intended users use
-it) are what remain, and neither is started yet, stated plainly rather than implied as done.
-
-\section{Deployment Plan}
-Deployment is defined by NFR-2 (\path{docs/02-Requirements/non-functional.md}; claim E7 in
-\path{docs/07-Defense/claims-ledger.md}): a third party installs FlakeTrace on a clean Linux
-machine from the documentation, runs one frozen benchmark case, obtains the same certificate
-class, replays the returned order, and removes every container and workspace it created. Tests
-run under a two-phase network model: a networked dependency-fetch stage, then a test-execution
-stage with the network disabled, as a separate container invocation, so test code is never
-network-reachable even though the build was. This is a Final-2 exit requirement and was not
-attempted in Iteration 1; the first step towards it, a deployment attempt in a container, is
-part of the FYP-1 Final outcome.
+\section{Testing and Deployment Plan}
+Testing stays continuous: every change test-first, every test in CI (Chapter~8). Deployment is defined by NFR-2: a third party installs FlakeTrace on a clean Linux machine from the documentation, runs one frozen case, obtains the same certificate class, replays it, and removes every container and workspace it created. Tests will run in two network phases: a networked dependency-fetch stage, then test execution with the network disabled, as a separate container run.
 
 \section{Tentative Timeline}
-Table~\ref{ch10:tab:gates} gives the remaining gates from \path{docs/00-Meta/roadmap.md}, each
-with what must be true to pass it --- the roadmap's own framing, not a restatement of the
-iteration table above.
+Table~\ref{ch10:tab:gates} gives the remaining gates (\path{docs/00-Meta/roadmap.md}).
 
-\begin{table}[H]\centering
+\begin{table}[H]\centering\small
 \caption{Remaining gates}\label{ch10:tab:gates}
 \begin{tabular}{p{2.6cm}p{10.5cm}}
 \toprule
 \textbf{Gate} & \textbf{What must be true} \\
 \midrule
-Final-1 & Working primary scenario end-to-end; integration proven; baseline measured; first
-  deployment attempted \\
-Mid-2 & Committed scope integrated; system and non-functional testing complete; evaluation
-  underway; failure/edge cases exercised; release/deployment rehearsed \\
-Job fair (mid-April) & Stable enough for professional repeated demonstration --- the roadmap is
-  explicit that essential development should not be left to after this point \\
+Mid-2 & Committed scope integrated; system and non-functional testing complete; evaluation under way; failure and edge cases exercised; release rehearsed \\
+Job fair (mid-April) & Stable enough for repeated professional demonstration; no essential development left after it \\
+Final-2 & Held-out results frozen; acceptance decision recorded; a release passing the clean-machine install \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Expected Final Deliverables}
-Per the roadmap's FYP-II-final exit evidence: frozen held-out results, a recorded acceptance
-decision from the user tasks, a deployed release passing the NFR-2 clean-install check, and a
-one-command reproducibility bundle. CDR ships only as V1 first, and only if its own gates (ranking
-quality, explanation correctness, the committed core's Final-1 exit criteria) are met --- its
-absence does not block any of the other deliverables, by design (``remove CDR and the product
-still delivers its contribution,''
-\path{docs/07-Defense/decisions/cdr-gated-module.md}).
+Frozen held-out results, a recorded acceptance decision from the user tasks, a release passing the NFR-2 clean-machine install, and the reproducibility bundle for every reported case. CDR ships only if its own gates are met; its absence blocks none of the other deliverables, by design (\path{docs/07-Defense/decisions/cdr-gated-module.md}).
