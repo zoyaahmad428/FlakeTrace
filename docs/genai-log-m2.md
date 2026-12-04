@@ -1769,3 +1769,15 @@ draft:** a table reference to a non-existent label; fixed-width listing columns 
 **What I changed:** set the scope.
 
 Ownership checkpoint: run the walkthrough yourself and say what each exit code means.
+
+## 2026-12-05 — Form 5 review fixes, Group 2: results (Chapter 8, Appendix C, N2 in Chapter 6)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** fix Table 8.3's alone column and labels, Table 8.1's defined vs ran counts, the regression and bundle
+claims, FJ-03's three results, edge-case locators, and the N2 numbers. **Kept:** generator change made test-first;
+a named local run for "ran" counts; every claim pointed at its record. **Found:** a wrong percentage (45% for
+11/20) and a stale 9/20, both corrected and dated. **What I changed:** set the scope; M3 agreed to the fixes in her
+files.
+
+Ownership checkpoint (M3's chapters, M2's support): explain N4's four alone counts and what verify does not check.

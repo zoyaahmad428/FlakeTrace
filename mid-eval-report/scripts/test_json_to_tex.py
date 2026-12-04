@@ -29,6 +29,24 @@ class TestFixtureTable(unittest.TestCase):
         for case in ["F1", "F2", "F3", "F4", "N1", "N2", "N3", "N4"]:
             self.assertIn(f"\n{case} & ", table)
 
+    def test_alone_column_shows_all_four_counts(self):
+        # Form 5 review (4 Dec): "Alone fail 0/20" hid N4's 20 different-signature failures.
+        table = generate(REPO / "eval" / "reports")
+        self.assertIn("Alone: pass/match/other/infra", table)
+        self.assertNotIn("Alone fail", table)
+        n4 = next(line for line in table.splitlines() if line.startswith("N4 & "))
+        self.assertIn("0/0/20/0", n4)
+
+    def test_headline_resource_names_the_other_edges(self):
+        # F3's report lists two edges; the table shows one and must say there is another.
+        table = generate(REPO / "eval" / "reports")
+        f3 = next(line for line in table.splitlines() if line.startswith("F3 & "))
+        self.assertIn("+1 more edge", f3)
+
+    def test_caption_dates_the_runs(self):
+        table = generate(REPO / "eval" / "reports")
+        self.assertIn("runs of 20 November 2026", table)
+
     def test_candidate_outcome_shows_its_reasons(self):
         reports = Path(tempfile.mkdtemp())
         for f in (REPO / "eval" / "reports").glob("[fn][0-9].json"):

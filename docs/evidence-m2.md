@@ -2516,3 +2516,25 @@ own copy of the code, not from the review's description.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 224 pages, no undefined references, no todo; listings 6.1, 7.1,
   7.2 and Document Control checked as images, no clipped line.
 - **Not run here:** the container, the web UI launch, the FJ-03 replay.
+
+## Form 5 review fixes, Group 2: results (2026-12-05)
+
+- **Named test run (for report Table 8.1):** Windows 11, Python 3.14.0, JDK 21.0.9, Maven 3.10.0, commit `7dd21c9`
+  (code = `main` `5121207`), same module lists as `.github/workflows/ci.yml`:
+  - eval: `py -3 -m unittest <every eval/tests/test_*.py>` -> Ran 165 tests in 25.0 s, OK (0 skipped).
+  - runner: `FLAKETRACE_REQUIRE_JVM=1 py -3 -m unittest <every runner/tests/test_*.py>` -> Ran 426 tests in
+    919.0 s, OK, exit 0 (0 skipped; 422 `def test_` definitions, the extra 4 are inherited test methods).
+  - evidence: three `mvn -B -q ... test-compile` (fixture, m1-selftest, ft005-controls), then
+    `FLAKETRACE_REQUIRE_JVM=1 py -3 -m unittest evidence.tests.test_extract` -> Ran 57 tests in 119.6 s, OK.
+  - ui backend: `py -3 -m unittest ui.tests.test_server` -> Ran 49 tests in 68.6 s, OK. Frontend tests not run here.
+- **Table 8.3 generator (M3's script, with her agreement for these review fixes):** test-first. Three new tests in
+  `mid-eval-report/scripts/test_json_to_tex.py` (alone column with four counts, F3's "+1 more edge", dated caption)
+  -> `FAILED (failures=3)` on the old generator; after the change `py -3 -m unittest
+  mid-eval-report/scripts/test_json_to_tex.py` -> Ran 5 tests, OK. Regenerated: N4 alone 0/0/20/0, N2 14/6/0/0, F3
+  "(+1 more edge)", caption "runs of 20 November 2026".
+- **Corrections found while checking:** Table 8.6 said N2 re-measured "45% and 50%"; `docs/evidence-m3.md`
+  (10 Oct, corrected 13 Oct) records 11/20 (55%) on Windows JDK 24.0.2 and 10/20 (50%) on Linux JDK 8. Chapter 6
+  said the committed n2.json is 9/20; that was the Mid's run (11 Oct, tag `mid-eval-v1`); the Final's (20 Nov) is
+  6/20. Both now dated. "Four distinct adopted polluters" checked against the seven 22 Nov bundles: four
+  (`SerializeWriterTest_14#test_writer_1/2/3`, `SerializeWriterTest_15#test_writer_1`).
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 228 pages, no undefined references, no todo.
