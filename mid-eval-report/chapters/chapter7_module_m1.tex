@@ -1,0 +1,39 @@
+% ===========================================================================
+% OWNER: M1 (Zoya Ahmad)
+% GRADED BY: Form 5 implementation details and reproducibility (20)
+% DRAW FROM: evidence/README.md, evidence/extract.py, docs/evidence-m1.md (dated entries named in the text),
+%            docs/contracts/resource-evidence.md, ADR-010, ADR-014, ADR-015
+% Every number below is read from a dated docs/evidence-m1.md entry, named in the sentence.
+% Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
+% ===========================================================================
+\section{Member 1: Resource Evidence}\label{ch7:sec:m1}
+My module, \path{evidence/extract.py}, still reads only compiled classes with \texttt{javap}; it runs no test and changes nothing in the project. Iteration 2 changed what it reports and how its output is used, in answer to FT005: a static edge had been worded as the cause of a failure. Each change was written test-first; the failing output is in \path{docs/evidence-m1.md} under the date given.
+
+\subsection{Every edge in the report, and two controls (W21, FT005)}
+\textbf{Procedure.} \texttt{report\_fields} now also returns \texttt{resource\_edges}: one entry per edge, in the contract's order (combined depth, then resource), each with the shared resource, the polluter's write location, the victim's read location and the depth. The three top-level fields are unchanged and hold the first edge. Every edge is reported as a \emph{static overlap}: a possible mechanism, not a confirmed one. \textbf{Test.} \texttt{ResourceEdgesTest} in \path{evidence/tests/test_extract.py} failed on the unchanged code with \texttt{KeyError: 'resource\_edges'} three times (18 November).
+
+\textbf{Controls.} Two control cases show an edge that static analysis finds but that is \emph{not} the reason the victim fails, so FlakeTrace must not call it the cause (\path{evidence/tests/resources/ft005-controls/}; I wrote their expected results in \texttt{EXPECTED.md} before first compiling them). In the first, the polluter writes a field and then restores it; in the second, the polluter writes two fields and the victim reads both, but the failure depends on only one. The extractor reports one edge for the first control and two for the second (\texttt{State\#a} and \texttt{State\#b}). A full diagnosis of each gives \texttt{VERIFIED (sequence)} with the line ``static overlap: a possible mechanism, not confirmed as the cause'' (18 November); Member~2 reproduced both on a second machine (20 November). \textbf{Test.} \texttt{Ft005ControlsTest}.
+
+\subsection{Ranking candidates by static evidence (W25)}
+\textbf{Procedure.} \texttt{rank\_candidates} orders the candidate polluters by a fixed tuple with no weights: the number of resources the candidate writes and the victim reads, then the shallowest such edge, then the original position. No candidate is ever dropped, and a per-test cache means ranking $N$ candidates costs $N + 1$ analyses (ADR-014). Member~2's \texttt{-{}-policy ranked} uses it. \textbf{The rule came first.} The plan required the rule to be committed before it met any ground truth, so its tests use only my own hand-built analyses and the FT005 controls; no fixture pair and no fastjson case was ranked before the rule was fixed. \textbf{Test.} \texttt{RankCandidatesTest} (6 tests) and \texttt{RankCandidatesControlsTest} (4 tests) gave 10 errors on the code before \texttt{rank\_candidates} existed, then passed (20 November).
+
+\subsection{Why the real case FJ-03 gives ranking nothing to use}
+On FJ-03 the sequence reproduces in 20 of 20 runs, but my module finds no edge, even after deepening to depth~5, so \texttt{ranked} keeps the original order there. Reading the fastjson source at commit \texttt{e05e9c5} explains it (20 November): \texttt{SerializeWriter} keeps a buffer in a \texttt{ThreadLocal} field. The polluter's \texttt{close()} stores a one-character buffer with \texttt{bufLocal.set(buf)}, and the victim's constructor takes it back with \texttt{bufLocal.get()}. Both sides only \emph{read} the field \texttt{bufLocal}; the real change is a call, \texttt{ThreadLocal.set}, inside the JDK, which the extractor lists but does not follow. An edge needs a polluter write and a victim read of the same resource, so there is none. This is a known blind spot of static analysis, and the extractor behaved to its specification. \emph{No edge is not proof that the tests are independent}: the report says \texttt{CANDIDATE} with the reason \texttt{NO\_SUPPORTED\_RESOURCE\_EVIDENCE}, never ``independent''. This explanation is a reading of the source; it has not been confirmed by a run that changes the code.
+
+\subsection{My independent reproductions}
+In Iteration 2 I re-ran other members' work on my own laptop (Windows 11), each recorded in \path{docs/evidence-m1.md}:
+\begin{itemize}
+  \item \textbf{W18 and W19, run tallies and the verdict contract} (20 November): the tests pass after the change and fail on the code before it; fixture N4 gives \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE\_DIFFERENTLY)}.
+  \item \textbf{W20, deletion checks} (20 November): ADR-011's tests T1--T5 pass; on the real fixture F3 both kept tests are \texttt{NEEDED}, the victim passing in 20 of 20 runs without each.
+  \item \textbf{W22, the lifecycle control} (20 November): FlakeTrace's \texttt{class-grouped} mode matches Maven Surefire on the control project.
+  \item \textbf{W23, evidence bundles} (22 November): the committed F1 bundle verified and replayed with the same verdict; I recorded six unclear points in the instructions, which Members~2 and~3 then fixed.
+  \item \textbf{W35, pair mode on FJ-03} (22 November): \texttt{CANDIDATE}, a constructed pair after 368 of 524 pairs, 20 of 20 reproductions, 0 of 20 alone, 798 test-method invocations: the same as Member~2's run.
+  \item \textbf{FT006 on a real project} (25 November): under Maven Surefire, FJ-03 fails with the polluter first and passes with the victim first, with the same failure signature as FlakeTrace's diagnosis. FJ-03 is JUnit~3, run per method, so this is a comparison of two Surefire orders, not evidence for class grouping.
+  \item \textbf{W27, the pinned container} (25 November): fixture F1 in Member~3's container on my laptop gives the same result as on her machine.
+  \item \textbf{W36 and W41b, bundles from the written instructions} (28 November, 2 December): following \path{eval/bundles/README.md} step by step, the F1 bundle (schema version 2) and an FJ-03 bundle (version 3) verified and replayed with the same verdict, exit 0; on 2 December nothing in the instructions was unclear.
+\end{itemize}
+
+\subsection{A failure case and a limitation}
+\textbf{Failure case: a report line that had become false.} After schema version 2 added \texttt{resource\_edges}, \texttt{report\_fields} still wrote ``Another shared resource is not shown in this report'' for the second edge of control~2, although that edge \emph{was} in the report. Member~2 found it while reproducing W21; I fixed my half test-first, so the line now says the resource is listed in \texttt{resource\_edges} (20 November).
+
+\textbf{Limitation.} The evidence is static only, for two resource families: static fields and system properties with a constant key. A change made through a JDK or library call, as on FJ-03, or through the file system, is not seen. Each edge is a possible mechanism that no run has confirmed; the intervention check that could confirm one is ADR-015, accepted as a spike only and planned for FYP-2.
