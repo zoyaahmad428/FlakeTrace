@@ -1,6 +1,6 @@
 # ADR-009 — The web UI runs the CLI and shows only the report it writes
 
-**Date:** 2026-10-14 · **Status:** `PROPOSED` (M2; for M1 and M3 to review) · **Owner:** M2 ·
+**Date:** 2026-10-14 · **Status:** `ACCEPTED` by M1 (approved PR #99, 2026-10-15), M3 (team WhatsApp, to M2; recorded by M2 2026-12-04) and M2 (owner) · **Owner:** M2 ·
 **When:** Iteration 2, after the Mid evaluation · **Spec:** [[03-Design/specs/2026-10-14-ui-design]] ·
 **Builds on:** [[03-Design/decisions/ADR-005-w9-diagnose-cli]]
 

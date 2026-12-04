@@ -2392,3 +2392,13 @@ own copy of the code, not from the review's description.
   2220 x 2406 px, 6.1 pt; row inspected.
 - **For M3 (her folder, not edited):** `eval/README.md` says the random baseline was "run for real" (11 Oct) and
   later that it "remains not-yet-run", and still says "11 frozen cases" (now 14).
+
+## ADR-009 accepted (2026-12-04)
+
+- **Requirement:** root CLAUDE.md §0 rule 2 (no building against an unticked ADR); ADR-009 was still `PROPOSED`
+  although the web UI was built on it (PR #99).
+- **Evidence:** M1 approved PR #99, which added ADR-009, on 2026-10-15 (GitHub reviews API: `zoyaahmad428`
+  `APPROVED`); M3 accepted it on the team WhatsApp, to M2 (recorded by M2 2026-12-04; the message date was not
+  given). PR #99 has no review or comment from M3 on GitHub.
+- **Changed:** ADR-009's status line; the UI design spec's two "(proposed)" mentions; report v2.0 Chapter 5 ADR
+  table and Chapter 7's UI limitation.
