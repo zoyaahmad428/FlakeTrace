@@ -1,4 +1,4 @@
-"""Turn the real pipeline reports in eval/reports/*.json into LaTeX tables for the Mid report.
+"""Turn the real pipeline reports in eval/reports/*.json into LaTeX tables for the report.
 
 Why: every number in the report's results tables must trace to a real run. Typing numbers by
 hand into .tex breaks that link; this script reads the committed reports and writes the table,
@@ -9,9 +9,10 @@ Reads only (never writes) eval/reports/. Writes mid-eval-report/tables/generated
 Run from the repository root:
     python3 mid-eval-report/scripts/json_to_tex.py [--reports DIR]
 
-The Mid report is a closed record: its tables come from the reports as they were at tag
-mid-eval-v1 (schema v1). Since W19 (schema v2) eval/reports/ holds newer runs, so CI passes
---reports with the tag's copy (.github/workflows/report.yml).
+Report v2.0 describes main, so its tables come from the current eval/reports/ (schema v3); CI
+regenerates the table and fails if it differs from the committed one (.github/workflows/report.yml).
+The Mid's seven-row table stays at tag mid-eval-v1; --reports DIR reads another copy of the
+eight reports (it refuses a copy without n4.json, such as the Mid tag's).
 """
 import json
 import re
@@ -22,12 +23,9 @@ REPO = Path(__file__).resolve().parents[2]
 REPORTS = REPO / "eval" / "reports"
 OUT = REPO / "mid-eval-report" / "tables" / "generated"
 
-CASES = ["f1", "f2", "f3", "f4", "n1", "n2", "n3"]
-# N4 (ADR-010 test T5, added Iteration 2/W19) deliberately excluded: the Mid Report's prose
-# says "seven cases" throughout every chapter (frozen historical content, tag mid-eval-v1).
-# Adding an 8th row here without rewriting that prose everywhere would make the submitted
-# report inconsistent with its own generated table. Revisit for report v2 (docs/10-Final1/
-# report-v2-plan.md), not here.
+CASES = ["f1", "f2", "f3", "f4", "n1", "n2", "n3", "n4"]
+# N4 (ADR-010 test T5, Iteration 2/W19) is included from report v2.0; the Mid's seven-row table
+# stays at tag mid-eval-v1.
 
 
 def tex(s):
@@ -72,8 +70,8 @@ def interval(block):
 
 def outcome(d):
     o = d.get("outcome", "?")
-    r = d.get("unresolved_reason")
-    return f"{o} ({r})" if r else o
+    reasons = [d["unresolved_reason"]] if d.get("unresolved_reason") else d.get("candidate_reasons") or []
+    return f"{o} ({', '.join(reasons)})" if reasons else o
 
 
 def resource(d):
