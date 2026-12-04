@@ -76,8 +76,10 @@ against 10 brittle tests \cite{shi2019ifixflakies}, and the 155 cases in RankF's
 victims and 20 brittle tests \cite{rahman2025rankf}.
 
 \paragraph{How developers handle it today.} Before the proposal, the team interviewed three
-practitioners: the chief executive of Inspirovix, an engineering lead at Trillet~AI and a
-full-stack engineer at Learnsignal. All three described the same procedure: notice that one test
+practitioners: the chief executive of Inspirovix, an engineering lead at a voice-agent software
+company and a full-stack engineer at an accountancy learning platform (the last two are described
+by role and sector only, as recorded in \texttt{docs/00-Meta/stakeholder-evidence.md}, until they
+confirm how they wish to be identified). All three described the same procedure: notice that one test
 fails after others, run it alone, then rerun it after smaller and smaller groups of earlier tests
 until the culprit appears. One called it ``manual binary search'' with ``no tooling support for
 it''. They reported 15~minutes to an hour per incident, and up to a full working day for the worst
@@ -130,7 +132,8 @@ three properties of the complete product:
 \end{enumerate}
 The evaluation named in the statement is partly done: one real fastjson case (FJ-03) has been run
 through the whole pipeline in Iteration~2; the second real project and the frozen held-out
-evaluation are in FYP-2 (supervisor's reply C4, confirmed 1~December~2026).
+evaluation are in FYP-2 under the working plan (supervisor's reply C4, confirmed 1~December~2026;
+a contrary panel direction would take precedence).
 \section{Project Objectives}\label{ch1:sec:objectives}
 Each objective in Table~\ref{ch1:tab:objectives} has a measure that can be checked, and a status at
 the FYP-1 Final. Fixture results are from the eight committed reports in \texttt{eval/reports/}

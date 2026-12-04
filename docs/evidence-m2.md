@@ -2538,3 +2538,21 @@ own copy of the code, not from the review's description.
   6/20. Both now dated. "Four distinct adopted polluters" checked against the seven 22 Nov bundles: four
   (`SerializeWriterTest_14#test_writer_1/2/3`, `SerializeWriterTest_15#test_writer_1`).
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 228 pages, no undefined references, no todo.
+
+## Form 5 review fixes, Group 3: status and approvals (2026-12-05)
+
+- **Requirement:** the 4 Dec Form 5 review (FT011/FT013/FT014/FT022): dated statuses, team status vs panel status,
+  W29 split, Appendix A per-item dispositions, real signature status, every 1 Dec decision at its confirmed scope,
+  Appendix F record kinds.
+- **Sources checked:** `docs/10-Final1/supervisor-agenda.md` v5 (C1-C4, D1-D6, R1-R6 and their exact wording),
+  `supervisor-response-2026-11-30.md`, `action-register.md`, `iteration-2-plan.md` (W16, W26, W29 rows),
+  `docs/00-Meta/stakeholder-evidence.md` (SH2/SH3 recorded by role only), merge dates of every PR cited in report
+  Table 3.2 (`git log --merges --first-parent main`).
+- **Found:** the report named SH2's and SH3's employers although the stakeholder record keeps them by role pending
+  consent; now role and sector only. Several "confirmed the resource boundary" sentences were broader than D2-D3
+  ("demonstrated FYP-1 boundary for trusted projects"); C4's condition (a contrary panel direction takes precedence)
+  was missing. All narrowed.
+- **Register:** `action-register.md` v7: team status for M-4, M-5, FT007/FT012, FT009, FT016/FT017, FT019 (Done)
+  and FT013/FT014 (Partly), Panel status filled only from the 1 Dec confirmations.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 230 pages, no undefined references, no todo; Table A.1 checked as
+  an image.

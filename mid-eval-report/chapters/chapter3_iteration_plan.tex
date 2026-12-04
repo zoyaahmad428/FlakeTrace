@@ -18,7 +18,7 @@ Table~\ref{ch3:tab:register} summarises all ten actions; Appendix~\ref{app:actio
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}}
-\caption{Proposal action register (summary)}\label{ch3:tab:register}\\
+\caption{Proposal action register (summary). Status is the team's; A1--A6 are the team's transcription of the panel's comments; panel status: A1--A9 await acceptance, A10 accepted 1 December 2026}\label{ch3:tab:register}\\
 \toprule
 No. & Feedback / required change & Action taken & Status & Evidence\\
 \midrule
@@ -40,7 +40,7 @@ A10 & The plan lists databases, ports, threads, caches & Static fields and syste
 \bottomrule
 \end{longtable}}
 
-The statuses are those of the live register (\path{docs/10-Final1/action-register.md}, version 6, 4 December 2026). As in the handbook's Form 10 (p.~45), \emph{Status} is our judgement that the required work is done, and the panel's or supervisor's acceptance is a separate \emph{Panel status}. At the Mid this table said ``Complete'' for nine actions; the committee's review showed that several had been claimed too early, and until version 6 we kept them \emph{Partly} until accepted, using one column for both meanings. \textbf{Panel status:} A1--A9 await the panel's acceptance; A10 was accepted by the supervisor on 1 December 2026. What is left for FYP-2 (runtime evidence, the hardened container, confirming the resource, more scenarios, a measured comparison with published tools) is listed per action in Appendix~\ref{app:action-register}. The wording of A1--A6 is our transcription of the panel's comments, since the original panel sheet has not been shared with us.
+The statuses are those of the live register (\path{docs/10-Final1/action-register.md}, version 7, 5 December 2026). As in the handbook's Form 10 (p.~45), \emph{Status} is our judgement that the required work is done, and the panel's or supervisor's acceptance is a separate \emph{Panel status}. At the Mid this table said ``Complete'' for nine actions; the committee's review showed that several had been claimed too early, and until version 6 we kept them \emph{Partly} until accepted, using one column for both meanings. \textbf{Panel status:} A1--A9 await the panel's acceptance; A10 was accepted by the supervisor on 1 December 2026. What is left for FYP-2 (runtime evidence, the hardened container, confirming the resource, more scenarios, a measured comparison with published tools) is listed per action in Appendix~\ref{app:action-register}. The wording of A1--A6 is our transcription of the panel's comments, since the original panel sheet has not been shared with us.
 \section{Iteration Strategy}\label{ch3:sec:strategy}
 The project runs in four iterations (\path{docs/00-Meta/roadmap.md}): Iteration 1 from August to October, Iteration 2 from November to January, Iteration 3 from February to April and Iteration 4 in May and June. Each phase is judged by its \emph{exit evidence}, what must exist and be demonstrable at its end, not by the activities done in it. For FYP-1 the exit evidence is a working prototype from input to certificate with measured baselines; for the end of FYP-2 it is frozen results, a deployed release and a reproducibility bundle.
 
@@ -83,27 +83,27 @@ WP & Planned & Outcome on 4 December 2026\\
 WP & Planned & Outcome on 4 December 2026\\
 \midrule
 \endhead
-W16 & Qualify unsupported claims everywhere & Done\\
+W16 & Qualify unsupported claims everywhere & Done 20 Nov (repository-wide check after \pr{105})\\
 W17 & Agree ADR-010, ADR-011 and the run-tally shape & Done 13 Nov (\pr{101})\\
-W18, W19 & Run tallies; verdict table v2, schema v2, report for \texttt{INCONSISTENT} & Done (\pr{103}, \pr{106}); reproduced by M1\\
-W20 & Deletion checks under repetition & Done (\pr{121}, \pr{129}); reproduced by M1\\
-W21 & All resource edges, static-overlap wording, two controls & Done (\pr{105}, \pr{107}); reproduced by M2\\
-W22 & Environment fields, class-grouped execution, reset boundary, disposable copy & Done (\pr{104}, \pr{155}); reproduced by M1 and M3\\
-W23 & Evidence bundle, \texttt{verify}, \texttt{replay}, one peer reproduction & Built (\pr{143}, \pr{146}, \pr{147}); M1 reproduced it; supervisor acceptance of setup clarity pending\\
-W24 & Budget ledger, verification reserve, \texttt{BUDGET\_EXHAUSTED} & Done (\pr{132})\\
-W25 & Candidate ranking, \texttt{--policy}, \texttt{--scope}, comparison tool & Built (\pr{112}, \pr{136}, \pr{150}); on FJ-03 ranking has no evidence to use\\
-W26a, W26b & Real case FJ-03: protocol steps 1--9 & Done; step 9 repeated on a second machine\\
-W27 & Pinned container image & Built by M3, run on a second machine by M1 (\pr{153})\\
-W35 & Pair mode for a victim no order makes fail (ADR-016) & Done (\pr{160})\\
-W36, W37 & Bundle version matrix; real-case counts & Done (\pr{181}, \pr{180})\\
-W39 & Real case under a stated budget & Done: five budgeted bundles (\pr{182}, \pr{190})\\
-W40 & Written answers for A4, A5, A6 & Written (A6 notes are drafts until each member checks the papers)\\
-W41, W41b & Bounded wording; bundle setup clarity & Repository part done 1 Dec; setup followed by M1 on 2 Dec\\
-W31 & Supervisor meeting and decisions & Replies confirmed by the supervisor on 1 Dec\\
-W29a, W29b & Worksheet signatures and corrections & Corrected worksheet delivered and accepted 1 Dec; stale status (FT017) fixed in this report\\
-W28, W38 & Report v2.0, regenerated figures & Figures done (\pr{204}); this report\\
-W30, W33 & Poster; tag \texttt{final1-v1}, deck, rehearsed demo & In progress\\
-W32 & One practitioner workflow check & Moved to Iteration 3, accepted by the supervisor on 1 Dec\\
+W18, W19 & Run tallies; verdict table v2, schema v2, report for \texttt{INCONSISTENT} & Done 14 and 19 Nov (\pr{103}, \pr{106}); reproduced by M1 20 Nov\\
+W20 & Deletion checks under repetition & Done 20 Nov (\pr{121}, \pr{129}); reproduced by M1 20 Nov\\
+W21 & All resource edges, static-overlap wording, two controls & Done 19 Nov (\pr{105}, \pr{107}); reproduced by M2 20 Nov\\
+W22 & Environment fields, class-grouped execution, reset boundary, disposable copy & Done 14 and 21 Nov (\pr{104}, \pr{155}); reproduced by M1 20 Nov and M3 22 Nov\\
+W23 & Evidence bundle, \texttt{verify}, \texttt{replay}, one peer reproduction & Built 21 Nov (\pr{143}, \pr{146}, \pr{147}); M1 reproduced it 22 Nov and 28 Nov. Team status: done; the supervisor accepted the schema correction and the two replays on 1 Dec; setup clarity (W41b) awaits his acceptance\\
+W24 & Budget ledger, verification reserve, \texttt{BUDGET\_EXHAUSTED} & Done 20 Nov (\pr{132})\\
+W25 & Candidate ranking, \texttt{--policy}, \texttt{--scope}, comparison tool & Built 20--21 Nov (\pr{112}, \pr{136}, \pr{150}); on FJ-03 ranking has no evidence to use\\
+W26a, W26b & Real case FJ-03: protocol steps 1--9 & Steps 1--5 done 19 Nov; step 9 repeated on a second machine 22 Nov\\
+W27 & Pinned container image & Built by M3 21 Nov (\pr{153}); run on a second machine by M1 25 Nov. Security hardening is not part of W27; it is FYP-2\\
+W35 & Pair mode for a victim no order makes fail (ADR-016) & Done 22 Nov (\pr{160})\\
+W36, W37 & Bundle version matrix; real-case counts & Done 27 Nov (\pr{181}, \pr{180})\\
+W39 & Real case under a stated budget & Done 27 Nov: five budgeted bundles (\pr{182}, \pr{190})\\
+W40 & Written answers for A4, A5, A6 & Written 27 Nov (A4, A5; A6 notes of M2 and M3) and 2 Dec (M1's A6 note)\\
+W41, W41b & Bounded wording; bundle setup clarity & Repository wording done 1 Dec (\pr{201}); setup instructions (\pr{200}) followed by M1 on 2 Dec\\
+W31 & Supervisor meeting and decisions & No meeting held; his suggested replies of 30 Nov confirmed by him on 1 Dec, each at the scope recorded in \path{docs/10-Final1/supervisor-agenda.md} (v5)\\
+W29a, W29b & Worksheet corrections and signatures & Three separate items: (1)~corrected, editable worksheet \emph{delivered} by M3 on 1 Dec; (2)~that correction \emph{accepted} by the supervisor on 1 Dec (recorded by M2); (3)~individual \emph{attestations} (FT013, FT014): open; the students' signatures are on this report's two declaration pages, the supervisor's is not (Appendix~\ref{app:action-register}). Stale status (FT017) fixed in this report\\
+W28, W38 & Report v2.0, regenerated figures & Figures done 2 Dec (\pr{204}), corrected after the supervisor's 4 Dec review; this report awaits his approval\\
+W30, W33 & Poster; tag \texttt{final1-v1}, deck, rehearsed demo & In progress on 5 Dec\\
+W32 & One practitioner workflow check & Moved to Iteration 3; the supervisor accepted the move on 1 Dec (D6, amended the same day)\\
 W34 & Stretch: resource intervention spike (ADR-015) & Not started; first in the plan's cut order\\
 \bottomrule
 \end{longtable}}

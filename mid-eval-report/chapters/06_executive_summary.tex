@@ -11,7 +11,7 @@
 
 \paragraph{Motivation.} Order dependence accounts for about half of the flaky tests in the iDFlakies study (Section~\ref{ch1:sec:context}). The practitioners interviewed find the responsible test by hand, which takes from 15 minutes to a full working day per incident, and two of them said a tool that guesses is worse than one that says it does not know.
 
-\paragraph{Scope.} The approved scope (Table~\ref{ch1:tab:scope}) covers Maven projects with JUnit~4 and JUnit~3 tests, and static fields and system properties as shared resources, for trusted projects. The supervisor confirmed this resource boundary on 1 December 2026; the file system, runtime evidence and the hardened container are planned for FYP-2.
+\paragraph{Scope.} The approved scope (Table~\ref{ch1:tab:scope}) covers Maven projects with JUnit~4 and JUnit~3 tests, and static fields and system properties as shared resources, for trusted projects. On 1 December 2026 the supervisor accepted static fields and system properties as the demonstrated FYP-1 boundary for trusted projects (reply D2--D3, \path{docs/10-Final1/supervisor-agenda.md}); the file system, runtime evidence and the hardened container stay visible as FYP-2 work.
 
 \paragraph{Research findings.} Each part of the diagnosis has been solved on its own: delta debugging reduces failing orders, RankF ranks likely polluters, and Takuan and PolDet explain shared state. No reviewed system combines controlled reruns, a reproduction rate with a statistical interval, code-level evidence and a typed refusal for one failure (Section~\ref{ch2:sec:gaps}).
 

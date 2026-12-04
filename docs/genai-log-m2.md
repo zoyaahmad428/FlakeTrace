@@ -1781,3 +1781,16 @@ a named local run for "ran" counts; every claim pointed at its record. **Found:*
 files.
 
 Ownership checkpoint (M3's chapters, M2's support): explain N4's four alone counts and what verify does not check.
+
+## 2026-12-05 — Form 5 review fixes, Group 3: status and approvals (Chapter 3, Appendices A and F, declarations)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** date every status, separate team and panel status and the W29 items, rebuild Appendix A's findings
+table, state the real signature status, quote 1 Dec decisions at their scope, separate record kinds in Appendix F.
+**Kept:** dates from merge history and the evidence logs; scope wording copied from agenda v5; register updated to
+v7 so the report and its source agree. **Found:** employer names for two interviewees without recorded consent;
+removed. **What I changed:** set the scope; M1 and M3 agreed to fixes in their files.
+
+Ownership checkpoint: for each Mid finding, say the team status, what the supervisor accepted and when, and what
+carries forward.
