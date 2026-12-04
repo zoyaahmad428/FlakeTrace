@@ -1,17 +1,21 @@
 @startuml ssd_review
 !include style.iuml
 hide footbox
-title SSD-2  UC2 Review a diagnosis report
+title SSD-2  UC2 Review a diagnosis report (local web UI)
 
 actor Reviewer as rev
 participant ":FlakeTrace" as sys
 
 rev -> sys : listCommittedEvidence()
-sys --> rev : bundles(name, date, verdict)
-rev -> sys : openReport(bundle or local file)
-alt the report passes the schema
-  sys --> rev : report view(verdict, runs, deletion checks, verify result)
-else the report fails the schema
-  sys --> rev : "not a valid report"
+sys --> rev : reports(name, victim, verdict),\nbundles(name, run date, mode, report)
+alt view a standalone report
+  rev -> sys : viewReport(name)
+  sys --> rev : report view(verdict, runs, deletion checks)\nno verification result, or "not found"
+else check a report the reviewer has (a local file)
+  rev -> sys : validateReport(report)
+  sys --> rev : valid, or the schema problem
+else open a committed bundle
+  rev -> sys : openBundle(name)
+  sys --> rev : report view, and separately its verification\nresult: OK, or the first problem
 end
 @enduml

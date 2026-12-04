@@ -40,21 +40,21 @@ UC4 Replay an evidence bundle & Reviewer & Re-run a bundle's kept sequence, vict
 \end{table}
 
 \subsection{System sequence diagrams}
-Figures~\ref{ch4:fig:ssd-diagnose}--\ref{ch4:fig:ssd-replay} give one system sequence diagram per use case worked in Iteration~2. In each, the actor sends one system event to FlakeTrace as a black box; FlakeTrace runs test orders on Maven and the JDK where needed and returns a report, a verdict comparison, or an error with its exit code. \textbf{Rationale.} Larman's practice: the actor and the system as a black box, the system events the actor sends and what comes back, with \texttt{alt}, \texttt{loop}, \texttt{opt} and \texttt{break} for the real branches. UC5 sits inside SSD-1 as \texttt{opt [bundle requested]}, and UC6 inside SSD-2 as the schema check. \textbf{Changed since the Mid:} the Mid had no system sequence diagram. \textbf{Trace:} SSD-1 \path{runner/cli.py} (exit 0 with a report, 2 for rejected input, 1 when Maven or the JVM fails); SSD-2 \path{ui/server.py}; SSD-3 \path{eval/bundle.py} (exit 0 OK, 1 problems); SSD-4 \path{runner/replay.py} (exit 0 same verdict, 4 different, 2 refused, 1 tool failure).
+Figures~\ref{ch4:fig:ssd-diagnose}--\ref{ch4:fig:ssd-replay} give one system sequence diagram per use case worked in Iteration~2. In each, the actor sends system events to FlakeTrace as a black box; FlakeTrace runs test orders on Maven and the JDK where needed and returns a report, a verification result, a verdict comparison, or an error with its exit code. In SSD-1 and SSD-4 a crash or timeout of a single run is recorded as an infrastructure result and the report is still produced; exit 1 is kept for an operational error that prevents completion. In SSD-1 the optional bundle, and its write failure, come before the final exit status. SSD-2 is the local web UI, with three separate paths: listing the committed evidence, viewing a standalone report (which has no verification result), and opening a committed bundle (whose verification result is shown separately from its report). SSD-3's ``OK'' covers exactly the checker's scope: checksums, the report schema, and the recounted tallies with the re-decided outcome; it reruns no test and no evidence extraction. SSD-4 ends with exit 0 for the same verdict and 4 for a different one. \textbf{Rationale.} Larman's practice: the actor and the system as a black box, the system events the actor sends and what comes back, with \texttt{alt}, \texttt{loop}, \texttt{opt} and \texttt{break} for the real branches. UC5 sits inside SSD-1 as \texttt{opt [--bundle given]}, and UC6 inside SSD-2 as the schema check behind each report view and \texttt{validateReport}. \textbf{Changed since the Mid:} the Mid had no system sequence diagram. \textbf{Changed after the 4 December review:} the per-run infrastructure result is separated from the operational exit 1 (SSD-1, SSD-4); the bundle step and its failure precede the final status (SSD-1); the three review paths are separate (SSD-2); the check's scope is labelled (SSD-3); the replay exits are labelled 0 and 4 (SSD-4). \textbf{Trace:} SSD-1 \path{runner/cli.py} \texttt{run\_diagnose} (exit 0 with a report, 2 for rejected input, 1 for a tool, workspace, evidence or bundle failure); \path{runner/order\_runner.py} (synthetic crash and timeout outcomes); SSD-2 \path{ui/server.py} (\texttt{/api/reports}, \texttt{/api/bundles}, \texttt{/api/validate}; \texttt{open\_bundle} adds \texttt{check\_bundle}); SSD-3 \path{eval/bundle.py} \texttt{verify\_bundle} and \texttt{\_main} (exit 0 OK, 1 problems, 2 usage); SSD-4 \path{runner/replay.py} \texttt{replay} and \path{runner/cli.py} \texttt{run\_replay} (exit 0 same verdict, 4 different, 2 refused, 1 tool failure).
 
 \begin{figure}[H]\centering
-  \includegraphics[width=0.72\textwidth]{figures/final/ssd_diagnose}
+  \includegraphics[width=0.9\textwidth]{figures/final/ssd_diagnose}
   \caption{SSD-1: UC1 Diagnose an order-dependent test}\label{ch4:fig:ssd-diagnose}
 \end{figure}
 
 \begin{figure}[H]\centering
   \includegraphics[width=0.6\textwidth]{figures/final/ssd_review}
-  \caption{SSD-2: UC2 Review a diagnosis report}\label{ch4:fig:ssd-review}
+  \caption{SSD-2: UC2 Review a diagnosis report, in the local web UI}\label{ch4:fig:ssd-review}
 \end{figure}
 
 \begin{figure}[H]\centering
   \includegraphics[width=0.55\textwidth]{figures/final/ssd_check}
-  \caption{SSD-3: UC3 Check an evidence bundle}\label{ch4:fig:ssd-check}
+  \caption{SSD-3: UC3 Check an evidence bundle (the checker's scope: checksums, schema, recount)}\label{ch4:fig:ssd-check}
 \end{figure}
 
 \begin{figure}[H]\centering

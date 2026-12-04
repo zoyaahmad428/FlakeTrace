@@ -59,6 +59,23 @@ and the rest; exit 3 (a guard that should never fire, claims ledger G6) is left 
 (`report_problem`) · SSD-3 `eval/bundle.py` `_main` (exit 0 OK, 1 problems), `ui/server.py` `check_bundle` ·
 SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool failure).
 
+**Changed after the 4 Dec review (Form 5 review, Figures 4.2–4.5).** SSD-1: an individual crash or timeout is a
+recorded infrastructure result and the report is still produced; exit 1 only for an operational error that prevents
+completion; the optional bundle and its write failure come before the final exit. SSD-2: three separate paths in the
+local web UI: list committed evidence; view a standalone report (no verification result); open a committed bundle
+(its verification result shown separately). SSD-3: "OK" labelled as the checker's scope (checksums, schema, recount
+and re-decided outcome; no test or extractor rerun), with exit 2 for usage. SSD-4: refusals (exit 2) apart from an
+operational abort (exit 1); a per-run crash is recorded; exit 0 same verdict, 4 different. Printed: 8.2 / 12 / 7.4 /
+8.6 pt at their widths.
+
+**Trace to code (main @ 5121207).** SSD-1 `runner/cli.py` `run_diagnose` / `_diagnose_in` (2: input; 1:
+`CalledProcessError`, `TimeoutExpired`, `ToolError`, `WorkspaceError`, `ExtractError`, `BundleError`);
+`runner/order_runner.py` synthetic `JvmCrash` l.217 / `Timeout` l.221 outcomes. SSD-2 `ui/server.py`
+`list_reports`, `list_bundles`, `get_report` → `load_valid_report` l.84, `report_problem` l.75 (`/api/validate`),
+`open_bundle` → `check_bundle`. SSD-3 `eval/bundle.py` `verify_bundle` l.67 (`read_bundle` checksums,
+`validate_report`, `_recount`, `_compare_recount` → `decide`), `_main` l.361 (0 / 1 / 2). SSD-4 `runner/replay.py`
+`replayable` l.27, `replay` (2 refusals, `(0 if same else 4)`), `runner/cli.py` `run_replay` (1 for tool errors).
+
 ## 3. Domain model
 
 `diagrams/final/domain_model.puml` → `figures/final/domain_model.png`
@@ -103,6 +120,13 @@ those come from ADR-010, ADR-011, ADR-013 and ADR-014, all built in Iteration 2.
 Diagnosis, Budget: `runner/diagnose.py`, `runner/budget.py` · Deletion check: `runner/deletion.py` · Report:
 `eval/report.py`, `eval/schema/report.schema.json` · Static overlap, Shared resource: `evidence/extract.py` ·
 Evidence bundle, Execution record: `runner/bundle.py`, `runner/recording.py`.
+
+**Changed after the 4 Dec review (Form 5 review, Figure 5.1).** Report–Evidence bundle is now 1 to 0..1 (UC5 is
+optional) and Evidence bundle–Execution record 0..1 to 1; the outcome–signature association carries a single 0..1 at
+the signature end; minimum counts rechecked: a run always has at least one outcome, because a crash or timeout still
+records a synthetic outcome for every test in its order (`runner/order_runner.py` l.217, l.221). Re-laid out with
+polyline routing to read on a portrait page without rotation; the report includes it at text width (6.9 pt), no
+`angle=90`.
 
 ## 4. Logical architecture (layers)
 
@@ -345,6 +369,20 @@ status (found by checking the schema while drawing).
 `runTallyWithInterval`, `sharedResource`, `resourceEdge`, `deletionCheck`, `failureSignature`, `orderExploration`,
 `budgetAccount`, `assurance`); `eval/report.py` `assemble_report`.
 
+**Changed after the 4 Dec review (Form 5 review, Figures 5.12–5.13; numbers after the new Figure 5.9).** 9a:
+multiplicities aligned with v3: `failure_signature` required, value may be null; `resource_edges` and
+`deletion_checks` required arrays that may be empty; `DeletionCheck.runs` required, null exactly when status is
+`NOT_RUN` (`runner/deletion.py` l.58); `assurance`, `budget`, `order_exploration`, `ResourceEdge.depth` and
+`FailureSignature.message` are optional keys; a legend separates missing key / null value / empty list. 9b: every
+enumeration lists its values; reserved values (in the schema, never emitted by `eval/report.py`) are marked (r):
+`ResourceLevel.MECHANISM_CONFIRMED`, `Mechanism.CONFIRMED` / `NOT_CONFIRMED` (`report.py` emits only `NONE` /
+`STATIC_OVERLAP` and `NOT_ASSESSED`), `DeletionAssurance.NOT_APPLICABLE` (`report.py` uses `NOT_YET_CHECKED`); Phase
+lists the code's eight phases (`runner/budget.py` `PHASES`, including `pair`). Enumerations stacked in columns, base
+font 14: printed 9a 6.9 pt, 9b 9.4 pt.
+
+**Trace (main @ 5121207).** `eval/schema/report.schema.json` (`required`, `properties`, `$defs`); `eval/report.py`
+`assemble_report` (assurance l.460–468).
+
 ## 10. Data flow diagrams (context, level 1, level 2 of process 1)
 
 `diagrams/final/dfd_context.puml`, `dfd_level1.puml`, `dfd_level2_diagnose.puml` → `figures/final/dfd_*.png`
@@ -378,6 +416,18 @@ Mid "evidence data flow" was an activity diagram; there was no DFD.
 `javap`) · 3 `eval/report.py`, `eval/outcome.py` · 4 `runner/bundle.py` `write_bundle` · 5 `eval/bundle.py` ·
 6 `runner/replay.py` · D1 `runner/recording.py` · D2 `*.report.json` · D3 `eval/bundles/` · D4 `runner/workspace.py`
 · D5 `runner/budget.py`.
+
+**Changed after the 4 Dec review (Form 5 review, Figures 5.14–5.16).** Context: reviewer inputs and outputs now
+include the report/bundle review (report or bundle name in; report view and verification result out); toolchain
+requests and replies drawn as separate flows. Level 1: process 7 "Review evidence" (UC2: `ui/server.py`
+`list_reports`, `get_report`, `open_bundle`, `check_bundle`) reads D2 and D3 and takes process 5's verification
+result; the developer receives the report and verdict summary from process 3; D2 is the stored report files, D3 the
+bundles, each with its own copy of a report and a record; replay writes its replay bundle to D3; toolchain flows split
+by direction. Level 2: titled order mode (pair mode replaces 1.2–1.5); boundary balanced with process 1: the
+classpath request and reply at 1.1 (tests compiled in the copy, `prepare_runner`), compiled tests from D4 to 1.8, flows
+to process 3 from where each value is produced (integrity 1.1, alone tally 1.3, deletion checks 1.6, sequence tally
+and status 1.7, budget account 1.8); D5 labelled internal to process 1 with the limits in (1.1) and the account out.
+Printed: context 7.0 pt, level 1 6.1 pt, level 2 5.9 pt.
 
 ## 11. Deployment diagram
 

@@ -1,6 +1,6 @@
 @startdot dfd_level1
 digraph dfd_level1 {
-  graph [dpi=200, rankdir=TB, fontname="Helvetica", nodesep=0.4, ranksep=0.6];
+  graph [dpi=200, rankdir=TB, fontname="Helvetica", nodesep=0.25, ranksep=0.6];
   node  [fontname="Helvetica", fontsize=16, color=black];
   edge  [fontname="Helvetica", fontsize=15, color=black];
 
@@ -15,34 +15,45 @@ digraph dfd_level1 {
   p4 [shape=circle, width=1.5, label="4\nPackage\nbundle"];
   p5 [shape=circle, width=1.5, label="5\nCheck\nbundle"];
   p6 [shape=circle, width=1.5, label="6\nReplay\nbundle"];
+  p7 [shape=circle, width=1.5, label="7\nReview\nevidence"];
 
   d1 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D1</td><td sides="TB">Execution records</td></tr></table>>];
-  d2 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D2</td><td sides="TB">Reports</td></tr></table>>];
-  d3 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D3</td><td sides="TB">Evidence bundles</td></tr></table>>];
+  d2 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D2</td><td sides="TB">Reports (stored files)</td></tr></table>>];
+  d3 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D3</td><td sides="TB">Evidence bundles (own copies<br/>of a report and a record)</td></tr></table>>];
   d4 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D4</td><td sides="TB">Project copy</td></tr></table>>];
 
   dev  -> p1 [label="project, victim,\noptions"];
   proj -> p1 [label="source, tests"];
-  p1 -> d4 [dir=both, label="project copy /\ncompiled tests"];
-  p1 -> tools [dir=both, label="run requests /\ntest outcomes"];
+  p1 -> d4 [label="project copy"];
+  d4 -> p1 [label="compiled tests"];
+  p1 -> tools [label="classpath and\nrun requests"];
+  tools -> p1 [label="classpath,\ntest outcomes"];
   p1 -> d1 [label="run outcomes"];
   d4 -> p2 [label="class files"];
-  p2 -> tools [dir=both, label="listing request /\nbytecode listing"];
-  p2 -> p1 [label="candidate\nranking"];
-  p1 -> p3 [label="runs, tallies,\ndeletion checks"];
+  p2 -> tools [label="listing request"];
+  tools -> p2 [label="bytecode listing"];
+  p2 -> p1 [label="candidate ranking\n(ranked policy)"];
+  p1 -> p3 [label="runs, tallies, deletion\nchecks, integrity, budget"];
   p2 -> p3 [label="resource edges"];
   p3 -> d2 [label="report"];
-  p3 -> dev [label="verdict summary"];
+  p3 -> dev [label="report, verdict\nsummary"];
   d1 -> p4 [label="execution record"];
   d2 -> p4 [label="report"];
   p4 -> d3 [label="bundle"];
   p4 -> dev [label="bundle folder"];
   rev -> p5 [label="bundle folder"];
   d3 -> p5 [label="bundle"];
-  p5 -> rev [label="OK or problems"];
-  rev -> p6 [label="bundle, checkout"];
-  d3 -> p6 [dir=both, label="bundle /\nreplay bundle"];
-  p6 -> tools [dir=both, label="run requests /\ntest outcomes"];
+  p5 -> rev [label="check result"];
+  rev -> p6 [label="bundle folder,\ncheckout"];
+  d3 -> p6 [label="bundle"];
+  p6 -> tools [label="classpath and\nrun requests"];
+  tools -> p6 [label="classpath,\ntest outcomes"];
+  p6 -> d3 [label="replay bundle"];
   p6 -> rev [label="comparison"];
+  rev -> p7 [label="report or\nbundle name"];
+  d2 -> p7 [label="report"];
+  d3 -> p7 [label="bundle"];
+  p5 -> p7 [label="verification\nresult"];
+  p7 -> rev [label="report view,\nverification result"];
 }
 @enddot

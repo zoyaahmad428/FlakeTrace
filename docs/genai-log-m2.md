@@ -1720,3 +1720,16 @@ guards in 7.2. **What I changed:** I set the scope and the rules (code first, La
 
 Ownership checkpoint: walk each figure through `run_diagnose`, `diagnose`, `_steps`, `_pair_steps`, `_certify`
 and `decide` without notes.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group B: SSDs, domain model, report model, DFDs)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** redraw the data and interaction figures to match schema v3, the CLI/UI exits and the review's DFD
+findings. **Kept:** the portrait domain model; required/nullable/optional legend; reserved enum values marked from
+`eval/report.py`; three review paths in SSD-2; a seventh DFD process for review; level 2 titled order mode.
+**Rejected:** edge merging (`concentrate`) in the DFD, which made flows ambiguous; ortho routing for the domain model.
+**What I changed:** M1 and M3 agreed I fix their figure captions and figure-describing sentences.
+
+Ownership checkpoint: say for each DFD flow which function produces it, and why a report in D2 and its copy in D3
+are different stores.

@@ -1,6 +1,7 @@
 @startdot dfd_level2_diagnose
 digraph dfd_level2_diagnose {
-  graph [dpi=200, rankdir=TB, fontname="Helvetica", nodesep=0.4, ranksep=0.55];
+  graph [dpi=200, rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.45,
+         label="Order mode. In pair mode, 1.2 to 1.5 are replaced by one pair scan with a confirmation run.", labelloc=t, fontsize=16];
   node  [fontname="Helvetica", fontsize=16, color=black];
   edge  [fontname="Helvetica", fontsize=15, color=black];
 
@@ -21,26 +22,37 @@ digraph dfd_level2_diagnose {
 
   d1 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D1</td><td sides="TB">Execution records</td></tr></table>>];
   d4 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D4</td><td sides="TB">Project copy</td></tr></table>>];
-  d5 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D5</td><td sides="TB">Budget ledger</td></tr></table>>];
+  d5 [shape=plain, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6"><tr><td sides="TBR">D5</td><td sides="TB">Budget ledger (internal to 1)</td></tr></table>>];
 
   dev  -> p11 [label="project, victim,\noptions"];
   proj -> p11 [label="source, tests"];
   p11 -> d4 [label="project copy"];
+  p11 -> tools [label="classpath request"];
+  tools -> p11 [label="classpath (tests\ncompiled in the copy)"];
+  p11 -> d5 [label="budget limits"];
   p11 -> p12 [label="test order,\nvictim"];
   p12 -> p13 [label="reference\nfailure"];
   p13 -> p14 [xlabel="alone tally"];
-  p2  -> p14 [label="candidate\nranking"];
+  p2  -> p14 [label="candidate ranking\n(ranked policy)"];
   p14 -> p15 [label="failing order"];
   p14 -> p16 [label="polluter"];
   p15 -> p16 [label="kept\npolluters"];
-  p16 -> p17 [xlabel="kept sequence,\ndeletion checks"];
-  p17 -> p3  [label="runs, tallies,\ndeletion checks"];
+  p16 -> p17 [xlabel="kept sequence"];
+  p11 -> p3  [label="source integrity"];
+  p13 -> p3  [label="alone tally"];
+  p16 -> p3  [label="deletion checks"];
+  p17 -> p3  [label="sequence tally,\nrunner status"];
+  p18 -> p3  [label="budget account"];
 
-  {p12 p13 p14 p15 p16 p17} -> p18 [dir=both, label="order /\noutcomes"];
+  {p12 p13 p14 p15 p16 p17} -> p18 [dir=both];
+  p18 -> p18_note [style=invis];
+  p18_note [shape=plaintext, fontsize=15, label="each of 1.2-1.7 sends an order\nto 1.8 and gets the outcomes"];
   d4  -> p18 [label="compiled tests"];
-  p18 -> tools [dir=both, label="run requests /\ntest outcomes"];
+  p18 -> tools [label="run request"];
+  tools -> p18 [label="test outcomes"];
   p18 -> d1 [label="run outcomes"];
-  p18 -> d5 [dir=both, label="invocations spent /\nbudget left"];
+  p18 -> d5 [label="invocations spent"];
+  d5 -> p18 [label="budget left"];
   {rank=same; p12; p13}
   {rank=same; p14; p15}
   {rank=same; p16; p17}

@@ -4,7 +4,7 @@ skinparam classAttributeIconSize 0
 hide empty methods
 hide empty members
 skinparam nodesep 25
-skinparam ranksep 120
+skinparam ranksep 110
 
 class Report {
   +schema_version : Integer = 3
@@ -30,12 +30,12 @@ class ResourceEdge {
   +shared_resource : SharedResource
   +polluter_write_location : CodeLocation
   +victim_read_location : CodeLocation
-  +depth : Integer [0..1]
+  +depth : Integer {optional}
 }
 
 class FailureSignature {
   +exception_type : String
-  +message : String [0..1]
+  +message : String [0..1] {optional}
   +stack_trace : String
 }
 
@@ -44,7 +44,7 @@ class DeletionCheck {
   +status : DeletionStatus
   +source : DeletionSource
   +round : Integer
-  +runs : RunCounts [0..1]
+  +runs : RunCounts [0..1]\n  {null exactly when status = NOT_RUN}
 }
 
 class SourceIntegrity {
@@ -84,20 +84,21 @@ class OrderExploration {
 }
 
 ' composition: a nested JSON object exists only inside its report document
-Report *--> "0..* resource_edges" ResourceEdge
-' composition: a nested JSON object exists only inside its report document
-Report *--> "0..1 failure_signature" FailureSignature
-' composition: a nested JSON object exists only inside its report document
-Report *--> "0..* deletion_checks" DeletionCheck
-' composition: a nested JSON object exists only inside its report document
-Report *--> "1 source_integrity" SourceIntegrity
-' composition: a nested JSON object exists only inside its report document
-Report *--> "0..1 assurance" Assurance
-' composition: a nested JSON object exists only inside its report document
-Report *--> "0..1 budget" BudgetAccount
-' composition: a nested JSON object exists only inside its report document
-Report *--> "0..1 order_exploration" OrderExploration
+Report *--> "0..*\nresource_edges\n{required, may be empty}" ResourceEdge
+Report *--> "0..1\nfailure_signature\n{required, may be null}" FailureSignature
+Report *--> "0..*\ndeletion_checks\n{required, may be empty}" DeletionCheck
+Report *--> "1\nsource_integrity" SourceIntegrity
+Report *--> "0..1\nassurance\n{optional}" Assurance
+Report *--> "0..1\nbudget\n{optional}" BudgetAccount
+Report *--> "0..1\norder_exploration\n{optional}" OrderExploration
 ResourceEdge -[hidden]down- Assurance
 FailureSignature -[hidden]down- BudgetAccount
 SourceIntegrity -[hidden]down- OrderExploration
+
+legend bottom
+Every key is required unless marked {optional} (the key may be missing).
+[0..1] on a required key: the key is always present, its value may be null.
+[*] or 0..* on a required key: the key is always present, the list may be empty.
+Value types and enumerations: Figure 5.13; schema: eval/schema/report.schema.json (v3).
+endlegend
 @enduml

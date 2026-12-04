@@ -2445,3 +2445,21 @@ own copy of the code, not from the review's description.
   `grep -rn '\\todo{' chapters` -> nothing. Figure 5.9 (Certify) is new; deployment and later Chapter 5 figures
   move up by one number (all references are `\ref`).
 - **Limitation:** 5.8 prints at 5.7 pt, below the 6 pt aim.
+
+## Report diagram fixes after the Form 5 review, Group B: data and interaction figures (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, figure findings 4.2-4.5, 5.1, 5.11-5.15 (now 5.12-5.16 after the new
+  Figure 5.9): match schema v3 and the exits in the code.
+- **Read first:** `eval/schema/report.schema.json` (required keys, nullable defs), `eval/report.py` (emitted
+  assurance values), `runner/order_runner.py` (synthetic crash and timeout outcomes), `runner/cli.py`,
+  `runner/replay.py`, `eval/bundle.py` (`verify_bundle`, `_main`), `ui/server.py` (routes), `runner/budget.py`
+  (`PHASES`). Traces in `docs/10-Final1/diagram-rationale.md` sections 2, 3, 9, 10.
+- **Render:** PlantUML one file per call, exit 0 each. Printed at their report widths: domain model 6.9 pt (portrait,
+  no rotation), report structure 6.9 pt, value types 9.4 pt, SSD-1 to SSD-4 about 7 to 12 pt, DFD context 7.0 pt,
+  level 1 6.1 pt, level 2 5.9 pt. Each PNG opened and checked against the code.
+- **Found while drawing:** Graphviz `concentrate` merged DFD edges carrying different data (rejected); `ortho`
+  routing overprinted the domain model's association labels (rejected for polyline). Making the domain model a
+  normal-size figure left its `[p]` float stranded on page 80; changed to `[htbp]`.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 218 pages, no undefined or multiply defined references, no todo.
+- **Limitation:** DFD level 2 prints at 5.9 pt; values marked reserved are read from `eval/report.py` today and must
+  be rechecked if it changes.

@@ -2,8 +2,9 @@
 !include style.iuml
 hide methods
 hide empty members
-skinparam nodesep 60
-skinparam ranksep 70
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam linetype polyline
 
 class Project
 class Test {
@@ -48,29 +49,29 @@ class "Evidence bundle" as Bundle
 class "Execution record" as Record
 
 Project "1" -down- "1..*" Test : contains >
-Order "*" -up- "1..*" Test : lists >
-Run "*" -right- "1" Order : executes >
+Test "1..*" -right- "*" Order : < lists
+Order "1" -down- "*" Run : < executes
 ' composition: a test outcome exists only inside the run that produced it
 Run "1" *-down- "1..*" Outcome : contains >
-Outcome "*" -up- "1" Test : is of >
-Outcome "1" -right- "0..1" Signature : fails with >
+Test "1" -down- "*" Outcome : < is of
+Outcome -down- "0..1" Signature : fails with >
 
-Diagnosis "*" -down- "1" Test : for victim >
-Diagnosis "*" -down- "0..*" Test : blames >
-Diagnosis "1" -left- "1..*" Run : performs >
-Diagnosis "1" -up- "1" Budget : is limited by >
-Diagnosis "*" -- "0..1" Signature : compares against >
+Test "1" -down- "*" Diagnosis : < for victim
+Test "0..*" -down- "*" Diagnosis : < blames
+Diagnosis "1" -right- "1..*" Run : performs >
+Budget "1" -right- "1" Diagnosis : < is limited by
+Diagnosis "*" -down- "0..1" Signature : compares against\n(reference) >
 ' composition: a deletion check belongs to one diagnosis and has no meaning outside it
-Diagnosis "1" *-right- "0..*" Deletion : contains >
-Deletion "*" -down- "1" Test : removes >
+Diagnosis "1" *-down- "0..*" Deletion : contains >
+Deletion "*" -up- "1" Test : removes >
 
-Report "1" -down- "1" Diagnosis : concludes >
-Report "1" -right- "0..*" Overlap : cites >
-Overlap "*" -right- "1" Resource : on >
-Overlap "*" -- "1" Test : may write (polluter) >
-Overlap "*" -- "1" Test : may read (victim) >
+Diagnosis "1" -down- "1" Report : < concludes
+Report "1" -down- "0..*" Overlap : cites >
+Overlap "*" -down- "1" Resource : on >
+Overlap "*" -up- "1" Test : may write (polluter) >
+Overlap "*" -up- "1" Test : may read (victim) >
 
-Bundle "1" -right- "1" Report : packages >
-Bundle "1" -down- "1" Record : packages >
-Record "1" -down- "1..*" Run : records >
+Report "1" -right- "0..1" Bundle : < packages
+Bundle "0..1" -down- "1" Record : packages >
+Record "1" -up- "1..*" Run : records >
 @enduml
