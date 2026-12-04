@@ -2379,3 +2379,16 @@ own copy of the code, not from the review's description.
   layers side by side at 3.5-5.3 pt; a Graphviz DOT version reordered packages). 9a with Report on top: seven
   layouts tried; kept the one where the two pure-value tally types are attributes, 7.9 pt, 9b 6.0 pt. UC1 gains its
   extension point. Each rendered one file at a time; lint exit 0.
+
+## Gantt correction: benchmark manifest and baselines (2026-12-04)
+
+- **Finding (raised by M2):** the Gantt said "Done (#1, #54)", carried over from the Mid figure after checking only
+  merge titles. Checked against the code and docs: `eval/benchmark/manifest.json` is frozen with 14 cases (8 fixture
+  cases with ground truth, 1 recorded POC case, 5 idoft cases); the random-order baseline (`eval/baseline.py`,
+  `eval/tools/run_baseline_real.py`) was run for real on F1-F4 only (`eval/reports/baseline_results.json`, PR #54);
+  the idoft cases are metadata only, never cloned, built or run (`eval/README.md`); FJ-03 is not in the manifest.
+- **Fix:** status "Partial: manifest frozen, 14 cases (#1, #106); random baseline on F1-F4 only (#54); idoft not
+  run"; actual span 9 Oct - 19 Nov (#106 last touched the manifest). `py -3 mid-eval-report/scripts/gantt.py` ->
+  2220 x 2406 px, 6.1 pt; row inspected.
+- **For M3 (her folder, not edited):** `eval/README.md` says the random baseline was "run for real" (11 Oct) and
+  later that it "remains not-yet-run", and still says "11 frozen cases" (now 14).

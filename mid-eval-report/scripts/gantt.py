@@ -38,7 +38,8 @@ SECTIONS = [
          (date(2026, 10, 9), date(2026, 11, 21)),
          "Partial: fresh JVM per order, project copy (#104),\npinned container (#153); no security sandbox"),
         ("Benchmark manifest and baselines", "M3", date(2026, 8, 1), date(2026, 10, 31),
-         (date(2026, 10, 9), date(2026, 10, 11)), "Done (#1, #54)"),
+         (date(2026, 10, 9), date(2026, 11, 19)),
+         "Partial: manifest frozen, 14 cases (#1, #106);\nrandom baseline on F1-F4 only (#54); idoft not run"),
     ]),
     ("Iteration 2  (Nov - Jan)", [
         ("Dynamic resource collection", "M1", date(2026, 11, 1), date(2026, 12, 31),
