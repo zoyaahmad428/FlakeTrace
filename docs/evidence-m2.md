@@ -2463,3 +2463,17 @@ own copy of the code, not from the review's description.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 218 pages, no undefined or multiply defined references, no todo.
 - **Limitation:** DFD level 2 prints at 5.9 pt; values marked reserved are read from `eval/report.py` today and must
   be rechecked if it changes.
+
+## Report diagram fixes after the Form 5 review, Group C: architecture, components, deployment (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, findings 5.2, 5.3, 5.4, 5.5, 5.9 (deployment, now 5.10).
+- **Read first:** `ui/server.py` (imports and routes), `ui/web/src/screens/Source.tsx`, `ui/web/src/state.tsx`,
+  `ui/web/src/lib/api.ts` (which screen calls which API path; Graph, Repair, EvoSuite and Verify are `NotBuilt`
+  placeholders, not drawn), `runner/replay.py` (imports), `runner/policy.py` (`EvidenceRanker`),
+  `.github/workflows/ci.yml` and `report.yml` (jobs, `setup-*` steps, triggers).
+- **Render:** PlantUML one file per call, exit 0 each. Printed: logical architecture 6.2 pt, diagnosis components
+  6.8 pt, report components 9.0 pt (at 0.7 text width), web UI components 6.0 pt, deployment 9.4 pt.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 220 pages, no undefined or multiply defined references, no todo;
+  Figures 5.1 to 5.10 print in number order next to their text (5.2 before 5.3).
+- **Limitation:** the report text on p. 51 still says the packages "meet only through the contracts"; the review
+  asks for different wording, not part of these figure fixes.

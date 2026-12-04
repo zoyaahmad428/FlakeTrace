@@ -158,6 +158,11 @@ replaced by layers with built parts only, and gains the web UI, replay, bundles,
 | Technical services | Test execution · Recording · Workspace and integrity · Bundle storage · Schema validation | `runner/order_runner.py`, `harness/`, `discovery.py` · `recording.py` · `workspace.py`, `integrity.py` · `runner/bundle.py` · `eval/schema_validator.py` |
 | External | Maven · JVM · javap | called by Test execution and Evidence extraction |
 
+**Changed after the 4 Dec review (Form 5 review, Figure 5.2).** A legend marks the figure as selected dependencies;
+the backend's direct calls are labelled: `verify_bundle` (UC2, UC3) and `validate_report` (UC2), from `ui/server.py`'s
+imports (`from eval.bundle import verify_bundle`, `from eval.schema_validator import validate_report`). Caption says
+"selected dependencies". Figure order: 5.2 now prints before 5.3 (checked in the built PDF). Printed 6.2 pt.
+
 ## 5. Component views (5a, 5b, 5c)
 
 `diagrams/final/components_diagnosis.puml`, `components_report.puml`, `components_webui.puml` →
@@ -200,6 +205,18 @@ existed; the budget and recording wrappers, bundles, replay's bundle check and t
 `eval/report.py` `assemble_report`; `eval/outcome.py` `decide`; `eval/stats.py` `wilson_interval`;
 `eval/schema_validator.py` `validate_report`; `runner/bundle.py` `write_bundle`, `read_bundle`; `eval/bundle.py` ·
 5c `ui/web/src/lib/api.ts`, `state.tsx`, `screens/Source.tsx`, `screens/Target.tsx`; `ui/server.py`.
+
+**Changed after the 4 Dec review (Form 5 review, Figures 5.3–5.5).** 5a: `rank_candidates` labelled "ranked policy
+only", with candidates in and the ranked order out, provided by evidence extraction through `EvidenceRanker`
+(`runner/policy.py`, used by `run_steps` only when `policy == "ranked"`); the `OrderRunner` interface labelled
+`run_ordered(order)` → outcome per test; runner chain folded vertically (6.8 pt). 5b: Replay added: it requires
+`prepare_runner`, `check_deletions` and `repeat` from Diagnosis, `read_bundle`/`write_bundle`,
+`analyse_pair`/`report_fields` and `assemble_report` (`runner/replay.py` imports); the CLI requires `replay`;
+javap connector no longer crosses the schema and decision sockets (9.0 pt). 5c: app state split into live run state
+(POST diagnose, GET jobs/{id}, `ui/web/src/state.tsx`) and the loaded report; the source screen's loads (GET reports,
+report, bundles, bundle with verification; POST check-bundle, validate; `ui/web/src/screens/Source.tsx`) and the
+backend reading `eval/reports` and `eval/bundles`; result screens (Diagnosis, Certificate, Export) read the loaded
+report. Placeholder screens (Graph, Repair, EvoSuite, Verify: `NotBuilt`) not drawn (6.0 pt).
 
 ## 6. `diagnose` design sequence diagrams (6a, 6b)
 
@@ -456,6 +473,13 @@ report had no deployment diagram; the web UI, the Docker image and the extra CI 
 `PORT = 8765`, subprocess) · `ui/start.cmd` · `runner/order_runner.py` (Maven, `java` subprocesses) ·
 `evidence/extract.py` (`javap`) · `Dockerfile` (base image, Python, entry point) · `.github/workflows/ci.yml`
 (jobs, JDK 8, Python 3.11, Node 22), `report.yml`.
+
+**Changed after the 4 Dec review (Form 5 review, deployment; now Figure 5.10).** GitHub Actions split into the CI
+workflow (`ci.yml`: python-eval Python 3.11; fixture-build JDK 8, Maven; runner JDK 8, Maven, Python 3.11; evidence
+JDK 8, Python 3.11; ui JDK 8, Python 3.11, Node 22) and the separate report workflow (`report.yml`: build-report,
+Python 3.11, `xu-cheng/latex-action`, uploads the PDF artifact; triggered by changes under `mid-eval-report/`). The
+container labelled "for reproduction, trusted projects only" (ADR-012 §5). No product deployment drawn: FlakeTrace is
+not deployed to a server. GitHub placed below the machine (hidden link) so it prints at 9.4 pt.
 
 ## 12. Gantt, plan vs actual
 

@@ -13,22 +13,22 @@ component "Diagnosis" as Diag {
 component "Budgeted runner" as Bud
 component "Recording runner" as Rec
 component "JVM order runner" as Jvm
-component "Evidence extraction" as Evid
+component "Evidence extraction\n(EvidenceRanker)" as Evid
 component "Maven & JDK" as Tools <<external>>
 
 () "OrderRunner" as OR1
 () "OrderRunner" as OR2
 () "OrderRunner" as OR3
-() "rank_candidates" as IRank
+() "rank_candidates\n(ranked policy only)" as IRank
 
-IDiag -right- Diag
-Diag -right-( OR1
+IDiag -down- Diag
+Diag -right-( OR1 : run_ordered(order) ->\noutcome per test
 OR1 -right- Bud
-Bud -right-( OR2
-OR2 -right- Rec
-Rec -right-( OR3
-OR3 -right- Jvm
-Jvm .down.> Tools : builds and runs
-Pol -down-( IRank
+Bud -down-( OR2
+OR2 -down- Rec
+Rec -down-( OR3
+OR3 -down- Jvm
+Jvm .right.> Tools : classpath (Maven);\none fresh JVM per order
+Pol -down-( IRank : candidates ->\nranked order
 IRank -down- Evid
 @enduml

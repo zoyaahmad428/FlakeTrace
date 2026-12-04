@@ -5,8 +5,11 @@ skinparam componentStyle uml2
 component "Web UI" as Web {
   component "Source screen" as Src
   component "Target screen" as Tgt
-  component "Run state" as State
-  component "Result screens" as Res
+  component "App state" as State {
+    component "Live run state\n(job, polled)" as Live
+    component "Loaded report" as Loaded
+  }
+  component "Result screens\n(Diagnosis, Certificate, Export)" as Res
 }
 
 () "HTTP API" as IApi
@@ -16,16 +19,19 @@ component "HTTP backend" as Back
 component "Bundle check" as Check
 component "Schema validation" as Schema
 component "Command-line interface" as CLI
+artifact "Committed evidence\n(eval/reports, eval/bundles)" as Files
 
-Tgt .right.> State : starts a run
-Res .left.> State : reads the report
-Src -down-( IApi
-Tgt -down-( IApi
-State -down-( IApi
+Src -down-( IApi : GET reports, report, bundles,\nbundle (with verification);\nPOST check-bundle, validate
+Src .right.> Loaded : stored report\nor bundle report
+Tgt .right.> Live : starts a run
+Live -down-( IApi : POST diagnose;\nGET jobs/{id}
+Live .right.> Loaded : finished run's report
+Res .up.> Loaded : reads
 IApi -down- Back
 Back -down-( IVer
 Back -down-( IVal
 IVer -down- Check
 IVal -down- Schema
-Back .right.> CLI : runs as subprocess
+Back .right.> CLI : runs as subprocess\n(one job at a time)
+Back .down.> Files : reads
 @enduml

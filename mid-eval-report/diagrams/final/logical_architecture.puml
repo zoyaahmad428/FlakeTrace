@@ -80,6 +80,14 @@ Evid ..> Javap
 
 Replay ..> CLI : (a)
 ReportA ..> Diag : (b)
+Backend ..> Check : verify_bundle\n(UC2, UC3)
+Backend ..> Schema : validate_report\n(UC2)
+
+legend bottom
+Selected dependencies only: layer-to-layer arrows stand for the
+package dependencies inside them; named arrows are the direct calls
+the text discusses. (a), (b): the two upward dependencies.
+endlegend
 
 Diag -[hidden]right- Replay
 Replay -[hidden]right- Check

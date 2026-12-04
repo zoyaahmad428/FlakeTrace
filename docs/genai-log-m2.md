@@ -1733,3 +1733,16 @@ findings. **Kept:** the portrait domain model; required/nullable/optional legend
 
 Ownership checkpoint: say for each DFD flow which function produces it, and why a report in D2 and its copy in D3
 are different stores.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group C: architecture, components, deployment)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** clarify the logical architecture, the three component views and the deployment diagram per the review.
+**Kept:** selected-dependency legend and labelled backend calls; ranking marked ranked-only; replay path; stored vs
+live report paths in the web UI; two GitHub workflows with each job's tooling; GitHub placed below the machine.
+**Rejected:** a deployment layout that printed at 3.7 pt. **What I changed:** set the scope; placeholder screens
+stay out of the figure.
+
+Ownership checkpoint: explain the OrderRunner wrapper chain, and the two paths by which a report reaches the web
+UI's result screens.
