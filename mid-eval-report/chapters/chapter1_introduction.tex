@@ -1,8 +1,10 @@
 % ===========================================================================
 % OWNER: M1 (Zoya Ahmad)
 % GRADED BY: Form 3 #3 Vision, scope & success criteria (10)
-% DRAW FROM: docs/00-Meta/project-one-pager.md, docs/02-Requirements/scope-boundary.md, docs/00-Meta/stream-and-status.md, docs/00-Meta/stakeholder-evidence.md, docs/07-Defense/decisions/*
-% NOTE: Scope must match the approved proposal and the post-defence narrowing; success criteria must be measurable
+% DRAW FROM: docs/00-Meta/project-one-pager.md, docs/02-Requirements/scope-boundary.md, docs/00-Meta/stream-and-status.md, docs/00-Meta/stakeholder-evidence.md, docs/07-Defense/decisions/*,
+%            docs/10-Final1/iteration-2-plan.md, docs/10-Final1/supervisor-agenda.md (v5, confirmed 1 Dec), docs/10-Final1/action-register.md, eval/reports/*.json
+% NOTE: Scope must match the approved proposal, the post-defence narrowing and the supervisor-confirmed
+%       boundary of 1 Dec 2026 (A10); success criteria must be measurable. v2.0: updated for Iteration 2.
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Introduction and Project Vision}
@@ -12,30 +14,36 @@ in Java projects built with Maven and tested with JUnit~4 (including JUnit~3 tes
 order-dependent failure happens when a test passes on its own but fails after certain other tests
 have run, because those tests left shared state behind.
 
-The developer gives FlakeTrace the project folder and the name of the failing test. In
-Iteration~1 this is one command:
+The developer gives FlakeTrace the project folder and the name of the failing test. This is one
+command (a web interface over the same command was added in Iteration~2, ADR-009):
 \begin{center}
 \texttt{py -m runner diagnose -{}-project <folder> -{}-victim <Class\#method>}
 \end{center}
-FlakeTrace then runs controlled test orders, each in a fresh JVM, and writes two files: an
-execution record of every run, and a JSON report that follows the team's report schema
-(Figure~\ref{ch5:fig:datamodel}). The report gives one of three outcomes:
+FlakeTrace then runs controlled test orders, each in a fresh JVM, on a disposable copy of the project
+by default (ADR-012), and writes an execution record of every run and a JSON report that follows the
+team's report schema (Figure~\ref{ch5:fig:datamodel}). The report gives one of three outcomes
+(ADR-010):
 \begin{itemize}
-\item \texttt{VERIFIED}: the tests responsible (the \emph{polluters}), a reduced order that
-  reproduces the failure, how often it reproduced with a 95\% Wilson interval, and the shared
-  resource with the exact code locations where it is written and read;
-\item \texttt{CANDIDATE}: a reproducing order with a supporting resource, but a reproduction rate
-  below the confidence threshold;
-\item \texttt{UNRESOLVED}: no conclusion, with a typed reason such as \texttt{VICTIM\_FAILS\_ALONE}
-  or \texttt{NOT\_REPRODUCED}.
+\item \texttt{VERIFIED (sequence)}: a reduced sequence of earlier tests, the \emph{polluters}, that
+  reproduced the same failure in $n=20$ repeated runs with a 95\% Wilson lower bound of at least 0.70;
+  the victim passed alone in every one of 20 runs; each kept test was needed under the
+  repeated-removal rule (ADR-011); and a static write/read overlap exists. It is about the sequence:
+  the shared resource is a static overlap, a possible mechanism, not confirmed as the cause;
+\item \texttt{CANDIDATE}: a sequence that reproduces, but without a supported static overlap or below
+  the replay threshold;
+\item \texttt{UNRESOLVED}: no conclusion, with a typed reason such as \texttt{VICTIM\_FAILS\_ALONE},
+  \texttt{NOT\_REPRODUCED} or \texttt{BUDGET\_EXHAUSTED}.
 \end{itemize}
-FlakeTrace never changes the project it analyses: it reads the compiled classes, runs the tests
-as they are, and hashes the project's files before and after every diagnosis to show this.
+FlakeTrace reads the compiled classes and runs the tests as they are. It hashes the project's files
+around each diagnosis (top-level \texttt{target/} and \texttt{.git/} excluded) and reports whether
+they are identical; each committed fixture report says so (for example \texttt{eval/reports/f1.json}:
+``26 files hashed (SHA-256) before and after; all identical''). It is meant for trusted projects only:
+a fresh JVM resets in-memory state, not files or the environment (ADR-012).
 
 Its purpose is to replace the manual search developers do today, rerunning subsets of the suite
 until the culprit appears, with a bounded diagnosis whose result anyone can check. It does not
 detect flaky tests in general and does not repair them. Section~\ref{ch1:sec:scope} separates
-what Iteration~1 has built from what is planned for later iterations.
+what Iterations~1 and~2 have built from what is planned for FYP-2.
 \section{Problem Statement}\label{ch1:sec:problem}
 \begin{quote}
 When a Java test passes in isolation but fails after other tests have run, developers can usually
@@ -56,8 +64,9 @@ Three consequences follow from this statement and shape the whole project:
 \item \textbf{The output is evidence, not a fix.} The result tells the developer what to inspect;
   changing the code stays with the developer.
 \item \textbf{The process is bounded.} An unbounded search is what developers already do by hand.
-  Iteration~1 bounds the number of orders and repeats; an explicit execution budget is planned
-  for a later iteration.
+  Iteration~1 bounded the number of orders and repeats; Iteration~2 added an explicit execution
+  budget in test-method invocations, with a reserve for the verification runs (ADR-014,
+  \texttt{-{}-budget-invocations}).
 \end{itemize}
 \section{Problem Context and Motivation}\label{ch1:sec:context}
 \paragraph{How common the problem is.} Order dependence is a major source of flaky tests in Java:
@@ -89,8 +98,9 @@ are baselines it will be compared against, not its starting point (Section~\ref{
 \paragraph{A limit in the evidence.} None of the three interviewed teams uses Java, Maven or JUnit;
 their stacks are Python and TypeScript, and their shared state is mostly database records. The
 interviews show that the \emph{workflow problem} is real. That Java teams face it rests on the
-published Java studies above. An interview with a Java developer is planned after the Mid
-evaluation.
+published Java studies above. A Java practitioner workflow check was prepared in Iteration~2
+(protocol, consent text and acceptance task in \texttt{docs/10-Final1/practitioner-check.md}) but
+no session has been held; with the supervisor's agreement of 1~December~2026 it moves to FYP-2.
 \section{Project Vision}\label{ch1:sec:vision}
 FlakeTrace aims to turn ``this test is flaky'' into a result a developer can check and act on: which
 earlier tests break the failing test, through which shared state, how reliably that happens, and,
@@ -109,18 +119,24 @@ The project does not claim a new algorithm, and it does not claim to fix flaky t
 three properties of the complete product:
 \begin{enumerate}
 \item \textbf{Typed abstention:} when the evidence is insufficient, the result is a named reason,
-  never a guess. Built in Iteration~1.
-\item \textbf{Intervention-backed evidence:} the polluters are confirmed by controlled reruns, not
-  only inferred from the code; the shared resource is supporting evidence. Built in Iteration~1.
-\item \textbf{Budget as a first-class input:} the tool spends a declared number of test
-  executions and then stops. Planned for a later iteration.
+  never a guess. Built in Iteration~1; extended in Iteration~2 with \texttt{BUDGET\_EXHAUSTED} and
+  \texttt{INCONSISTENT\_OUTCOMES}.
+\item \textbf{Rerun-backed sequence evidence:} the polluters are confirmed by controlled reruns and
+  by removing each kept test and rerunning, not only inferred from the code. Built in Iterations~1
+  and~2. The shared resource is a static overlap; confirming it by an intervention (ADR-015) is
+  accepted only as a spike and is not built.
+\item \textbf{Budget as a first-class input:} the tool spends a declared number of test-method
+  invocations and then stops. Built in Iteration~2 (ADR-014).
 \end{enumerate}
-The evaluation named in the statement is also later work: real benchmark projects start in
-Iteration~2, and the frozen held-out evaluation is in FYP-2.
+The evaluation named in the statement is partly done: one real fastjson case (FJ-03) has been run
+through the whole pipeline in Iteration~2; the second real project and the frozen held-out
+evaluation are in FYP-2 (supervisor's reply C4, confirmed 1~December~2026).
 \section{Project Objectives}\label{ch1:sec:objectives}
-Each objective in Table~\ref{ch1:tab:objectives} has a measure that can be checked, and a status. Iteration~1 results are from
-the seven committed fixture reports in \texttt{eval/reports/} (Table~\ref{ch8:tab:fixture-results});
-the requirements behind each objective are in Table~\ref{ch4:tab:fr}.
+Each objective in Table~\ref{ch1:tab:objectives} has a measure that can be checked, and a status at
+the FYP-1 Final. Fixture results are from the eight committed reports in \texttt{eval/reports/}
+(F1--F4, N1--N4, schema version~3; Table~\ref{ch8:tab:fixture-results}); FJ-03 results are from the
+committed bundles in \texttt{eval/bundles/}; the requirements behind each objective are in
+Table~\ref{ch4:tab:fr}.
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -138,42 +154,56 @@ the requirements behind each objective are in Table~\ref{ch4:tab:fr}.
 \endfoot
 O1 & Find the polluter or polluters of a known order-dependent failure from one command. &
 Every seeded order-dependent fixture case ends \texttt{VERIFIED} with its true polluters. &
-Met on fixtures: F1--F4 \texttt{VERIFIED}, including F3's two polluters. Real projects: from Iteration~2. \\
+Met on fixtures: F1--F4 \texttt{VERIFIED}, including F3's two polluters. Real case FJ-03: given only
+the target test as input, pair mode constructed a reproducing pair, \texttt{CANDIDATE} (no static
+overlap found). \\
 \addlinespace
 O2 & Never give a confident diagnosis that is not supported. &
 No \texttt{VERIFIED} result on any negative control. &
-Met on fixtures: N1--N3 all \texttt{UNRESOLVED} with a typed reason. \\
+Met on fixtures: N1--N4 all \texttt{UNRESOLVED} with a typed reason. \\
 \addlinespace
 O3 & Report how reliably the failure reproduces. &
-Every report gives the count out of 20 runs and a 95\% Wilson interval; \texttt{VERIFIED} needs a
+Every report gives the count out of $n=20$ runs and a 95\% Wilson interval; \texttt{VERIFIED} needs a
 lower bound of at least 0.70, which means at least 19 of 20. &
-Built: F1--F4 reproduced 20/20 (interval 0.84--1.00). \\
+Built: F1--F4 reproduced 20/20, lower bound 0.839 (\texttt{reproduction} in \texttt{eval/reports/f1--f4.json}). \\
 \addlinespace
 O4 & Explain the failure through shared state. &
-Every \texttt{VERIFIED} report names the resource and the bytecode locations of the polluter's
-write and the victim's read. &
-Met on fixtures for static fields and system properties; filesystem paths in FYP-2. \\
+Every \texttt{VERIFIED} report names a static write/read overlap and the bytecode locations of the
+polluter's write and the victim's read, as a possible mechanism, not a confirmed cause. &
+Met on fixtures for static fields and system properties (resource level \texttt{STATIC\_OVERLAP},
+mechanism \texttt{NOT\_ASSESSED}). Not met on FJ-03 (level \texttt{NONE}). Filesystem and runtime
+evidence in FYP-2. \\
 \addlinespace
-O5 & Leave the analysed project unchanged. &
-File hashes before and after every diagnosis are equal. &
-Met: integrity check passed in all seven fixture reports. \\
+O5 & Do not change the analysed project's files. &
+Project files hashed around each diagnosis (top-level \texttt{target/} and \texttt{.git/} excluded)
+are identical. &
+Met in all eight fixture reports (\texttt{source\_integrity.passed}). Runs on a disposable copy by
+default. Trusted projects only. \\
 \addlinespace
 O6 & Diagnose at lower cost than existing approaches. &
-At least 25\% fewer test executions (median) than the strongest baseline, losing at most 5
+At least 25\% fewer test-method invocations (median) than the strongest baseline, losing at most 5
 percentage points of success at the same budget. &
-Later iterations: needs the execution budget, candidate ranking and published baselines. \\
+Not yet measured. The budget ledger and the \texttt{original}, \texttt{ranked} and \texttt{random}
+policies are built (ADR-014); on FJ-03 \texttt{ranked} equals \texttt{original} because there is no
+static edge to rank by. The comparison with published baselines is FYP-2. \\
 \addlinespace
 O7 & Make results reproducible by others. &
-A frozen benchmark of real projects with yield and exclusions published, and a clean Linux
-install from the documentation. &
-FYP-2. \\
+A result can be checked and re-run on another machine; a frozen benchmark of real projects with
+yield and exclusions is published. &
+Partly met: evidence bundles with \texttt{verify} and \texttt{replay} (ADR-013), 29 committed;
+replayed with the same verdict on a second machine by M1 (FT009). A pinned container image
+reproduces F1 (W27). The frozen benchmark is FYP-2. \\
 \end{longtable}
 }
 \section{Project Scope}\label{ch1:sec:scope}
 The scope is the approved proposal's scope after the narrowing described below. It is kept in
-\texttt{docs/02-Requirements/scope-boundary.md}; Table~\ref{ch1:tab:scope} adds what Iteration~1
-has actually built. Everything outside the three supported resource families (databases, network,
-caches, services, threads, timing) is recorded as unsupported evidence, never diagnosed.
+\texttt{docs/02-Requirements/scope-boundary.md}; Table~\ref{ch1:tab:scope} adds what Iterations~1
+and~2 have actually built. On 1~December~2026 the supervisor confirmed static fields and system
+properties as the demonstrated FYP-1 resource boundary for trusted projects, with filesystem and
+runtime evidence kept visible for FYP-2 (panel action A10; reply D2--D3 in
+\texttt{docs/10-Final1/supervisor-agenda.md}). Everything outside the supported families
+(databases, network, caches, services, threads, timing) is recorded as unsupported evidence, never
+diagnosed.
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -193,22 +223,34 @@ caches, services, threads, timing) is recorded as unsupported evidence, never di
 Maven project input and test discovery; environment recorded in every execution record; JUnit~4
 and JUnit~3 tests run through JUnitCore, one fresh JVM per order; reproduction in the given or
 discovered order, then up to 31 valid shuffled orders; victim-alone check; one-by-one polluter
-search, then delta debugging to a 1-minimal set; failure-signature normalisation; 20 repeated
+search, then delta debugging to a smaller set; failure-signature normalisation; 20 repeated
 runs with 95\% Wilson intervals; static bytecode extraction of static fields and system
 properties, including set-up, tear-down and static initialisers, at depth 1--5 with
 auto-deepening; outcome decision with typed reasons; schema-validated JSON report and execution
 record; source-integrity hashing; command-line tool with CI exit codes; seeded fixture suite with
 written ground truth; CI on every pull request. \\
 \addlinespace
-\textbf{Committed, not yet built} &
-Containerised runner (rootless, network disabled, resource limits, redaction of paths and
-credentials); execution budget with a reserved verification share; candidate ranking and a
-cost-aware search policy; filesystem paths as the third resource family; test--resource graph;
-runtime evidence as a fallback where static analysis cannot explain a case (ADR-001); fidelity
-to projects whose build runs suite classes; a runnable replay command in the report; frozen
-benchmark of real projects with yield and exclusions; published baselines (iFixFlakies, RankF);
-ablations including the depth sweep; statistics layer; reproducibility bundle; clean Linux
-install from the documentation. Iteration~2 (November--January, ending at the FYP-1 Final evaluation) is committed to ranking and the adaptive policy, runtime evidence, the graph, the ablation harness, one real benchmark project end to end and a first container deployment; the rest follows in FYP-2 (Section~\ref{ch3:sec:it2}). \\
+\textbf{Built in Iteration~2} &
+Phase tallies in every report and the verdict contract of ADR-010 (\texttt{VERIFIED (sequence)},
+\texttt{CANDIDATE} without a static overlap); deletion checks, each kept test removed and the rest
+rerun 20 times (ADR-011); class-grouped JUnit~4 lifecycle as the default and a disposable project
+copy (ADR-012); evidence bundles with \texttt{verify} (recount from the record) and \texttt{replay}
+(ADR-013); execution budget in test-method invocations with a verification reserve, and the
+\texttt{original}, \texttt{ranked} and \texttt{random} search policies (ADR-014); pair mode, an
+optional mode that diagnoses from the victim alone (ADR-016); every static edge listed in the report
+and candidate ranking from static evidence (Chapter~\ref{ch7m1:chap}); schema version~3; a web
+interface over the command (ADR-009); a pinned container image for reproducibility, not isolation
+(W27); one real case, fastjson FJ-03, through the whole pipeline. \\
+\addlinespace
+\textbf{Committed, not yet built (FYP-2)} &
+Hardened containerised runner (rootless, network disabled, resource limits, redaction of paths and
+credentials); filesystem paths as the third resource family; runtime evidence where static analysis
+cannot explain a case (ADR-001) and the resource intervention check (ADR-015, accepted as a spike
+only); test--resource graph; fidelity to projects whose build runs suite classes; brittle tests;
+frozen benchmark of real projects with yield and exclusions, a second real project and the held-out
+evaluation; published baselines (iFixFlakies, RankF); ablations including the depth sweep; the Java
+practitioner workflow check; clean Linux install from the documentation
+(Table~\ref{ch10:tab:iterations}). \\
 \addlinespace
 \textbf{Supporting, if time allows} &
 HTML report, explanation chain with evidence labels, plain-language explanation mode,
@@ -242,7 +284,13 @@ safe multi-tenant execution. \\
   diagnosed; everything else is opaque.
 \item \textbf{No instrumentation in Iteration~1.} After the proposal defence (approved with minor
   modifications), ADR-001 fixed Iteration~1 to controlled reruns plus static analysis, with a
-  runtime agent as the Iteration~2 fallback.
+  runtime agent as the Iteration~2 fallback. That agent was not built in Iteration~2; the team
+  accepted ADR-015's cheaper intervention check as a spike instead, also not built
+  (\texttt{docs/04-Implementation/evidence-collector.md} §3a).
+\item \textbf{The FYP-1 boundary (1~December~2026).} After the Mid, the supervisor confirmed static
+  fields and system properties for trusted projects as the demonstrated FYP-1 boundary; filesystem
+  paths and runtime evidence stay committed for FYP-2 (A10). He also confirmed pair mode as an
+  optional execution mode within diagnosis (reply D4) and moved the practitioner check to FYP-2.
 \end{itemize}
 Certificate-Driven Remediation was added as a gated module, not committed scope, so that the
 exclusion of automatic repair still holds.
@@ -262,33 +310,37 @@ interfaces. Table~\ref{ch1:tab:modules} summarises them; Chapter~5 gives the arc
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
 \caption{FlakeTrace modules}\label{ch1:tab:modules}\\
 \toprule
-\textbf{Module} & \textbf{Responsibility (built in Iteration~1)} & \textbf{Gives to the other modules} \\
+\textbf{Module} & \textbf{Responsibility (built in Iterations~1 and~2)} & \textbf{Gives to the other modules} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Module} & \textbf{Responsibility (built in Iteration~1)} & \textbf{Gives to the other modules} \\
+\textbf{Module} & \textbf{Responsibility (built in Iterations~1 and~2)} & \textbf{Gives to the other modules} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
 \textbf{Bounded search and verification} (M2, \texttt{runner/}) &
-Runs tests in a given order in a fresh JVM; reproduces the failure, including shuffled orders;
-checks the victim alone; finds the polluters one by one or by delta debugging; repeats the reduced
-order; hashes the project; writes the execution record; provides the \texttt{diagnose} command. &
-Victim, polluters, reduced order, raw run counts, failure signature, integrity result, path of the
-execution record. \\
+Runs tests in a given order in a fresh JVM, on a disposable copy; reproduces the failure, including
+shuffled orders, or builds candidate pairs in pair mode; checks the victim alone; finds the polluters
+one by one or by delta debugging; removes each kept test and reruns; keeps the budget ledger; hashes
+the project; writes the execution record and the bundle; provides the \texttt{diagnose} and
+\texttt{replay} commands and the web interface. &
+Victim, polluters, reduced order, phase tallies, deletion checks, budget spent, failure signature,
+integrity result, execution record and bundle. \\
 \addlinespace
 \textbf{Resource evidence} (M1, \texttt{evidence/}) &
 Reads the compiled classes with \texttt{javap}; finds static-field and system-property reads and
-writes reachable from each test, including set-up and tear-down; matches the polluter's writes to
-the victim's reads. &
-The shared resource and the code locations of the polluter's write and the victim's read, or
-\texttt{null} when no edge is found, plus the evidence limitations. \\
+writes reachable from each test, including set-up and tear-down, to depth~2 by default and up to~5;
+matches the polluter's writes to the victim's reads; lists every edge; ranks candidate tests by
+their static evidence. &
+Every static edge (resource, polluter's write location, victim's read location, depth), or none, plus
+the evidence limitations; a ranked candidate list for the \texttt{ranked} policy. \\
 \addlinespace
 \textbf{Evaluation} (M3, \texttt{eval/}, \texttt{fixtures/}) &
-Computes Wilson intervals; decides the outcome and the typed reason; assembles the report and
-validates it against the schema; maintains the seeded fixture suite with written ground truth and
-the team's own random-order baseline. &
+Computes Wilson intervals; decides the outcome and the typed reason from the phase tallies;
+assembles the report and validates it against its own schema version; recounts a bundle from its
+record (\texttt{verify}); maintains the seeded fixture suite with written ground truth, the team's
+own random-order baseline and the FJ-03 real-case protocol. &
 The final, schema-validated report; ground truth and baseline results to check the other two
 modules against. \\
 \end{longtable}
@@ -296,16 +348,14 @@ modules against. \\
 
 The modules depend on each other in one direction per diagnosis: the runner's polluters decide
 which test pairs the evidence module analyses, and the evaluation module needs both the run counts
-and the evidence before it can decide the outcome. Later iterations add the planned components of
-the proposal's architecture to these modules: a project adapter and sandboxed runner, a
-test--resource graph, a planner that ranks candidates within a budget, and a certificate generator,
-with Certificate-Driven Remediation as a gated extension. In that design the dependency becomes a
-loop: the planner's budget decisions change what the evidence module observes, which changes the
-graph and so the planner's next decision.
+and the evidence before it can decide the outcome. Iteration~2 added one step in the other
+direction: with the \texttt{ranked} policy, the evidence module orders the candidates before the
+runner searches them, within the budget. The order runner is a fresh JVM per order on a disposable
+copy of the project, for trusted projects only; the hardened container, the test--resource graph and
+Certificate-Driven Remediation (gated) remain FYP-2.
 \section{Stakeholders and User Classes}\label{ch1:sec:stakeholders}
-FlakeTrace has three user classes. Chapter~4 models two of them as system actors: the
-\emph{Developer}, who runs the tool, and the \emph{CI Pipeline}, which a CI maintainer configures
-to run it (Figure~\ref{ch4:fig:usecases}). Table~\ref{ch1:tab:users} describes each class. The
+FlakeTrace has three user classes, described in Table~\ref{ch1:tab:users}; the use case diagram
+(Figure~\ref{ch4:fig:usecases}) shows the actors who use the built system. The
 people interviewed so far were a chief executive, an engineering lead and a full-stack engineer;
 no dedicated QA engineer or CI maintainer has been interviewed yet, so those two rows describe the
 roles rather than interview findings.
@@ -389,13 +439,14 @@ Wilson 95\% lower bound of at least 0.70 over 20 clean replays, which in practic
 19 of 20. &
 Team policy; the Wilson estimator is from the literature \cite{brown2001interval}. \\
 \addlinespace
-Minimality &
-Every \texttt{VERIFIED} reduced order passes the 1-minimality deletion checks. &
-Delta debugging \cite{zeller2002ddmin}. \\
+Needed tests &
+In every \texttt{VERIFIED} sequence, each kept test is needed under the repeated-removal rule: with
+it removed, the victim passed all $m=20$ reruns (ADR-011). This is not proof for every subset. &
+Team rule (ADR-011), checking the result of delta debugging \cite{zeller2002ddmin}. \\
 \addlinespace
 Explanation &
-Every \texttt{VERIFIED} result names a polluter $\to$ resource $\to$ victim path in a supported
-resource family. &
+Every \texttt{VERIFIED} result names a static polluter-write $\to$ resource $\to$ victim-read overlap
+in a supported resource family, reported as a possible mechanism, not a confirmed cause. &
 Design rule: shared state alone is not proof \cite{gyori2015poldet}. \\
 \addlinespace
 No false confidence &
@@ -403,7 +454,7 @@ No \texttt{VERIFIED} result on any negative control. &
 Design rule. \\
 \addlinespace
 Cost &
-At least 25\% fewer test executions (median) than iFixFlakies or unguided minimisation, at the same
+At least 25\% fewer test-method invocations (median) than iFixFlakies or unguided minimisation, at the same
 isolation success, on the cases both can solve. &
 Project-set target. \\
 \addlinespace
@@ -413,7 +464,7 @@ intervals. &
 Project-set target. \\
 \addlinespace
 Overhead &
-Runtime evidence collection below a threshold accepted by stakeholders. &
+Runtime evidence collection (FYP-2) below a threshold accepted by stakeholders. &
 No number yet, deliberately: it will be set from measurement, with the interview bounds as
 context (5--15 minutes per pull request, up to 30 minutes on request). \\
 \end{longtable}
@@ -436,13 +487,17 @@ statement of the rule as ``at least 18 of 20'' was corrected in the certificate 
 \begin{itemize}
 \item \textbf{Target projects:} Java projects built with Maven, with JUnit~4 tests or JUnit~3
   test classes. Diagnosis runs use JUnit's own \texttt{JUnitCore} in one JVM per order, not
-  Maven Surefire (ADR-003).
-\item \textbf{Platform:} JDK~8 or newer and Python~3.11. CI runs on Ubuntu with JDK~8; development
-  is on Windows and WSL. The evidence module uses only the Python standard library and the JDK's
-  \texttt{javap}.
-\item \textbf{No changes to the analysed project:} FlakeTrace never writes to the project's source,
-  a promise made to the defence panel, and checks it by hashing.
-\item \textbf{No instrumentation in Iteration~1:} evidence is static only (ADR-001).
+  Maven Surefire (ADR-003). Since Iteration~2, consecutive tests of one JUnit~4 class run as one
+  request, so \texttt{@BeforeClass}/\texttt{@AfterClass} run once per class as under Surefire; JUnit~3
+  classes stay per method (ADR-012; shown on the lifecycle-control fixture).
+\item \textbf{Platform:} JDK~8 or newer and Python~3.11 (3.10 is the lowest that installs the pinned
+  dependencies). CI runs on Ubuntu with JDK~8; development is on Windows and WSL. The evidence module
+  uses only the Python standard library and the JDK's \texttt{javap}. fastjson needs JDK~8.
+\item \textbf{Do not change the analysed project:} by default FlakeTrace works on a disposable copy
+  of the project, and it hashes the project's files around each diagnosis (top-level
+  \texttt{target/} and \texttt{.git/} excluded). This cannot show what a test writes outside the
+  project, so only trusted projects are supported (ADR-012).
+\item \textbf{No instrumentation in Iterations~1 and~2:} evidence is static only (ADR-001).
 \item \textbf{Limits of the static evidence,} stated in every report: calls into the JDK and
   third-party libraries are not followed; reflection and virtual dispatch are not resolved; only
   static fields and constant-key system properties are modelled; the values written are not
@@ -450,8 +505,8 @@ statement of the rule as ``at least 18 of 20'' was corrected in the certificate 
   modelled; and missing evidence is never taken as proof of independence.
 \item \textbf{Self-hosted and free to run:} no cloud service, GPU or paid API.
 \item \textbf{Team and time:} three members with fixed ownership of separate folders, integrated
-  only through the contracts; Iteration~1 had to be complete for the Mid evaluation on
-  16~October~2026.
+  only through the contracts; Iteration~1 was complete for the Mid evaluation on 16~October~2026, and
+  Iteration~2 for the FYP-1 Final on 9--10~December~2026.
 \end{itemize}
 
 \paragraph{Assumptions.} Each assumption below is believed but not yet shown, and is stated as such.
@@ -459,18 +514,20 @@ statement of the rule as ``at least 18 of 20'' was corrected in the certificate 
 \item \textbf{The 31-order figure holds for Java.} It comes from a study of Python projects
   \cite{gruber2021flaky} (ADR-008). It will be checked on the real benchmark.
 \item \textbf{The supported resource families cover a useful share of real failures.} FlakeTrace's
-  own extractor has so far been run on one real project, fastjson, which relies heavily on global
-  static configuration; this favours the assumption. The benchmark in later iterations tests it.
+  own extractor has so far been run on one real project, fastjson. It found the shared static field
+  for FJ-01 and FJ-02, but not for FJ-03, where the state changes inside a JDK call
+  (\texttt{ThreadLocal.set}) that the extractor does not follow (Chapter~\ref{ch7m1:chap}). The
+  benchmark in FYP-2 tests the assumption.
 \item \textbf{Static analysis to depth~5 is enough for most cases.} At depths~4--5 it found the
   shared field in both fastjson cases measured (ADR-006), where the earlier test is a state-setter
-  for a brittle test, but that is two cases from one project. Where it is not
-  enough, runtime evidence is the planned fallback (ADR-001).
+  for a brittle test, but that is two cases from one project. FJ-03 shows a case no depth reaches.
+  Runtime evidence for such cases is FYP-2 (ADR-001).
 \item \textbf{Victims are the main case.} The literature supports this (Section~\ref{ch1:sec:context}).
   A brittle test fails alone, so FlakeTrace reports it as \texttt{VICTIM\_FAILS\_ALONE} instead of
   diagnosing it.
 \item \textbf{Java teams face the same workflow problem as the interviewed teams.} The interviewed
-  teams do not use Java (Section~\ref{ch1:sec:context}); an interview with a Java developer is
-  planned after the Mid evaluation.
+  teams do not use Java (Section~\ref{ch1:sec:context}); the Java practitioner check is prepared
+  and moves to FYP-2.
 \end{itemize}
 \section{Ethical, Legal and DEI Considerations}\label{ch1:sec:ethics}
 \paragraph{Legal.} Every project FlakeTrace is evaluated on is open source, and its licence is
@@ -482,13 +539,14 @@ manifests, logs, results and its own code, not third-party source. The IDoFT cat
 \paragraph{Ethics.} Three issues apply.
 \begin{itemize}
 \item \textbf{Running other people's code.} Diagnosing a failure means executing the project's
-  tests. Iteration~1 runs them as an ordinary local JVM process, so it should only be used on code
-  the user already runs. The committed containerised runner (rootless, network disabled, resource
-  limits, redaction of paths and credentials) is planned for a later iteration
+  tests. FlakeTrace runs them as ordinary local JVM processes on a disposable copy, so it should only
+  be used on trusted code the user already runs. The pinned container image of Iteration~2 fixes the
+  toolchain for reproducibility; it is not isolation. The hardened containerised runner (rootless,
+  network disabled, resource limits, redaction of paths and credentials) is FYP-2
   (Section~\ref{ch1:sec:scope}).
 \item \textbf{Handling code and test output.} Test output can contain proprietary details or
-  credentials. FlakeTrace is self-hosted, so nothing leaves the user's machine, and it never writes
-  to the analysed project.
+  credentials. FlakeTrace is self-hosted, so nothing leaves the user's machine; evidence bundles are
+  written without personal paths (ADR-013).
 \item \textbf{Responsible claims.} A confident but wrong diagnosis can make a developer change
   working code. FlakeTrace never claims definitive causality: it reports evidence, its limits and a
   reproduction rate, and abstains with a typed reason when the evidence is insufficient.
@@ -496,7 +554,8 @@ manifests, logs, results and its own code, not third-party source. The IDoFT cat
 The practitioner interviews were voluntary questionnaires about process and timing only; no
 source code, credentials or customer data were requested. Two participants are identified by role
 only until they confirm how they wish to be named. The team's use of generative AI is recorded in
-each member's log and in \texttt{docs/08-MidEval/genai-register.md}.
+each member's log and in \texttt{docs/08-MidEval/genai-register.md} (to the Mid) and
+\texttt{docs/10-Final1/genai-register.md} (after it).
 
 \paragraph{Diversity and inclusion.} FlakeTrace is free to run and needs no cloud subscription, GPU
 or paid API, so teams and institutions with few resources can use it. Diagnosing order-dependent
