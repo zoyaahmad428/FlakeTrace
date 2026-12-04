@@ -252,13 +252,8 @@
 
 
 
-\tableofcontents
-		\clearpage
-\listoffigures
-		\clearpage
-\listoftables
-\pagenumbering{arabic}
-\setcounter{page}{0}
+% FlakeTrace: the contents and lists are printed once in main.tex, after the front matter,
+% so they share the front matter's Roman page numbers (the PDF had two "page 1"s).
 
 
 
