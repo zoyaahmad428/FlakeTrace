@@ -1,283 +1,171 @@
 % ===========================================================================
 % OWNER: M3 (Zarpash Nasim)
-% GRADED BY: Form 3 #4 Requirements & acceptance criteria (15)
-% DRAW FROM: docs/02-Requirements/functional.md, non-functional.md, scope-boundary.md, docs/03-Design/certificate-contract.md, eval/schema/report.schema.json, fixtures/od-fixture/ground_truth.json
-% NOTE: Every FR/NFR needs an objective acceptance check; the traceability table links FR -> module -> file -> test
+% GRADED BY: Form 5 updated requirements and traceability (15)
+% DRAW FROM: docs/02-Requirements/functional.md, non-functional.md, scope-boundary.md, eval/schema/report.schema.json,
+%            docs/10-Final1/diagram-rationale.md sections 1-2, diagrams/final/use_cases.puml and ssd_*.puml
+% NOTE: Every FR/NFR has an objective acceptance check and a status on main: Implemented / Partial / Pending (FYP-2)
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Software Requirements}
 \section{User Interactions / Use Cases}
-FlakeTrace has two actors. A \textbf{Developer} invokes it directly against a failing test
-they are investigating. A \textbf{CI Pipeline} invokes it the same way, on demand for a known
-failing test rather than on every build --- Non-Functional Requirement NFR-1 (Section
-\ref{ch4:sec:nfr}) is the reason: our stakeholders' own CI-time budgets rule out running it on
-every successful build. Both actors drive the same seven use cases (Figure
-\ref{ch4:fig:usecases}): submit a diagnosis request, through to receiving a typed certificate.
+FlakeTrace has two actors and one supporting system. A \textbf{Developer} diagnoses a failing test they are investigating and reads the report. A \textbf{Reviewer}, such as a team member or the supervisor, reads a report, checks an evidence bundle and replays it on their own checkout. \textbf{Maven and the JDK} build the project and run its tests for FlakeTrace. The command line and the web UI raise the same system events, so neither is a use case of its own.
 
 \section{Use Case Diagram}
-% Use case diagram (M3): diagrams/m3/use_cases.puml -> figures/m3/use_cases.png
+Figure~\ref{ch4:fig:usecases} shows the six user-goal use cases built on \texttt{main}.
+
 \begin{figure}[H]\centering
-  \includegraphics[width=0.85\textwidth]{figures/m3/use_cases}
+  \includegraphics[width=0.9\textwidth]{figures/final/use_cases}
   \caption{FlakeTrace use case diagram}\label{ch4:fig:usecases}
 \end{figure}
-Figure \ref{ch4:fig:usecases} shows the whole committed project, not only what Iteration 1
-delivers: every use case carries the \texttt{<<iteration 1>>} stereotype because all seven are
-implemented on \texttt{main} today, but the attached notes mark exactly which part of each
-FR's full commitment is still a later iteration's work (container sandboxing, the filesystem
-resource family, the cost-aware adaptive search policy, and NFR-2's clean-machine deployment
-check --- Chapter 10) ---
-checked against the real code (\texttt{runner/}, \texttt{evidence/}) while drawing this
-diagram, not assumed from the proposal.
-\section{Detailed Use Cases}
-Table \ref{ch4:tab:usecases} summarises each use case from Figure \ref{ch4:fig:usecases}: who
-starts it, what it does, and which functional requirement it traces to. UC2--UC6 are not
-started directly by an actor --- they are \texttt{<<include>>}d in sequence by UC1, as the
-diagram shows. Full use-case descriptions (preconditions, main flow, postconditions) are in
-Appendix \ref{app:requirements}, Section \ref{appb:sec:usecases}, to keep this chapter
-readable.
 
-\begin{table}[H]\centering
+\textbf{Rationale.} The diagram shows who uses FlakeTrace and for which goal, as Larman draws it: user-goal use cases inside the system boundary, primary actors on the left, the supporting system on the right, plain association lines. UC5 \emph{extends} UC1 at its extension point ``bundle requested'' (\texttt{-{}-bundle}); UC2 \emph{includes} UC6, because every report opened is checked against its schema. \textbf{Changed since the Mid:} the Mid diagram chained internal steps (run orders, collect evidence, search, minimise, certificate) with \texttt{<<include>>}, which is functional decomposition, not user goals; those steps now live inside UC1's scenario. ``Invoke via the CLI'' (an interface, not a goal), the ``CI Pipeline'' actor (no diagnosis has run from CI) and the per-use-case notes are gone. Reading, packaging, checking and replaying evidence (UC2--UC6) are new in Iteration~2 (ADR-013, the web UI). \textbf{Trace:} UC1 \path{runner/cli.py} \texttt{diagnose}, \path{ui/server.py}; UC5 \path{runner/bundle.py} \texttt{write\_bundle}; UC2 and UC6 \path{ui/server.py}; UC3 \path{eval/bundle.py} \texttt{verify\_bundle}; UC4 \path{runner/replay.py}.
+
+\section{Detailed Use Cases}
+Table~\ref{ch4:tab:usecases} gives each use case's actor, goal and main success outcome, and the functional requirements it traces to. Fuller descriptions are in Appendix~\ref{app:requirements}, Section~\ref{appb:sec:usecases}.
+
+\begin{table}[H]\centering\small
 \caption{Use cases, actors and functional-requirement trace}\label{ch4:tab:usecases}
-\begin{tabular}{p{1.4cm}p{2.6cm}p{7.2cm}p{1.3cm}}
+\begin{tabular}{p{3.4cm}p{2.0cm}p{6.6cm}p{1.6cm}}
 \toprule
-\textbf{ID} & \textbf{Actor(s)} & \textbf{Description} & \textbf{Traces to} \\
+\textbf{Use case} & \textbf{Actor} & \textbf{Goal and main success outcome} & \textbf{Traces to} \\
 \midrule
-UC1 & Developer, CI Pipeline & Submit a diagnosis request: a pinned commit, Maven module,
-  target test and execution budget & FR-1 \\
-UC2 & (included by UC1) & Run the declared test order in one fresh JVM & FR-2 \\
-UC3 & (included by UC2) & Collect resource events (static fields, system properties) for
-  that run, attributed to the test methods involved & FR-3 \\
-UC4 & (included by UC3) & Rank and run candidate predecessors to find the one(s) that
-  reproduce the failure & FR-4 \\
-UC5 & (included by UC4) & Minimise the reproducing order to a 1-minimal sequence and verify
-  it with repeated clean replays & FR-5 \\
-UC6 & (included by UC5) & Receive the Verified / Candidate / Unresolved certificate with its
-  typed reason and evidence & FR-6 \\
-UC7 & Developer, CI Pipeline & Invoke FlakeTrace via its CLI and consume a CI-compatible exit
-  code & FR-7 \\
+UC1 Diagnose an order-dependent test & Developer & Given a project and a known victim test, get a typed report: \texttt{VERIFIED}, \texttt{CANDIDATE} or \texttt{UNRESOLVED} with a reason & FR-1--FR-5, FR-7 \\
+UC5 Package the evidence as a bundle (extends UC1) & Developer & When asked (\texttt{-{}-bundle}), the diagnosis also writes a portable bundle others can check & FR-6 \\
+UC2 Review a diagnosis report & Developer, Reviewer & Open a report or a committed bundle and read its verdict, runs and evidence & FR-6 \\
+UC6 Validate the report (included by UC2) & --- & Every report opened is checked against the schema its \texttt{schema\_version} names & FR-6 \\
+UC3 Check an evidence bundle & Reviewer & Recount a bundle's verdict from its record alone, without running anything & FR-6 \\
+UC4 Replay an evidence bundle & Reviewer & Re-run a bundle's kept sequence, victim alone and deletion checks on a checkout and compare the verdicts & FR-6, FR-7 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\subsection{System sequence diagrams}
+Figures~\ref{ch4:fig:ssd-diagnose}--\ref{ch4:fig:ssd-replay} give one system sequence diagram per use case worked in Iteration~2. In each, the actor sends one system event to FlakeTrace as a black box; FlakeTrace runs test orders on Maven and the JDK where needed and returns a report, a verdict comparison, or an error with its exit code. \textbf{Rationale.} Larman's practice: the actor and the system as a black box, the system events the actor sends and what comes back, with \texttt{alt}, \texttt{loop}, \texttt{opt} and \texttt{break} for the real branches. UC5 sits inside SSD-1 as \texttt{opt [bundle requested]}, and UC6 inside SSD-2 as the schema check. \textbf{Changed since the Mid:} the Mid had no system sequence diagram. \textbf{Trace:} SSD-1 \path{runner/cli.py} (exit 0 with a report, 2 for rejected input, 1 when Maven or the JVM fails); SSD-2 \path{ui/server.py}; SSD-3 \path{eval/bundle.py} (exit 0 OK, 1 problems); SSD-4 \path{runner/replay.py} (exit 0 same verdict, 4 different, 2 refused, 1 tool failure).
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.72\textwidth]{figures/final/ssd_diagnose}
+  \caption{SSD-1: UC1 Diagnose an order-dependent test}\label{ch4:fig:ssd-diagnose}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.6\textwidth]{figures/final/ssd_review}
+  \caption{SSD-2: UC2 Review a diagnosis report}\label{ch4:fig:ssd-review}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.55\textwidth]{figures/final/ssd_check}
+  \caption{SSD-3: UC3 Check an evidence bundle}\label{ch4:fig:ssd-check}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.95\textwidth]{figures/final/ssd_replay}
+  \caption{SSD-4: UC4 Replay an evidence bundle}\label{ch4:fig:ssd-replay}
+\end{figure}
+
 \section{Functional Requirements}
-FlakeTrace's seven functional requirements form one committed core pipeline rather than two
-independently deliverable modules, so Table \ref{ch4:tab:fr} presents them as a single
-sequence, in the order the use cases execute them. Each acceptance check is the objective,
-testable condition from \texttt{docs/02-Requirements/functional.md}; the \textbf{Status} column
-states what Iteration 1 actually delivers today, checked against the real code in
-\texttt{runner/} and \texttt{evidence/} rather than assumed from the proposal (consistent with
-Figure \ref{ch4:fig:usecases}'s notes). Section \ref{ch4:sec:traceability} links every row to
-the file(s) and test(s) that back it.
-
-\begin{longtable}{p{0.9cm}p{4.6cm}p{5.0cm}p{3.8cm}}
-\caption{Functional requirements, acceptance checks and Iteration-1 status}\label{ch4:tab:fr}\\
-\toprule
-\textbf{ID} & \textbf{Requirement} & \textbf{Acceptance Check} & \textbf{Iteration-1 Status} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{ID} & \textbf{Requirement} & \textbf{Acceptance Check} & \textbf{Iteration-1 Status} \\
-\midrule
-\endhead
-FR-1 & Accept a pinned commit, module, target test and budget; validate the project, discover
-  tests, record the environment & A frozen, reproducible case identity is emitted and stored &
-  \textbf{Partial.} \texttt{--project}/\texttt{--victim} accepted and validated; whatever
-  commit happens to be checked out is \emph{recorded} in the execution record (commit, JDK,
-  OS), done, tested. A pinned commit, a separate module identifier and an execution budget are
-  not accepted as inputs --- the CLI operates on whatever is on disk, with a fixed repeat count
-  (\texttt{--n}) rather than a cost/time budget. \textbf{Not built} --- a later iteration. \\
-FR-2 & Execute declared test orders in a sandboxed container, one fresh JVM per order & Outcomes
-  normalised to a failure signature; budgets/timeouts enforced; cleanup verified &
-  \textbf{Partial.} One fresh JVM per order: done, tested. Sandboxed container: \textbf{not
-  built} --- planned, a later iteration (Ch. 10). \\
-FR-3 & Collect bounded resource events for the three committed resource families, attributed to
-  test boundaries, at configurable analysis depth & Every reported event names the resource
-  identifier and bytecode offset; events outside a test boundary are recorded as such &
-  \textbf{Partial.} Static fields + system properties, depth 1--5 (auto-deepening): done,
-  tested. Filesystem paths: \textbf{not built} --- planned, a later iteration (Ch. 10). \\
-FR-4 & Rank candidates and select the next experiment by expected information gain per unit
-  cost & Two policies implemented: ranked one-by-one and cost-aware adaptive. Both evaluated &
-  \textbf{Partial.} One-by-one search in original order + delta-debugging minimisation: done,
-  tested --- but \textbf{not ranked}: \texttt{find\_polluter} accepts a \texttt{priority} list,
-  the CLI never passes one (checked directly in \texttt{runner/cli.py}). Ranking itself, and
-  the cost-aware adaptive policy: \textbf{not built} --- planned, a later iteration (Ch. 10). \\
-FR-5 & Minimise the reproducing order with 1-minimality deletion checks, then verify by repeated
-  clean replay with a Wilson interval & Deletion-minimality rate measured; multi-test candidates
-  preserved rather than discarded & \textbf{Done.} \\
-FR-6 & Emit Verified / Candidate / Unresolved with a typed reason, a human-readable report, the
-  exact replay command, and the evidence bundle & Contents per the certificate contract; no
-  numeric confidence score & \textbf{Partial.} Typed outcome, full evidence bundle,
-  schema-validated: done, tested. \textbf{Gap found while drafting this table:} the schema has
-  no literal replay-command field --- \texttt{reduced\_sequence} gives the ordered test list,
-  but nothing serialises it into a runnable command string. \\
-FR-7 & Provide a CLI with CI-compatible exit codes, installable on clean Linux from documentation
-  & See NFR-2 & \textbf{Partial.} CLI + exit codes: done, tested. Clean-Linux install verified by
-  a third party (NFR-2): \textbf{not attempted} --- a stated Final-2 exit requirement. \\
-\bottomrule
-\end{longtable}
-
-\section{Non-Functional Requirements}\label{ch4:sec:nfr}
-Table~\ref{ch4:tab:nfr} gives each non-functional requirement with the check that verifies it
-and its status; the subsections below explain each one. Only NFR-1 and NFR-2 carry identifiers in
-\path{docs/02-Requirements/non-functional.md}; the other rows are named as they are there.
+Table~\ref{ch4:tab:fr} gives the seven functional requirements from \path{docs/02-Requirements/functional.md}, each with its objective acceptance check and its status on \texttt{main} at the Final: \emph{Implemented}, \emph{Partial} (what is built and what is pending), or \emph{Pending, FYP-2}. Appendix~\ref{app:requirements} traces every row to its design, code and test.
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}}
-\caption{Non-functional requirements, acceptance checks and Iteration-1 status}\label{ch4:tab:nfr}\\
+\begin{longtable}{p{0.9cm}p{4.2cm}p{3.8cm}p{5.2cm}}
+\caption{Functional requirements, acceptance checks and status at the Final}\label{ch4:tab:fr}\\
 \toprule
-\textbf{Requirement} & \textbf{Acceptance check} & \textbf{Iteration-1 status}\\
+\textbf{ID} & \textbf{Requirement} & \textbf{Acceptance check} & \textbf{Status on main} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Requirement} & \textbf{Acceptance check} & \textbf{Iteration-1 status}\\
+\textbf{ID} & \textbf{Requirement} & \textbf{Acceptance check} & \textbf{Status on main} \\
 \midrule
 \endhead
-Reliability of a Verified result & Wilson 95\% lower bound $\geq 0.70$ over 20 replays (19 or 20 matching), checked by \texttt{eval.outcome.decide()} & \textbf{Met by construction}; tested in \path{eval/tests/test_outcome.py}\\
-NFR-1 Instrumentation overhead & Median and p95 runtime overhead against uninstrumented execution stay below a stakeholder-accepted threshold; exceeding it switches to a lighter collection mode & \textbf{Open}: no threshold yet; Iteration~1 evidence is static, so there is no runtime overhead to measure\\
-NFR-2 Clean-machine deployment & A third party installs on clean Linux from the documentation, runs one frozen case, gets the same certificate class, replays the order and removes all containers and workspaces & \textbf{Not attempted}; a Final-2 exit requirement\\
-Non-perturbation control & Passing and failing order, each uninstrumented and instrumented: all four outcomes match the expected signature before a measurement is accepted & \textbf{Not built} as an automated check\\
-Security for untrusted tests & Rootless container, network off during test execution, resource limits and verified cleanup, tested adversarially (Table~\ref{appb:tab:security}) & \textbf{Not built}: tests run as a native JVM process; planned for a later iteration\\
-Usability of abstentions & Every \texttt{UNRESOLVED} report names one typed reason, each mapped to a different next action & \textbf{Met}: six emitted reasons in \path{eval/outcome.py}\\
+FR-1 & Accept a pinned commit, module, target test and budget; validate the project, discover tests, record the environment & A frozen, reproducible case identity is emitted and stored &
+  \textbf{Partial.} Implemented: \texttt{-{}-project}, \texttt{-{}-victim}, \texttt{-{}-order} and a budget (\texttt{-{}-budget-invocations}, \texttt{-{}-budget-seconds}); the project's commit, uncommitted changes and environment are recorded (W22). Pending, FYP-2: a pinned commit and a module identifier as inputs. \\
+FR-2 & Execute declared test orders in an isolated environment, one fresh JVM per order & Outcomes normalised to a failure signature; budgets and timeouts enforced; cleanup verified &
+  \textbf{Partial.} Implemented: one fresh JVM per order with the class-grouped lifecycle, a 120\,s timeout, the budget ledger, a disposable copy of the project deleted afterwards, and project hashes around a diagnosis; a pinned container image for reproducibility (W27). Pending, FYP-2: the hardened container (rootless, no network, resource limits). \\
+FR-3 & Collect bounded resource events for the three committed resource families, attributed to test boundaries, at configurable depth & Every reported event names the resource and bytecode offset; events outside a test boundary are recorded as such &
+  \textbf{Partial.} Implemented: static fields and system properties, depth 1--5 with auto-deepening, every edge listed (W21). Pending, FYP-2: file-system paths and runtime evidence. \\
+FR-4 & Rank candidates and select the next experiment by expected information gain per unit cost & Two policies implemented: ranked one-by-one and cost-aware adaptive; both evaluated &
+  \textbf{Partial.} Implemented and evaluated on the fixtures and FJ-03: the \texttt{original}, \texttt{ranked} and \texttt{random} policies (W25) and pair mode (W35). Pending, FYP-2: the cost-aware adaptive policy. \\
+FR-5 & Minimise the reproducing order, check each kept test by deletion, then verify by repeated clean replay with a Wilson interval & Each kept test shown needed under the repeated-removal rule; multi-test candidates preserved &
+  \textbf{Implemented.} \texttt{ddmin}, deletion checks with $m = 20$ removals per kept test (ADR-011), $n = 20$ repeats with a Wilson interval; F3 keeps both polluters, each \texttt{NEEDED}. \\
+FR-6 & Emit Verified / Candidate / Unresolved with typed reasons, a human-readable report, the exact replay command, and the evidence bundle & Contents per the certificate contract; no single numeric confidence score &
+  \textbf{Implemented.} Schema-v3 reports for every status with separate sequence and resource assurance (ADR-010); a console summary and the web UI; evidence bundles whose \texttt{replay.md} gives the exact replay commands, with \texttt{verify} and \texttt{replay} (ADR-013). \\
+FR-7 & Provide a CLI with CI-compatible exit codes, installable on clean Linux from documentation & See NFR-2 &
+  \textbf{Partial.} Implemented: the CLI with exit codes 0--3 (\texttt{replay}: 0, 1, 2, 4) and the pinned container, run on a second machine by Member~1 (W27). Pending, FYP-2: a third party's clean-Linux install from the documentation (NFR-2). \\
 \bottomrule
 \end{longtable}}
 
+\section{Non-Functional Requirements}\label{ch4:sec:nfr}
+Table~\ref{ch4:tab:nfr} gives each non-functional requirement with its check and status. Only NFR-1 and NFR-2 carry identifiers in \path{docs/02-Requirements/non-functional.md}; the other rows are named as they are there.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
+\caption{Non-functional requirements, acceptance checks and status at the Final}\label{ch4:tab:nfr}\\
+\toprule
+\textbf{Requirement} & \textbf{Acceptance check} & \textbf{Status on main}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requirement} & \textbf{Acceptance check} & \textbf{Status on main}\\
+\midrule
+\endhead
+Reliability of a Verified result & Wilson 95\% lower bound $\geq 0.70$ over 20 replays (19 or 20 matching), with a clean alone check and every kept test needed & \textbf{Implemented} by \texttt{eval.outcome.decide()}; tested in \path{eval/tests/test_outcome.py}\\
+NFR-1 Instrumentation overhead & Median and p95 overhead against uninstrumented execution below a stakeholder-accepted threshold & \textbf{Pending, FYP-2}: evidence is static only, so there is no runtime overhead yet; no threshold set\\
+NFR-2 Clean-machine deployment & A third party installs on clean Linux from the documentation, runs one frozen case, gets the same certificate class, replays it and cleans up & \textbf{Partial}: the pinned container ran on a second machine (W27), and Member~1 replayed committed bundles from the written steps (W41b); a third party's clean install is pending, FYP-2\\
+Non-perturbation control & Passing and failing orders give the expected outcomes, and the project is left unchanged & \textbf{Partial}: project hashes around a diagnosis, a disposable copy, and a reset control run by Member~2 and re-run by Member~3 on another machine (W22, FT021); the instrumented half is pending, FYP-2, with runtime evidence\\
+Security for untrusted tests & Rootless container, no network during test execution, resource limits, verified cleanup, redaction (Table~\ref{appb:tab:security}) & \textbf{Partial}: bundles remove personal paths (\path{runner/bundle.py}); the hardened container is pending, FYP-2, so FlakeTrace is for trusted projects only\\
+Usability of abstentions & Every non-\texttt{VERIFIED} report names typed reasons, each mapped to a different next action & \textbf{Implemented}: eight \texttt{UNRESOLVED} reasons and five \texttt{CANDIDATE} reasons in \path{eval/outcome.py}; \texttt{NOT\_REPRODUCED} names pair mode as the next step\\
+\bottomrule
+\end{longtable}}
 
 \subsection{Reliability}
-A \textbf{Verified} certificate requires a Wilson 95\% lower bound $\geq 0.70$ on the
-reproduction rate out of 20 replays --- the only check \texttt{eval.outcome.decide()} actually
-makes (\texttt{sequence\_interval[0] >= lower\_bound\_threshold}, default 0.70); there is no
-separate raw-count check. At $n=20$ that threshold is cleared by \textbf{19 or 20} matching
-replays, not 18: \texttt{wilson\_interval(18, 20, 0.95)} gives a lower bound of 0.6990, strictly
-below 0.70, while 19/20 gives 0.7639 and 20/20 gives 0.8389 (checked directly against the real
-\texttt{eval/stats.py} while drafting this paragraph). An earlier draft of this requirement, and
-of \texttt{docs/03-Design/certificate-contract.md}, stated the threshold as ``$\geq 18$ of 20'';
-that number never actually passed under the implemented rule, so this chapter states the rule
-that is implemented. The 0.70 figure itself is unchanged and remains \textbf{project policy},
-not a published finding --- what changed is only the description of which raw counts satisfy
-it, not the policy. The Wilson estimator itself is tested against \texttt{statsmodels}
-(\texttt{eval/tests/test\_stats.py}), not just asserted. We never report a single numeric
-confidence score --- reliability is always \emph{matching failures out of $N$ replays plus an
-interval}, per the certificate contract.
+A \textbf{Verified} result requires a Wilson 95\% lower bound of at least 0.70 on the reproduction rate over 20 replays, a victim that does not fail alone, every kept test shown needed, and a supported static overlap (ADR-010). At $n = 20$ the threshold is cleared by 19 or 20 matching replays, not 18: \texttt{wilson\_interval(18, 20, 0.95)} gives a lower bound of 0.6990, while 19 of 20 gives 0.7639 and 20 of 20 gives 0.8389 (\path{eval/stats.py}). The 0.70 figure is project policy, not a published finding. The Wilson estimator is tested against \texttt{statsmodels} (\path{eval/tests/test_stats.py}). FlakeTrace never reports a single confidence score: reliability is always matching failures out of $n$ replays plus an interval.
 
-The \textbf{non-perturbation control} (execute the passing and failing order, each
-uninstrumented and instrumented, requiring all four outcomes to match before any measurement is
-accepted) is \textbf{not yet implemented as a dedicated, automated check} in Iteration 1. It
-remains a committed requirement, not a dropped one: our own N2 timezone-sensitivity defect
-(\texttt{docs/evidence-m3.md}) is exactly the kind of self-inflicted-failure risk this control
-exists to catch, found instead by manual cross-platform re-measurement.
-
-\subsection{Instrumentation Overhead (NFR-1)}
-No overhead threshold exists yet, deliberately --- \texttt{non-functional.md} states this
-explicitly rather than inventing a number before it is measured. Iteration 1's evidence
-collection is static-only (\texttt{javap} bytecode reads, no code is instrumented or executed
-differently because of FlakeTrace), so there is no runtime overhead to measure yet: this NFR
-becomes testable once Iteration 2 adds runtime instrumentation, if static evidence proves
-insufficient (\texttt{docs/03-Design/decisions/ADR-001-iteration1-evidence-without-
-instrumentation.md}). The envelope from stakeholder interviews (5--15 min PR-CI tolerance,
-SH1; 30 min opt-in, SH3) is recorded as context, not a current measurement.
-
-\subsection{Security and Usability}
-\textbf{Security.} \texttt{non-functional.md}'s security requirements (rootless containers, no
-network during test execution, resource limits, redaction) describe the \textbf{committed,
-containerised Iteration-1-and-beyond runtime} --- checked against the real code
-(\texttt{grep -rn "redact\textbackslash{}|rootless\textbackslash{}|sandbox" runner/ evidence/
-eval/}), none of it exists yet: Iteration 1 runs tests as a native JVM process
-(\texttt{runner/order\_runner.py}), not inside any container. This is a real, stated gap, not a
-silent one: every real diagnosis still runs real project code locally, so the committed
-sandboxing work is squarely a later iteration's scope (\texttt{docs/00-Meta/roadmap.md} places
-container/CI security in Iteration 3, Feb--Apr --- Chapter 10), named on the cut list in
-\texttt{docs/02-Requirements/scope-boundary.md} if the team is behind at Final-1.
-
-\textbf{Usability.} The proposal's brief described four generic abstention reasons (unsupported
-resource, budget exhausted, unstable build, inconsistent outcomes --- \texttt{docs/03-Design/
-certificate-contract.md}). What Iteration 1 actually built in \texttt{eval/outcome.py} is a
-\textbf{richer, different} typed-reason enum with six reasons the decision table can actually
-emit (\texttt{VICTIM\_FAILS\_ALONE}, \texttt{NOT\_REPRODUCED}, \texttt{SIGNATURE\_MISMATCH},
-\texttt{INFRASTRUCTURE\_FAILURE}, \texttt{NO\_SUPPORTED\_RESOURCE\_EVIDENCE},
-\texttt{SOURCE\_INTEGRITY\_FAILED}) plus one reserved for forward compatibility
-(\texttt{BELOW\_CONFIDENCE\_THRESHOLD}, never emitted --- \texttt{CANDIDATE} is used instead,
-a team decision recorded in \texttt{docs/contracts/report-schema.md}). This is a deliberate
-scope change from the proposal, not a drift we are hiding: every reason still maps to a
-different, concrete next action for the developer, which was the brief's actual usability
-requirement.
+\subsection{Security and usability}
+\textbf{Security.} The order runner runs the analysed tests as ordinary processes in a disposable copy of the project; it is not a sandbox. The pinned container of W27 is for reproducibility, not security. The rootless, network-free container that \path{non-functional.md} requires is FYP-2 work, so FlakeTrace is for trusted projects only. \textbf{Usability.} Every abstention carries a typed reason with a different next action; for example \texttt{NOT\_REPRODUCED} tells the developer to re-run with \texttt{-{}-search pairs}, and \texttt{BUDGET\_EXHAUSTED} reports what was spent in each phase.
 
 \section{Acceptance Criteria}
-Table \ref{ch4:tab:acceptance} reproduces the project's success criteria (\texttt{docs/02-
-Requirements/non-functional.md}, Q71) with an honest Iteration-1 status against each one ---
-some are met structurally by how \texttt{eval/outcome.py} is written, others are genuinely
-unmeasured yet.
+Table~\ref{ch4:tab:acceptance} gives the project's success criteria (\path{docs/02-Requirements/non-functional.md}) with their status at the Final.
 
-\begin{longtable}{p{4.3cm}p{3.6cm}p{5.8cm}}
-\caption{Success criteria and Iteration-1 status}\label{ch4:tab:acceptance}\\
+{\small
+\begin{longtable}{p{4.0cm}p{3.4cm}p{6.2cm}}
+\caption{Success criteria and status at the Final}\label{ch4:tab:acceptance}\\
 \toprule
-\textbf{Criterion} & \textbf{Target} & \textbf{Iteration-1 Status} \\
+\textbf{Criterion} & \textbf{Target} & \textbf{Status} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Criterion} & \textbf{Target} & \textbf{Iteration-1 Status} \\
+\textbf{Criterion} & \textbf{Target} & \textbf{Status} \\
 \midrule
 \endhead
-Verified threshold & Wilson lower bound $\geq 0.70$ (cleared by $\geq 19/20$ replays at
-  $n=20$, not 18 --- Section~\ref{ch4:sec:nfr}) & \textbf{Met by construction.} \texttt{decide()}
-  cannot reach \texttt{VERIFIED} any other way; tested in \texttt{eval/tests/test\_outcome.py}. \\
-Deletion checks & Every Verified sequence passes 1-minimality & \textbf{Met.} \texttt{ddmin}
-  (ADR-007) guarantees this for every multi-polluter case; real F3 case confirms it. \\
-Explanation & Every Verified explanation includes a test$\to$resource$\to$test path &
-  \textbf{Met by construction.} \texttt{decide()} requires a non-null resource edge before
-  \texttt{VERIFIED} is reachable. \\
-Controls & No false confident diagnosis on non-OD controls & \textbf{Partially measured.} All
-  3 negative controls in the fixture (N1, N2, N3) correctly abstain, never \texttt{VERIFIED}
-  (\texttt{fixtures/od-fixture/ground\_truth.json}). Not yet measured on a larger corpus. \\
-Cost reduction vs.\ baseline ($\geq 25\%$ lower median invocations) & $\geq 25\%$ & \textbf{Open
-  --- claim B11.} Our own random-order baseline now runs for real on F1--F4 (found the bug in
-  1--3 shuffles every trial); published-tool comparators (iFixFlakies, iDFlakies) are not yet
-  integrated, so the rigorous paired comparison this criterion requires is not yet possible. \\
-Success-at-budget ($\leq 5$pp lower, paired CIs) & $\leq 5$pp & \textbf{Open --- same claim
-  B11 gap.} \\
-Instrumentation overhead & Below a stakeholder-accepted threshold & \textbf{Open, no number
-  yet} --- see NFR-1 (Section \ref{ch4:sec:nfr}). \\
+Verified threshold & Wilson lower bound $\geq 0.70$ (19 or 20 of 20) & \textbf{Met by construction}: \texttt{decide()} cannot reach \texttt{VERIFIED} otherwise; tested in \path{eval/tests/test_outcome.py}. \\
+Deletion checks & Every kept test of a Verified sequence is needed under the repeated-removal rule & \textbf{Met}: ADR-011's tests T1--T5; on F3 both kept tests are \texttt{NEEDED} (20 of 20 passes without each). \\
+Explanation & Every Verified result has a test $\to$ resource $\to$ test static overlap & \textbf{Met by construction}: \texttt{VERIFIED} needs resource level \texttt{STATIC\_OVERLAP}; the overlap is a possible mechanism, not confirmed (\texttt{mechanism: NOT\_ASSESSED}). \\
+Controls & No false confident diagnosis on non-order-dependent controls & \textbf{Met on the fixture}: N1--N4 all end \texttt{UNRESOLVED} with a typed reason; the real case FJ-03, with no static edge, stays \texttt{CANDIDATE}. Not measured on a larger corpus. \\
+Cost reduction vs.\ baseline & $\geq 25\%$ lower median invocations & \textbf{Open}: the random-order baseline ran on F1--F4 only; no published tool has been run on the same cases (FYP-2). \\
+Success at budget & $\leq 5$ percentage points lower, paired intervals & \textbf{Open}: FJ-03 was run under one stated budget of 400 invocations; no paired comparison yet. \\
+Instrumentation overhead & Below a stakeholder-accepted threshold & \textbf{Open}: see NFR-1. \\
 \bottomrule
-\end{longtable}
+\end{longtable}}
 
 \section{Requirements Traceability}\label{ch4:sec:traceability}
-Table \ref{ch4:tab:traceability} traces every functional requirement to the real component,
-file(s) and test file(s) that implement and verify it, extending \texttt{functional.md}'s own
-component/owner table with the file-level detail the rubric asks for. Every file and test name
-was confirmed to exist in the repository before being written here (\texttt{ls runner/tests
-evidence/tests eval/tests}), not assumed from memory. M3's evaluation infrastructure
-(\texttt{eval/stats.py}, \texttt{eval/outcome.py}) underpins the acceptance check for every row,
-not just FR-5 and FR-6 where it is the primary implementer --- it is what turns each other
-component's raw counts into the objective pass/fail decision this chapter requires.
+Table~\ref{ch4:tab:traceability} summarises the trace; the full table, requirement by requirement with its design element, code, test or evidence and status, is in Appendix~\ref{app:requirements}.
 
-\begin{longtable}{p{0.8cm}p{3.5cm}p{3.6cm}p{3.6cm}p{2.2cm}}
-\caption{Requirements traceability: FR $\to$ component $\to$ file $\to$ test}\label{ch4:tab:traceability}\\
+{\small
+\begin{longtable}{p{0.9cm}p{3.6cm}p{4.2cm}p{4.0cm}}
+\caption{Requirements traceability summary}\label{ch4:tab:traceability}\\
 \toprule
-\textbf{FR} & \textbf{Component (owner)} & \textbf{File(s)} & \textbf{Test(s)} & \textbf{Status} \\
+\textbf{FR} & \textbf{Design} & \textbf{Code} & \textbf{Status} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{FR} & \textbf{Component (owner)} & \textbf{File(s)} & \textbf{Test(s)} & \textbf{Status} \\
+\textbf{FR} & \textbf{Design} & \textbf{Code} & \textbf{Status} \\
 \midrule
 \endhead
-FR-1 & Project adapter, discovery (M2) & \texttt{runner/diagnose.py}, \texttt{runner/
-  discovery.py} & \texttt{test\_diagnose.py}, \texttt{test\_discovery.py} & Done \\
-FR-2 & Sandbox runner (M2) & \texttt{runner/order\_runner.py} & \texttt{test\_order\_runner.py}
-  & Partial \\
-FR-3 & Evidence collector (M1) & \texttt{evidence/extract.py} & \texttt{test\_extract.py} &
-  Partial \\
-FR-4 & Diagnosis planner (M2) & \texttt{runner/search.py}, \texttt{runner/orders.py} &
-  \texttt{test\_search.py}, \texttt{test\_orders.py} & Partial \\
-FR-5 & Minimiser, verifier (M2); statistics (M3) & \texttt{runner/minimise.py},
-  \texttt{runner/verify.py}, \texttt{eval/stats.py} & \texttt{test\_minimise.py},
-  \texttt{eval/tests/test\_stats.py} & Done \\
-FR-6 & Certificate generator (M3, evidence path M1) & \texttt{eval/outcome.py},
-  \texttt{eval/report.py}, \texttt{eval/schema/report.schema.json} &
-  \texttt{eval/tests/test\_outcome.py}, \texttt{test\_report.py},
-  \texttt{test\_schema\_validator.py} & Partial \\
-FR-7 & CLI / CI adapter (M2) & \texttt{runner/cli.py} & \texttt{test\_cli.py} & Partial \\
+FR-1 & SSD-1; ADR-005, 014 & \path{runner/cli.py}, \path{discovery.py}, \path{diagnose.py} & Partial \\
+FR-2 & Deployment; ADR-003, 012 & \path{runner/order_runner.py}, \path{workspace.py}, \path{integrity.py}, \path{budget.py} & Partial \\
+FR-3 & DFD process 2; ADR-002, 006 & \path{evidence/extract.py} & Partial \\
+FR-4 & Search activity; ADR-008, 014, 016 & \path{runner/search.py}, \path{policy.py}, \path{orders.py} & Partial \\
+FR-5 & Diagnosis steps; ADR-007, 011 & \path{runner/minimise.py}, \path{deletion.py}, \path{verify.py}, \path{eval/stats.py} & Implemented \\
+FR-6 & Report data model; ADR-010, 013 & \path{eval/outcome.py}, \path{eval/report.py}, \path{runner/bundle.py}, \path{eval/bundle.py}, \path{runner/replay.py} & Implemented \\
+FR-7 & SSD-1, SSD-4; ADR-005, 009 & \path{runner/cli.py}, \path{ui/server.py}, \path{Dockerfile} & Partial \\
 \bottomrule
-\end{longtable}
-
-\noindent Full acceptance-check wording and the specific later-iteration gap behind every \textbf{Partial}
-is in Table \ref{ch4:tab:fr}; this table exists to let a reader (or the supervisor) go straight
-from a requirement to the code and test that back it, without re-deriving the mapping.
+\end{longtable}}

@@ -3732,3 +3732,22 @@ the FT015 entry's historical description of the worksheet's own self-contradicti
 correctly left as real level mentions, not stray markers); `grep -in "to fill in"` -> no output;
 `git status --short` shows only `docs/genai-log-m3.md` changed; `file docs/genai-log-m3.md` still
 reports CRLF line terminators after every edit, including the three blank-line fixes.
+
+## Report v2.0: `json_to_tex.py` for the schema-v3 reports (2026-12-04, written by M2 with M3's agreement)
+
+- **Requirement:** report v2.0 describes `main`; every results table is generated from `eval/reports/*.json`
+  (mid-eval-report/CLAUDE.md §3). The script left N4 out on purpose ("revisit for report v2") and printed a
+  `CANDIDATE` outcome without its `candidate_reasons`; CI rebuilt the table from the Mid tag's reports.
+- **Test-first:** new `mid-eval-report/scripts/test_json_to_tex.py`:
+  `py -3 -m unittest mid-eval-report/scripts/test_json_to_tex.py` on the unchanged script → `Ran 2 tests …
+  FAILED (failures=2)`: `'
+N4 & ' not found` (7 cases written) and no `BELOW` in a CANDIDATE row.
+- **Fix:** `CASES` includes `n4`; `outcome()` shows `unresolved_reason` or, for CANDIDATE, `candidate_reasons`.
+  After → `Ran 2 tests … OK`; `py -3 mid-eval-report/scripts/json_to_tex.py` → 8 cases.
+- **Table changes** from the current reports: N4 added; order lengths F2 6→8, F3 15→17, F4 3→14, N1 9→11,
+  N2 10→12, N3 4→6 (the reports were regenerated in Iteration 2 under schema v2/v3); N2's alone count now 6/20,
+  its own flakiness (`java.util.Random`), as `eval/README.md` says.
+- **CI (`.github/workflows/report.yml`, M2's file, M2 agreed):** runs the new tests and regenerates the table
+  from the current `eval/reports/` instead of the `mid-eval-v1` copy; `--reports` on the Mid tag's copy now
+  refuses (no `n4.json`).
+- **Limitation:** Windows 11, Python 3.14; the CI run is the check on Linux.
