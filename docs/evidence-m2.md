@@ -2416,3 +2416,12 @@ own copy of the code, not from the review's description.
 - **Verified:** `latexmk -g -pdf main.tex` in `mid-eval-report/` -> exit 0, 212 pages, no undefined or multiply
   defined references; `grep -rn '	odo{' chapters` -> nothing; Table 3.1 and Appendix A pages checked as images.
 - **Limitation:** only A10 is accepted. A1-A9 are `Done` by our judgement; their acceptance is the panel's.
+
+## Branch protection: `ui` is a required check (2026-12-04)
+
+- **Checked by M2** in GitHub Settings, Branches, rule on `main`, 2026-12-04: the required status checks include `ui`
+  (with `python-eval`, `fixture-build`, `runner`, `evidence`). No screenshot taken.
+- **History:** M3 recorded on 2026-11-20 that `ui` was not required (`docs/evidence-m3.md`, PR #109 entry); when it was
+  added is not recorded. The appendix screenshots are from 12 October, before the `ui` job existed (added 14 Oct).
+- **Changed:** `mid-eval-report/chapters/appendix_repository.tex` (five required jobs; the "not re-checked" sentence
+  replaced). `latexmk -g -pdf main.tex` -> exit 0, no undefined references.
