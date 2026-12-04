@@ -1,64 +1,44 @@
 % ===========================================================================
-% OWNER: Each owner adds their own large diagrams here; lead M1
-% GRADED BY: Form 3 #5-#6
-% DRAW FROM: diagrams/ and figures/
+% OWNER: Each owner adds their own large diagrams here; lead M1 (Zoya Ahmad)
+% GRADED BY: Form 5 design artefacts with rationale (20)
+% DRAW FROM: mid-eval-report/diagrams/final/*.puml, scripts/gantt.py, docs/10-Final1/diagram-rationale.md
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Additional Design Diagrams}\label{app:diagrams}
-This appendix indexes every design diagram in the report. It is also the place for full-page
-versions of diagrams too dense to read at text size; at present none is needed, because every
-diagram prints readably where it appears. Every diagram drawn for this report except the schedule
-is written in PlantUML, kept in \path{mid-eval-report/diagrams/m<N>/} beside its rendered image in
-\path{figures/m<N>/}; the schedule is drawn by a Python script, \path{mid-eval-report/scripts/gantt.py}.
-Either way, each diagram's source and history are in the repository like the code's.
+This appendix indexes every design diagram in report version 2.0. Every diagram prints at 6\,pt or more where it appears (the domain model on a landscape page), so none is repeated here. Each diagram's rationale, text summary and trace to code are in \path{docs/10-Final1/diagram-rationale.md}, shortened beside each figure in the chapters.
 
 \section*{Index of design diagrams}
-Table~\ref{app:tab:diagrams} lists every design diagram in the report, its owner, its source, and
-what it was drawn from. Behaviour and data diagrams show only what is built on \texttt{main};
-the architecture, use-case and schedule diagrams show the whole project, with planned parts marked.
+Table~\ref{app:tab:diagrams} lists every design diagram, the member whose part of the system it shows, its source, and its notation. The diagrams were redrawn for the Final by Member~2 (W38) and checked by the member who owns each subject. Every source is in \path{mid-eval-report/diagrams/final/}, except the schedule, which is drawn by \path{mid-eval-report/scripts/gantt.py}. Only what is built on \texttt{main} is drawn; planned work appears only in the schedule, marked as planned.
 
 {\small
 \setlength{\tabcolsep}{3pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
 \caption{Design diagrams in this report}\label{app:tab:diagrams}\\
 \toprule
-Figure & Owner & Source & Drawn from\\
+Figure & Subject & Source & Notation\\
 \midrule
 \endfirsthead
 \toprule
-Figure & Owner & Source & Drawn from\\
+Figure & Subject & Source & Notation\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Schedule, planned versus actual (Fig.~\ref{ch3:fig:gantt}) & M2 & \path{scripts/gantt.py} &
-  The proposal Gantt, merge dates on \texttt{main}, and phase dates stated by the team\\
-Use cases (Fig.~\ref{ch4:fig:usecases}) & M3 & \path{m3/use_cases.puml} &
-  \path{docs/02-Requirements/}: functional, non-functional and scope boundary\\
-Proposal block diagram (Fig.~\ref{ch5:fig:proposal-arch}) & -- & \path{figures/shared/} (image) &
-  As presented at the proposal defence; kept for comparison\\
-Architecture (Fig.~\ref{ch5:fig:arch}) & M2 & \path{m2/architecture.puml} &
-  \path{docs/contracts/interfaces.md} and the three code folders\\
-Domain model (Fig.~\ref{ch5:fig:domain}) & M1 & \path{m1/domain_model.puml} &
-  The contracts in \path{docs/contracts/}, \path{eval/baseline.py}, \path{runner/diagnose.py},
-  \path{runner/integrity.py}, \path{runner/recording.py}\\
-Report data model (Fig.~\ref{ch5:fig:datamodel}) & M1 & \path{m1/report_data_model.puml} &
-  \path{eval/schema/report.schema.json}; producers from \path{report-schema.md}\\
-\texttt{diagnose} sequence (Fig.~\ref{ch5:fig:diagnose-seq}) & M2 & \path{m2/diagnose_sequence.puml} &
-  \path{runner/cli.py}, \path{runner/diagnose.py}\\
-Search activity (Fig.~\ref{ch5:fig:search-activity}) & M2 & \path{m2/search_activity.puml}
-  (two halves, joined by \path{scripts/join_activity.py}) &
-  \texttt{run\_steps} in \path{runner/diagnose.py}\\
-Evidence extraction data flow (Fig.~\ref{ch5:fig:evidence-dfd}) & M1 & \path{m1/evidence_dataflow.puml} &
-  \path{evidence/extract.py}, \path{docs/contracts/resource-evidence.md}\\
-Outcome decision (Fig.~\ref{ch5:fig:outcome}) & M3 & \path{m3/outcome_decision.puml} &
-  \texttt{decide()} in \path{eval/outcome.py}\\
+Schedule, plan versus actual (Fig.~\ref{ch3:fig:gantt}) & All & \path{scripts/gantt.py} & Gantt chart, actual bars from merges on \texttt{main}\\
+Use cases (Chapter~4) & M3 & \path{use_cases.puml} & UML use case diagram\\
+System sequence diagrams SSD-1 to SSD-4 (Chapter~4) & M3 & \path{ssd_diagnose.puml}, \path{ssd_review.puml}, \path{ssd_check.puml}, \path{ssd_replay.puml} & UML system sequence diagrams (Larman)\\
+Domain model (Fig.~\ref{ch5:fig:domain}) & All & \path{domain_model.puml} & UML class diagram, conceptual (Larman)\\
+Logical architecture (Fig.~\ref{ch5:fig:arch}) & All & \path{logical_architecture.puml} & UML package diagram in layers\\
+Component views (Figs.~\ref{ch5:fig:comp-diag}--\ref{ch5:fig:comp-webui}) & M2, M1, M3 & \path{components_diagnosis.puml}, \path{components_report.puml}, \path{components_webui.puml} & UML component diagrams\\
+Design sequence, overview and steps (Figs.~\ref{ch5:fig:diagnose-seq}, \ref{ch5:fig:diagnosis-steps}) & M2 & \path{diagnose_sequence.puml}, \path{diagnosis_steps.puml} & UML sequence diagrams with \texttt{ref}\\
+Search activity (Fig.~\ref{ch5:fig:search-activity}) & M2 & \path{search_activity.puml} & UML activity diagram\\
+Deployment (Fig.~\ref{ch5:fig:deployment}) & M2 & \path{deployment.puml} & UML deployment diagram\\
+Report data model and types (Figs.~\ref{ch5:fig:datamodel}, \ref{ch5:fig:datatypes}) & M3, M1 & \path{report_data_model.puml}, \path{report_types.puml} & UML design class diagram\\
+Data flow, context and levels 1--2 (Figs.~\ref{ch5:fig:dfd-context}--\ref{ch5:fig:dfd-level2}) & All & \path{dfd_context.puml}, \path{dfd_level1.puml}, \path{dfd_level2_diagnose.puml} & Yourdon/DeMarco DFD (Graphviz DOT)\\
+Outcome decision, parts 1 and 2 (Chapter~7, Member~3) & M3 & \path{outcome_activity_1.puml}, \path{outcome_activity_2.puml} & UML activity diagram, joined by a connector\\
+Proposal block diagram (Fig.~\ref{ch5:fig:proposal-arch}) & -- & \path{figures/shared/} (image) & As presented at the proposal defence\\
+Proposal Gantt chart (Fig.~\ref{app:fig:proposal-gantt}) & -- & \path{figures/shared/} (image) & As presented at the proposal defence\\
 \end{longtable}}
 
-The sources are stated at the top of each source file where it has a header comment (all of
-Member~1's and Member~3's diagrams, and Member~2's search activity and schedule); for Member~2's
-architecture and sequence diagrams they are those assigned in \path{mid-eval-report/CLAUDE.md}.
-
-Member~1's three diagrams print at a size that can be read in the main text: the report data model
-is already rotated to a full page, and the domain model and the evidence data flow fill the text
-width and most of the page height respectively, so none is repeated here.
+\section*{The Mid figures}
+The nine diagrams of report version 1.0 are kept unchanged as the record of the Mid: their sources in \path{mid-eval-report/diagrams/mid/} and their images in \path{mid-eval-report/figures/mid/}, each in its member's folder, and the whole Mid build at tag \texttt{mid-eval-v1}. They are not used in this version. What changed in each is stated beside its replacement under ``Changed since the Mid''.
