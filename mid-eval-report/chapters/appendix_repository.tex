@@ -7,14 +7,14 @@
 \chapter{Repository and Contribution Evidence}\label{app:repository}
 \textbf{Repository:} \url{https://github.com/zoyaahmad428/FlakeTrace}
 
-\textbf{Demonstrated version:} tag \href{https://github.com/zoyaahmad428/FlakeTrace/tree/mid-eval-v1}{\texttt{mid-eval-v1}}, placed on the commit that merges this report's final version into \texttt{main}. A report cannot state the SHA of the commit that contains it, so the full commit SHA is given in the evidence worksheet.
+\textbf{Demonstrated version:} tag \href{https://github.com/zoyaahmad428/FlakeTrace/tree/final1-v1}{\texttt{final1-v1}}, placed on the commit that merges this report's final version into \texttt{main}. The Mid version stays at tag \href{https://github.com/zoyaahmad428/FlakeTrace/tree/mid-eval-v1}{\texttt{mid-eval-v1}}. A report cannot state the SHA of the commit that contains it, so the full commit SHA is given in the evidence worksheet.
 
 \section*{Branch protection}
-Rule in \path{CONTRIBUTING.md}: \texttt{main} accepts no direct pushes; a pull request needs passing CI and one approval from another member. Since the restructure (\pr{1}), \texttt{main} has no direct commits: all 62 later changes arrived as merged pull requests (\texttt{git log -{}-first-parent}, 11 October 2026).
+Rule in \path{CONTRIBUTING.md}: \texttt{main} accepts no direct pushes; a pull request needs passing CI and one approval from another member. Since the restructure (\pr{1}), \texttt{main} has no direct commits: all 201 later changes arrived as merged pull requests (\texttt{git log -{}-first-parent -{}-no-merges} after \pr{1} prints nothing, 4 December 2026).
 
 GitHub enforces this with a branch-protection rule on \texttt{main} (Figure~\ref{app:fig:branch-protection}, GitHub Settings, Branches, 12 October 2026). A pull request needs one approval, the four CI jobs \texttt{python-eval}, \texttt{fixture-build}, \texttt{runner} and \texttt{evidence} must pass, and every review conversation must be resolved; nobody, administrators included, can bypass these settings, force-push or delete \texttt{main}. Not required: review by the code owner, dismissal of approvals after new commits, branches up to date with \texttt{main}, signed commits and linear history. The report build (\texttt{build-report}) is deliberately not a required check, because it only runs on pull requests that touch the report and would block every other one.
 
-While writing this appendix we found that the rule had ``require status checks'' turned on but no check selected, so CI ran on every pull request but did not block a merge. The four checks were added on 12 October 2026. Every pull request merged before that had passed CI anyway, but until then it was a team habit, not a GitHub rule.
+While writing this appendix we found that the rule had ``require status checks'' turned on but no check selected, so CI ran on every pull request but did not block a merge. The four checks were added on 12 October 2026. Every pull request merged before that had passed CI anyway, but until then it was a team habit, not a GitHub rule. The screenshots are from 12 October; whether the fifth CI job added in Iteration 2 (\texttt{ui}) is also a required check has not been re-checked.
 
 \begin{figure}[p]\centering
   \includegraphics[width=0.72\textwidth]{figures/m2/branch_protection_1}\par\medskip
@@ -24,7 +24,7 @@ While writing this appendix we found that the rule had ``require status checks''
 \end{figure}
 
 \section*{Continuous integration}
-\path{.github/workflows/ci.yml} runs four jobs on every pull request and push to \texttt{main}, on Linux with Temurin JDK 8 and Python 3.11: evaluation tests and the benchmark yield report; the fixture's premises (it compiles, victims pass alone, F1 and F2 fail after their polluters, N1 fails alone); the runner tests with \texttt{FLAKETRACE\_REQUIRE\_JVM} set, so a missing JVM fails instead of skipping; and the evidence tests. \path{.github/workflows/report.yml} checks that the generated results table matches \path{eval/reports/}, builds this report's PDF and uploads it. \path{.github/CODEOWNERS} requests the owning member's review for changes in their folder, and \path{.github/pull_request_template.md} asks every pull request for its member and area, its verification, its contract impact, and its evidence and GenAI logs.
+\path{.github/workflows/ci.yml} runs five jobs on every pull request and push to \texttt{main}, on Linux with Temurin JDK 8 and Python 3.11: evaluation tests (including a check that every committed bundle verifies) and the benchmark yield report; the fixture's premises (it compiles, victims pass alone, F1 and F2 fail after their polluters, N1 fails alone); the runner tests with \texttt{FLAKETRACE\_REQUIRE\_JVM} set, so a missing JVM fails instead of skipping, and the lifecycle control; the evidence tests; and the web UI's backend tests and frontend tests, type check and build (Node.js 22). \path{.github/workflows/report.yml} checks that the generated results table matches \path{eval/reports/}, builds this report's PDF and uploads it. \path{.github/CODEOWNERS} requests the owning member's review for changes in their folder, and \path{.github/pull_request_template.md} asks every pull request for its member and area, its verification, its contract impact, and its evidence and GenAI logs.
 
 Recorded CI runs (\path{docs/evidence-m2.md}):
 \begin{itemize}
@@ -34,7 +34,7 @@ Recorded CI runs (\path{docs/evidence-m2.md}):
 \end{itemize}
 
 \section*{Merged pull requests}
-Table~\ref{app:tab:prs} lists every pull request merged into \texttt{main} up to 13 October 2026. ``Member'' is the author of most of the pull request's commits; every pull request was reviewed by a member who did not write it.
+Table~\ref{app:tab:prs} lists every pull request merged into \texttt{main} up to 4 December 2026 (\texttt{75de2da}); it is regenerated at the freeze so that it ends at the tagged commit. ``Member'' is the author of most of the pull request's commits; every pull request was reviewed by a member who did not write it.
 % Generated from git, not typed: for each first-parent merge on main, the PR number and branch from the
 % merge title and the author of most of its commits (git log --no-merges <merge>^1..<merge>^2).
 % Regenerate at the freeze so the list ends at the tagged commit.
@@ -142,5 +142,115 @@ PR & Branch & Member & Merged\\
 \pr{93} & \path{docs/report-m3-fixes2} & M3 & 13 Oct\\
 \pr{95} & \path{docs/m2-conclusion-fastjson} & M2 & 13 Oct\\
 \pr{94} & \path{docs/m2-overflow-preamble} & M2 & 13 Oct\\
+\pr{96} & \path{docs/m2-freeze-refresh} & M2 & 13 Oct\\
+\pr{97} & \path{docs/m2-genai-level} & M2 & 13 Oct\\
+\pr{98} & \path{docs/m2-tag-note} & M2 & 13 Oct\\
+\pr{99} & \path{m2/ui} & M2 & 15 Oct\\
+\pr{100} & \path{docs/post-mid-plan} & M2 & 13 Nov\\
+\pr{101} & \path{docs/w17-agreements} & M2 & 13 Nov\\
+\pr{103} & \path{m2/w19-runtally} & M2 & 14 Nov\\
+\pr{104} & \path{m2/w22-record-env} & M2 & 14 Nov\\
+\pr{105} & \path{m1/w16-evidence-wording} & M1 & 19 Nov\\
+\pr{106} & \path{m3/w19-verdict-contract-v2} & M2 & 19 Nov\\
+\pr{107} & \path{m1/w16-evidence-wording} & M1 & 19 Nov\\
+\pr{108} & \path{m1/w22-verification} & M1 & 20 Nov\\
+\pr{110} & \path{m2/a1-discovery-includes} & M2 & 20 Nov\\
+\pr{111} & \path{m1/a4-schema-contract} & M1 & 20 Nov\\
+\pr{113} & \path{m2/after-verification} & M2 & 20 Nov\\
+\pr{112} & \path{m1/w25-rank-rule} & M1 & 20 Nov\\
+\pr{109} & \path{m3/w19-verdict-contract-v2} & M3 & 20 Nov\\
+\pr{115} & \path{m3/a3-demo-plan-f3} & M3 & 20 Nov\\
+\pr{117} & \path{m2/alone-summary} & M2 & 20 Nov\\
+\pr{118} & \path{m2/cli-status-line} & M2 & 20 Nov\\
+\pr{114} & \path{m1/w19-verification} & M1 & 20 Nov\\
+\pr{116} & \path{m3/a4-eval-readme-schema-v2} & M3 & 20 Nov\\
+\pr{119} & \path{m2/w20-interface} & M2 & 20 Nov\\
+\pr{120} & \path{m2/ci-setup-java-retry} & M2 & 20 Nov\\
+\pr{121} & \path{m2/w20-deletion-checks} & M2 & 20 Nov\\
+\pr{122} & \path{m2/a2-verify-w21} & M2 & 20 Nov\\
+\pr{123} & \path{m3/w26a-full-discovery} & M3 & 20 Nov\\
+\pr{124} & \path{m2/a3-fastjson-findings} & M2 & 20 Nov\\
+\pr{125} & \path{m1/fix-listed-edge-wording} & M1 & 20 Nov\\
+\pr{126} & \path{m1/rank-contract} & M1 & 20 Nov\\
+\pr{127} & \path{m1/ft005-status} & M1 & 20 Nov\\
+\pr{128} & \path{m2/a4-remove-old-counts} & M2 & 20 Nov\\
+\pr{129} & \path{m3/w20-report-deletion-checks} & M3 & 20 Nov\\
+\pr{130} & \path{m2/f3-verified-followups} & M2 & 20 Nov\\
+\pr{131} & \path{m2/w24-interface} & M2 & 20 Nov\\
+\pr{132} & \path{m2/w24-budget-ledger} & M2 & 20 Nov\\
+\pr{133} & \path{m2/w25-policy} & M2 & 20 Nov\\
+\pr{134} & \path{m1/w32-protocol} & M1 & 20 Nov\\
+\pr{136} & \path{m2/w25-policy-code} & M2 & 20 Nov\\
+\pr{137} & \path{m1/w20-verification} & M1 & 20 Nov\\
+\pr{135} & \path{m3/w24-report-budget} & M3 & 20 Nov\\
+\pr{138} & \path{m1/w25-review} & M1 & 20 Nov\\
+\pr{139} & \path{docs/w24-evidence-item-2} & M3 & 21 Nov\\
+\pr{140} & \path{m2/w24-followups} & M2 & 21 Nov\\
+\pr{141} & \path{m2/ranking-notes} & M2 & 21 Nov\\
+\pr{142} & \path{m2/w23-replay} & M2 & 21 Nov\\
+\pr{143} & \path{m2/w23-replay-code} & M2 & 21 Nov\\
+\pr{144} & \path{m1/w24-verification} & M1 & 21 Nov\\
+\pr{145} & \path{m1/fj03-no-edge} & M1 & 21 Nov\\
+\pr{146} & \path{m3/w23-evidence-bundle} & M3 & 21 Nov\\
+\pr{147} & \path{m2/interface7-g8-bundle} & M2 & 21 Nov\\
+\pr{148} & \path{m2/a8-supervisor-agenda} & M2 & 21 Nov\\
+\pr{150} & \path{m3/w25-measurement} & M3 & 21 Nov\\
+\pr{151} & \path{m3/w23-fixture-bundles} & M3 & 21 Nov\\
+\pr{152} & \path{m3/w23-fixture-bundles} & M3 & 21 Nov\\
+\pr{153} & \path{m3/w27-container} & M3 & 21 Nov\\
+\pr{154} & \path{m3/w27-container} & M3 & 21 Nov\\
+\pr{155} & \path{m2/ft021-reset-control} & M2 & 21 Nov\\
+\pr{156} & \path{m3/w26b-package-scope-review} & M3 & 22 Nov\\
+\pr{157} & \path{m2/adr-016} & M2 & 22 Nov\\
+\pr{158} & \path{m1/w32-case} & M1 & 22 Nov\\
+\pr{159} & \path{m1/w23-verification} & M1 & 22 Nov\\
+\pr{160} & \path{m2/w35-pair-mode} & M2 & 22 Nov\\
+\pr{161} & \path{m2/w23-replay-gaps} & M2 & 22 Nov\\
+\pr{164} & \path{m3/w35-report-half-and-m2-followup} & M3 & 22 Nov\\
+\pr{162} & \path{m1/w32-case} & M1 & 22 Nov\\
+\pr{165} & \path{m3/w35-pair-mode-live-comparison} & M3 & 22 Nov\\
+\pr{166} & \path{m3/w23-stale-status-fix} & M3 & 22 Nov\\
+\pr{163} & \path{m1/w35-verification} & M1 & 22 Nov\\
+\pr{167} & \path{m2/w35-followup} & M2 & 22 Nov\\
+\pr{168} & \path{m3/m2-review-followup} & M3 & 22 Nov\\
+\pr{169} & \path{m1/w35-followup} & M1 & 23 Nov\\
+\pr{170} & \path{m3/schema-v3-versioned-validation} & M3 & 24 Nov\\
+\pr{171} & \path{m2/replay-old-pair-bundles} & M2 & 24 Nov\\
+\pr{172} & \path{m2/ci-verify-bundles} & M2 & 24 Nov\\
+\pr{173} & \path{m1/ft006-a2-close169} & M1 & 25 Nov\\
+\pr{174} & \path{m1/ft006-a2-close169} & M1 & 25 Nov\\
+\pr{175} & \path{m2/register-ft006-a3} & M2 & 26 Nov\\
+\pr{176} & \path{m1/a2-correction} & M1 & 27 Nov\\
+\pr{177} & \path{m2/ui-demo} & M2 & 27 Nov\\
+\pr{178} & \path{docs/post-review-closeout} & M2 & 27 Nov\\
+\pr{179} & \path{m3/w27-schema-agreement-stale-rows} & M3 & 27 Nov\\
+\pr{180} & \path{m3/w37-polluter-recount} & M3 & 27 Nov\\
+\pr{181} & \path{m3/w36-bundle-matrix} & M3 & 27 Nov\\
+\pr{182} & \path{m2/w39-budgeted-fj03} & M2 & 27 Nov\\
+\pr{183} & \path{m3/w27-clean-clone-rebuild} & M3 & 27 Nov\\
+\pr{184} & \path{m2/w36-replay-matrix} & M2 & 27 Nov\\
+\pr{185} & \path{m2/w40-a4-isolation} & M2 & 27 Nov\\
+\pr{186} & \path{m3/w36-followups-w39-and-readme} & M3 & 27 Nov\\
+\pr{187} & \path{m3/a8-a9-stale-rows} & M3 & 27 Nov\\
+\pr{188} & \path{m2/w40-a6-baseline} & M2 & 27 Nov\\
+\pr{189} & \path{m3/w40-a5-scenario-table} & M3 & 27 Nov\\
+\pr{190} & \path{m3/w39-seed2-repeat} & M3 & 27 Nov\\
+\pr{191} & \path{m3/w37-m1-review} & M3 & 27 Nov\\
+\pr{192} & \path{m3/a9-count-and-a6-note} & M3 & 28 Nov\\
+\pr{193} & \path{m2/register-refresh} & M2 & 28 Nov\\
+\pr{194} & \path{m1/w37-a4-check} & M1 & 28 Nov\\
+\pr{195} & \path{m1/genai-l3} & M1 & 28 Nov\\
+\pr{196} & \path{m3/genai-level-consistency} & M3 & 28 Nov\\
+\pr{197} & \path{m1/w36-repeat} & M1 & 28 Nov\\
+\pr{198} & \path{docs/supervisor-response-2026-11-30} & M2 & 01 Dec\\
+\pr{199} & \path{m2/runtime-label} & M2 & 01 Dec\\
+\pr{200} & \path{m2/w41b-replay-clarity} & M2 & 01 Dec\\
+\pr{201} & \path{docs/w41-wording} & M2 & 01 Dec\\
+\pr{202} & \path{docs/supervisor-confirmation} & M2 & 01 Dec\\
+\pr{203} & \path{m3/genai-log-l3-detail} & M3 & 01 Dec\\
+\pr{204} & \path{m2/w38-diagrams} & M2 & 02 Dec\\
+\pr{205} & \path{m1/w41b-record} & M1 & 02 Dec\\
+\pr{206} & \path{m1/a6-note} & M1 & 04 Dec\\
+\pr{207} & \path{m2/gantt-baseline-status} & M2 & 04 Dec\\
 \bottomrule
 \end{longtable}}
