@@ -2402,3 +2402,17 @@ own copy of the code, not from the review's description.
   given). PR #99 has no review or comment from M3 on GitHub.
 - **Changed:** ADR-009's status line; the UI design spec's two "(proposed)" mentions; report v2.0 Chapter 5 ADR
   table and Chapter 7's UI limitation.
+
+## A1-A10 status per Form 10, panel status added (2026-12-04)
+
+- **Requirement:** handbook Form 10 (p. 45) has two columns: Status (ours) and Panel status (the panel's or
+  supervisor's). We had used one column and kept A1-A9 `Partly` until accepted. Team decision 2026-12-04.
+- **Changed:** `docs/10-Final1/action-register.md` v6: A1-A4, A7-A9 `Done`, A5-A6 `Done (FYP-1 scope)`, A10 `Done`;
+  Panel status A1-A9 `Awaiting approval`, A10 `Accepted (supervisor, 1 Dec 2026)`; FYP-2 work kept as a note per row;
+  A4's "Completes when" changed (dated); the column rule and update rule rewritten. No FT or M row changed. Report:
+  `appendix_action_register.tex` (macro prints Panel status), `chapter3_iteration_plan.tex` (Table 3.1 and the
+  paragraph below it). `docs/10-Final1/supervisor-agenda.md` §4: the "Partly" question replaced by the acceptance
+  question.
+- **Verified:** `latexmk -g -pdf main.tex` in `mid-eval-report/` -> exit 0, 212 pages, no undefined or multiply
+  defined references; `grep -rn '	odo{' chapters` -> nothing; Table 3.1 and Appendix A pages checked as images.
+- **Limitation:** only A10 is accepted. A1-A9 are `Done` by our judgement; their acceptance is the panel's.
