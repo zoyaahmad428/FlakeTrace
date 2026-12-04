@@ -25,7 +25,7 @@ File & Lines & Job\\
 \path{discovery.py} & 31 & \texttt{discover\_order}: test classes by Surefire's default include patterns, methods from JUnit\\
 \path{search.py} & 55 & \texttt{reproduce} (first real failure becomes the reference); \texttt{find\_polluter} (one-by-one)\\
 \path{orders.py} & 69 & \texttt{distinct\_shuffles}, \texttt{search\_orders}: class-first shuffled orders (ADR-008)\\
-\path{minimise.py} & 55 & \texttt{ddmin}: 1-minimal polluter set (ADR-007)\\
+\path{minimise.py} & 55 & \texttt{ddmin}: shrinks the earlier tests to a polluter set (ADR-007)\\
 \path{verify.py} & 33 & \texttt{repeat}: $n$ runs, matching and any-signature failure counts\\
 \path{integrity.py} & 40 & \texttt{snapshot}, \texttt{compare}: SHA-256 of the project's files before and after\\
 \path{recording.py} & 54 & \texttt{RecordingRunner}: writes every JVM run to the execution record\\
@@ -78,7 +78,7 @@ Status & Meaning & Sequence repeated $n$ times\\
 Status & Meaning & Sequence repeated $n$ times\\
 \midrule
 \endhead
-\texttt{POLLUTER\_FOUND} & One earlier test, or a 1-minimal set found by \texttt{ddmin}, makes the victim fail with the reference signature & polluters + victim\\
+\texttt{POLLUTER\_FOUND} & One earlier test, or the set \texttt{ddmin} shrank the order to, makes the victim fail with the reference signature & polluters + victim\\
 \texttt{VICTIM\_FAILS\_ALONE} & The victim fails with nothing before it; no test is blamed & victim alone\\
 \texttt{NO\_SINGLE\_POLLUTER} & A failure was seen but did not come back; no test is blamed & the failing order\\
 \texttt{NOT\_REPRODUCED} & No real failure in $n$ runs of the order, in the shuffled orders, or in $n$ runs alone & the starting order\\
@@ -107,7 +107,7 @@ while len(current) > 1:
 return current, runs
 \end{lstlisting}
 
-\texttt{fails(subset)} runs \texttt{subset + [victim]} in its original relative order in one fresh JVM and returns true only if the victim fails with the \emph{reference} signature; a crash or a different exception never removes a test. A cache keyed by the set of tests means no subset runs twice. The loop ends when \texttt{k} equals the set size, so its last round has tried removing each remaining test on its own: the result is \emph{1-minimal} (removing any one test makes the failure disappear), not necessarily the smallest set that exists.
+\texttt{fails(subset)} runs \texttt{subset + [victim]} in its original relative order in one fresh JVM and returns true only if the victim fails with the \emph{reference} signature; a crash or a different exception never removes a test. A cache keyed by the set of tests means no subset runs twice. The loop ends when \texttt{k} equals the set size, so its last round has tried removing each remaining test on its own: in that single pass, removing any one kept test made the failure disappear. The result is not necessarily the smallest set that exists, and a single pass can be misled by a flaky outcome; Iteration 2 therefore re-checks each kept test by repeated removal (ADR-011, Section~\ref{ch7:sec:deletion}).
 
 On fixture F3 (run on 11 October 2026, Windows 11, JDK 21.0.9), the command printed \texttt{minimised: 14 earlier tests -> 2 polluters in 10 runs}, and the two polluters were the ground truth's \texttt{setFlagA} and \texttt{setFlagB}. The execution record of that run shows 65 JVM runs in total: 1 to reproduce, 20 alone, 14 for the one-by-one search, 10 for minimisation (including the one re-run of the full order) and 20 to verify.
 
@@ -173,7 +173,7 @@ Most tests were written before the code they check and were seen failing first; 
 
 \subsubsection{Limitations and a failure case}
 \begin{itemize}
-  \item \textbf{No sandbox.} The analysed project's tests run as ordinary processes with the user's permissions; there is no container yet. FlakeTrace should only be run on projects the user trusts.
+  \item \textbf{No security isolation.} The analysed project's tests run as ordinary processes with the user's permissions. The pinned container of Iteration 2 is for reproducibility, not security; the hardened container is FYP-2. FlakeTrace should only be run on projects the user trusts.
   \item \textbf{JUnit 3 and 4 only.} JUnit 5 is not supported. Each method is its own JUnit request, so \texttt{@BeforeClass} and \texttt{@AfterClass} run once per method, not once per class as under Maven Surefire.
   \item \textbf{Signatures within one JDK.} Frames from the JDK itself above the cut keep their line numbers, which differ between JDK versions, so such signatures are only compared within one diagnosis. Only the top-level exception is compared, not its cause.
   \item \textbf{Discovery order.} Tests are discovered in alphabetical order; Surefire's default runs them in file-system order. For a failure seen in CI, the real order should be passed with \texttt{-{}-order}.
