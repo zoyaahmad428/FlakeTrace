@@ -1,57 +1,20 @@
 % ===========================================================================
-% OWNER: JOINT - lead M1 (Zoya Ahmad), written after chapters 1-10
-% GRADED BY: Form 3 #1
-% DRAW FROM: finished chapters only - no new claims here
+% OWNER: JOINT - lead M1 (Zoya Ahmad), written after chapters 1-10; M2 and M3 review it in the PR
+% GRADED BY: Form 5 report matches the system
+% DRAW FROM: finished chapters only - no new claims here (every claim below is in Chapters 1-10)
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Conclusion}\label{ch:conclusion}
-\paragraph{Problem.} When a Java test passes alone but fails after other tests, developers can see
-that something is unstable but have no bounded, checkable way to find which earlier test caused it,
-through which shared state, and how reliably (Section~\ref{ch1:sec:problem}). The three interviewed
-practitioners do this by hand, and two of them said that an honest ``unknown'' is worth more than a
-confident wrong answer.
+\paragraph{Problem.} When a Java test passes alone but fails after other tests, developers can see that something is unstable but have no bounded, checkable way to find which earlier tests it depends on, through which shared state, and how reliably (Section~\ref{ch1:sec:problem}). The three interviewed practitioners do this by hand, and two of them said that an honest ``unknown'' is worth more than a confident wrong answer.
 
-\paragraph{Research findings.} Each part of the diagnosis has been solved on its own: delta
-debugging reduces a failing order, RankF ranks likely polluters, and Takuan and PolDet explain
-shared state. No system reviewed combines controlled reruns, a statistical reproduction rate,
-code-level evidence and a typed refusal for one failure (Section~\ref{ch2:sec:gaps}). Shared state
-alone is not proof: PolDet's own inspection judged 194 of its 324 reported polluters relevant
-\cite{gyori2015poldet}. These findings fixed many of the design's rules and constants
-(Table~\ref{ch2:tab:decisions}).
+\paragraph{Research findings.} Each part of the diagnosis has been solved on its own: delta debugging reduces a failing order, RankF ranks likely polluters, and Takuan and PolDet explain shared state. No system reviewed combines controlled reruns, a statistical reproduction rate, code-level evidence and a typed refusal for one failure (Section~\ref{ch2:sec:gaps}). Shared state alone is not proof: PolDet's own inspection judged 194 of its 324 reported polluters relevant \cite{gyori2015poldet}.
 
-\paragraph{Requirements and design.} Seven functional requirements and the success criteria
-(Section~\ref{ch1:sec:success}, Table~\ref{ch4:tab:fr}) define the product. A result is
-\texttt{VERIFIED} only with a resource edge \emph{and} a Wilson lower bound of at least 0.70, which
-takes at least 19 of 20 replays. The design is three modules joined by written contracts and one
-report schema (Chapter~5). Four decisions shaped Iteration~1: static evidence with no
-instrumentation (ADR-001), analysis depth that deepens only when needed (ADR-006), delta debugging
-when no single polluter is found (ADR-007), and shuffled orders before declaring a failure not
-reproduced (ADR-008).
+\paragraph{What FlakeTrace does now.} One command, \texttt{py -m runner diagnose}, and a web UI over it, take a known failing test through reproduction, shuffled orders or pair mode, the victim-alone check, the polluter search, minimisation, a deletion check of every kept test, repeated verification, static bytecode evidence and the outcome decision, to a schema-validated report, within an optional budget of test-method invocations. An evidence bundle lets a reviewer recount the report from its execution record and replay it on their own checkout (Chapters~6 and~7). The design is three modules joined by written contracts, in layers (Chapter~5); Iteration~2 was shaped by ADR-010 to ADR-016, each answering a finding of the Mid committee.
 
-\paragraph{Implementation and validation.} One command, \texttt{py -m runner diagnose}, now takes a
-failing test through reproduction, the victim-alone check, polluter search, minimisation, repeated
-verification, bytecode evidence and the outcome decision to a schema-validated report
-(Chapter~6). On the seeded fixture, the four order-dependent cases are \texttt{VERIFIED}, each
-reproducing 20 of 20 times and never alone, with the ground-truth polluters and resource; the three
-negative controls end \texttt{UNRESOLVED} with a typed reason
-(Table~\ref{ch8:tab:fixture-results}). 268 tests run in CI on every pull request
-(Section~\ref{ch6:sec:m3}). These results come from hand-made fixture cases; on one real project, fastjson,
-only the evidence extractor has been run (static analysis of its compiled classes; no fastjson
-test has been run through the full tool), and user acceptance testing has not yet been run
-(Section~\ref{ch8:sec:acceptance}).
+\paragraph{What the evidence supports.} On the eight fixture cases, the four order-dependent cases are \texttt{VERIFIED} and the four negative controls end \texttt{UNRESOLVED} with a typed reason (Table~\ref{ch8:tab:fixture-results}). \texttt{VERIFIED} means: the sequence failed in 20 of 20 runs (Wilson lower bound at least 0.70 at 95\%), the victim did not fail alone, each kept test was needed under the repeated-removal rule, and a static overlap supports it. On one real project, fastjson case FJ-03, given only the target test as input, pair mode constructed a reproducing pair after 368 of 524 pairs and 798 test-method invocations, where order mode had ended \texttt{NOT\_REPRODUCED} after 12,817; under a stated limit of 400 invocations the original policy stopped at \texttt{BUDGET\_EXHAUSTED} and three seeded random runs reached \texttt{CANDIDATE} (Section~\ref{ch7:sec:m2}). Every committed bundle verifies in CI, and each member reproduced the others' work on their own machine.
 
-\paragraph{Risks.} The main open risks are stated in the chapters they belong to: evidence from one
-real project and a library that favours static analysis; no measured overhead for runtime evidence;
-published baselines not yet run; no container yet, so diagnosis runs the project's tests as a local
-process; and interviewed practitioners who do not use Java (Sections~\ref{ch2:sec:challenges}
-and~\ref{ch1:sec:constraints}).
+\paragraph{What it does not support.} A static overlap is a possible mechanism, not a confirmed one; \texttt{VERIFIED} is strong evidence for one sequence, not causal proof. On FJ-03 the extractor finds no edge, because the change happens inside a JDK call it does not follow, so the real case stays \texttt{CANDIDATE} (Section~\ref{ch7:sec:m1}). The results come from one fixture we wrote and one real project; no published tool has been run on the same cases; the practitioner check has not been done; and FlakeTrace gives no security isolation, so it is for trusted projects only (Section~\ref{ch9:sec:limitations}).
 
-\paragraph{Continuation.} Iteration~2, before the FYP-1 Final evaluation, runs one real benchmark
-project end to end, ranks candidates using the evidence module, makes a first container
-deployment and adds runtime evidence where static evidence is not enough. Later iterations add the
-execution budget, and FYP-2 adds filesystem evidence and the held-out evaluation against published
-baselines (Section~\ref{ch3:sec:it2} and the Remaining FYP Plan).
+\paragraph{Continuation.} FYP-2 adds what is planned and not built: the hardened container, the file-system resource family, runtime evidence and the resource intervention check (ADR-015), the adaptive budget policy, the threat model, the resource graph, the certificate evidence path, repair verification, a second real project with a held-out evaluation against published tools, and the practitioner check moved to Iteration~3 (the chapter ``Remaining FYP Plan'').
 
-Iteration~1 already shows the core of FlakeTrace's contribution on its fixture: for a known
-order-dependent failure it returns either a result anyone can check (which tests, which shared
-state, where in the code, how reliably) or a clear statement of why it cannot conclude.
+For a known order-dependent failure, FlakeTrace now returns either a result anyone can check and replay (which tests, which shared state, where in the code, how reliably, at what cost) or a typed statement of why it cannot conclude.
