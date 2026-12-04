@@ -1,0 +1,44 @@
+% ===========================================================================
+% OWNER: M2 (Abdul Raffay) for the frame; each member owns their module section (chapter7_module_m1/m2/m3)
+% GRADED BY: Form 5 implementation details and reproducibility (20); report matches the system (5)
+% DRAW FROM: docs/10-Final1/iteration-2-plan.md, feedback-register.md, action-register.md, docs/02-Requirements/ (use cases)
+% Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
+% ===========================================================================
+\chapter{Iteration 2: Corrections and Extensions}\label{ch7:chap:iteration2}
+\section{Iteration Objectives}\label{ch7:sec:objectives}
+Iteration 2 began on 13 November 2026, when the Mid committee's findings reached us, and ends at the FYP-1 Final. Its objective was set by those findings rather than by the original roadmap: \emph{make every verdict FlakeTrace prints true, checkable by someone else, and bounded in cost, and run the whole pipeline on one real project}. Each finding became one or more work packages with an owner, a reviewer and a ``closes when'' condition (\path{docs/10-Final1/iteration-2-plan.md}); Section~\ref{ch3:sec:it2} gives the plan and what happened to each package. Table~\ref{ch7:tab:findings} maps the main findings to the work that answers them and to the section that describes it.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
+\caption{Mid findings and the Iteration 2 work that answers them}\label{ch7:tab:findings}\\
+\toprule
+Finding & What the committee found & Work packages & Decision; status\\
+\midrule
+\endfirsthead
+\toprule
+Finding & What the committee found & Work packages & Decision; status\\
+\midrule
+\endhead
+FT003 & \texttt{VERIFIED} even when the victim fails alone with a different failure & W18, W19 & ADR-010; Done (supervisor, 1 Dec)\\
+FT004 & ``1-minimal'' claimed from one minimisation pass & W20 & ADR-011; Done (supervisor, 1 Dec)\\
+FT005 & A static edge worded as the cause & W16, W21 & ADR-010; Done (supervisor, 1 Dec)\\
+FT006, FT021 & Lifecycle semantics unlike Maven; more isolation claimed than built & W22, W27 & ADR-012; Done (supervisor, 1 Dec)\\
+FT007, FT012 & No bound on cost; ranking promised, not built; more than one schedule & W24, W25, W39 & ADR-014; Partly (one schedule closes with this report)\\
+FT009 & No portable evidence a reviewer could check & W23, W36, W41b & ADR-013; Partly (setup clarity awaiting acceptance)\\
+FT010 & No typed report for an inconclusive search & W19 & ADR-010; Done (supervisor, 1 Dec)\\
+FT008 & Every diagnosed case came from our own fixture; fastjson was used for extraction only & W26a, W26b, W35, W37, W39 & ADR-016; one real case (FJ-03) through the whole pipeline\\
+FT017 & Stale status: one requirement Partial in one table and Done in another; the tag sentence out of date & W29b, W38 & Fixed in this report\\
+\bottomrule
+\end{longtable}}
+
+\section{Use Cases Worked in Iteration 2}\label{ch7:sec:usecases}
+Iteration 2 worked four of the six use cases in Chapter 4, each with its system sequence diagram there:
+\begin{itemize}
+  \item \textbf{UC1 Diagnose an order-dependent test}, extended by UC5 \emph{Package the evidence as a bundle}: the run tallies, deletion checks, budget, policies, pair mode and the disposable copy all change how UC1 runs (Figures~\ref{ch5:fig:diagnose-seq} and~\ref{ch5:fig:diagnosis-steps}).
+  \item \textbf{UC2 Review a diagnosis report}: the report is schema version 3, with separate sequence and resource assurance; the web UI shows it.
+  \item \textbf{UC3 Check an evidence bundle}: \texttt{eval.bundle verify} recounts a report from its execution record.
+  \item \textbf{UC4 Replay an evidence bundle}: \texttt{py -m runner replay} re-runs a bundle's evidence on a checkout and compares the verdict.
+\end{itemize}
+
+\section{How this Chapter is Organised}\label{ch7:sec:organisation}
+Each member describes their own part, as in Chapter~6: the procedure (not the code), the file and function that implement it, the test that shows it, and at least one limitation. Member~1's section covers the resource evidence: all edges, the static-overlap wording and its controls, and candidate ranking. Member~2's section (Section~\ref{ch7:sec:m2}) covers the runner, the evidence bundle and replay, the budget, the policies, pair mode and the web UI, and how to run all of them. Member~3's section covers the verdict contract, the outcome decision, the report and its schema, \texttt{verify}, and the real case's protocol and counts. The design figures for this iteration are in Chapter~5; the tests and their results are in Chapter~8.
