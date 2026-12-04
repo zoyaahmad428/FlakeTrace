@@ -5,6 +5,7 @@ mainframe sd diagnose
 
 actor Developer as dev
 participant ":CLI" as cli
+participant ":Workspace" as ws
 participant ":Diagnosis" as diag
 participant ":Evidence extraction" as evid
 participant ":Report assembly" as rep
@@ -12,27 +13,39 @@ participant ":Bundle storage" as store
 
 dev -> cli : diagnose(project, victim, options)
 activate cli
-cli -> diag : diagnose(project, victim, n, search mode, budget)
+cli -> ws : open(project, copy or in-place)
+activate ws
+ws --> cli : work folder
+cli -> diag : diagnose(work folder, victim, n, search mode, budget)
 activate diag
-ref over diag : Diagnosis steps (6b)
-diag --> cli : runs(status, polluters, tallies, deletion checks)
+ref over diag : Diagnosis steps (Figure 5.7)
+diag --> cli : runs(runner status, polluters, tallies,\ndeletion checks, source integrity)
 deactivate diag
-loop each polluter
-  cli -> evid : analyse_pair(polluter, victim)
-  evid --> cli : fields
+opt runner status = POLLUTER_FOUND
+  loop each polluter
+    cli -> evid : analyse_pair(work folder, polluter, victim)
+    evid --> cli : resource fields
+  end
 end
-cli -> rep : assemble_report(runs, fields)
-alt report assembled
-  rep --> cli : report
+cli -> ws : close()
+ws -> ws : delete the copy
+deactivate ws
+cli -> rep : assemble_report(runs, resource fields)
+alt runner status handled (every status this build emits)
+  rep --> cli : validated report (verdict from decide())
   cli -> cli : write the report next to the execution record
-  opt bundle requested
+  cli --> dev : summary
+  opt --bundle given
     cli -> store : write_bundle(report, record)
+    break bundle write failed (BundleError)
+      cli --> dev : error, exit 1 (the report is already written)
+    end
     store --> cli : bundle folder
   end
-  cli --> dev : summary, exit 0
-else status cannot be reported
+  cli --> dev : exit 0
+else defensive guard: status not handled
   rep --> cli : UnhandledStatus
-  cli --> dev : error message, exit 3
+  cli --> dev : "No report", exit 3
 end
 deactivate cli
 @enduml

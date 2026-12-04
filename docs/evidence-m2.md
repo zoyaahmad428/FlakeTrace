@@ -2425,3 +2425,23 @@ own copy of the code, not from the review's description.
   added is not recorded. The appendix screenshots are from 12 October, before the `ui` job existed (added 14 Oct).
 - **Changed:** `mid-eval-report/chapters/appendix_repository.tex` (five required jobs; the "not re-checked" sentence
   replaced). `latexmk -g -pdf main.tex` -> exit 0, no undefined references.
+
+## Report diagram fixes after the supervisor's Form 5 review, Group A: behaviour figures (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, figure findings 5.6, 5.7, 5.8, 7.1, 7.2 (FT003/FT004/FT005/FT010/FT021:
+  the behaviour figures must agree with each other and the code, runner statuses kept apart from verdicts).
+- **Read first:** `runner/cli.py`, `runner/workspace.py`, `runner/diagnose.py`, `runner/search.py`,
+  `runner/orders.py`, `runner/deletion.py`, `runner/verify.py`, `runner/minimise.py`, `runner/budget.py`,
+  `eval/report.py`, `eval/outcome.py` on `main` 5121207. Traces per figure in `docs/10-Final1/diagram-rationale.md`
+  sections 6-8.
+- **Render:** `java -DPLANTUML_LIMIT_SIZE=8192 -jar C:/tools/plantuml/plantuml.jar -tpng diagrams/final/<name>.puml
+  -o ../../figures/final`, one file per call, exit 0 each. Printed at text width: diagnose_sequence 6.4 pt,
+  diagnosis_steps 6.0 pt, search_activity 5.7 pt (height-limited), certify_activity (new) 11.5 pt,
+  outcome_activity_1 6.2 pt, outcome_activity_2 10.8 pt. Each PNG opened and checked against the code.
+- **Found while drawing:** the first 5.7 draft ended early statuses with `break`s that left the whole diagnosis,
+  which would skip the integrity comparison `diagnose()` always makes; fixed with a `run_steps` frame. The first 5.6
+  draft showed "summary, exit 0" after a bundle failure; the code prints the summary first and exits 1.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 214 pages, no undefined or multiply defined references,
+  `grep -rn '\\todo{' chapters` -> nothing. Figure 5.9 (Certify) is new; deployment and later Chapter 5 figures
+  move up by one number (all references are `\ref`).
+- **Limitation:** 5.8 prints at 5.7 pt, below the 6 pt aim.

@@ -1707,3 +1707,16 @@ supervisor agenda's "Partly" question contradicted the new values; both updated.
 values with the team and asked for the split.
 
 Ownership checkpoint: the difference between Status and Panel status, and why only A10 says Accepted.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group A: 5.6-5.8, 7.1-7.2)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** redraw the behaviour figures from the code, per the supervisor's 4 Dec review, in Larman's notation.
+**Kept:** the workspace lifetime and exit paths in 5.6; `break`s inside a `run_steps` frame in 5.7; 5.8 split into
+the search and a called Certify activity (5.9); exact `decide()` predicates in 7.1-7.2. **Wrong in drafts and
+corrected:** breaks that skipped the integrity comparison; exit 0 drawn after a bundle failure; two overprinted
+guards in 7.2. **What I changed:** I set the scope and the rules (code first, Larman, M1/M3 lines only).
+
+Ownership checkpoint: walk each figure through `run_diagnose`, `diagnose`, `_steps`, `_pair_steps`, `_certify`
+and `decide` without notes.

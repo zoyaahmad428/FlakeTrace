@@ -205,6 +205,24 @@ integrity, `prepare_runner`), `run_steps` (budget, `BudgetedRunner`, pair mode),
 search, minimise), `check_deletions` (line 313), final `repeat` (line 329); `runner/policy.py` `choose_order` →
 `rank_candidates`.
 
+**Changed after the 4 Dec review (Form 5 review, Figures 5.6–5.7).** 6a now draws the workspace lifetime as the
+code has it: the CLI opens the workspace, runs the diagnosis in it, extracts resource fields there only for
+`POLLUTER_FOUND`, closes it (the copy is deleted), then assembles the report; the summary is printed before the
+optional bundle, and a bundle-write failure exits 1 after the report is written; exit 3 is the separate defensive
+`UnhandledStatus` guard (every status this build emits is handled). 6b: ranking moved after the mode-specific
+candidate set exists; the snapshot comparison (diagnosis) is separate from cleanup (CLI); the re-check before ddmin,
+the pair confirmation run and the early ends were added as `break`s inside a `run_steps` frame, so a break ends the
+steps and the integrity comparison still follows (as in `diagnose()`); a `ref` points to the budget continuations
+(5.8) and the deletion rounds (5.9). Printed size at text width: 6a 6.4 pt, 6b 6.0 pt.
+
+**Trace to code (main @ 5121207).** 6a `runner/cli.py` `run_diagnose`: `with workspace(...)` l.130,
+`_diagnose_in` → `resource_fields` only for `POLLUTER_FOUND` l.214, `assemble_report` l.141, `UnhandledStatus` → 3
+l.142–147, `print(summary)` l.153, `BundleError` → 1 l.161; `runner/workspace.py` `workspace` (copy, `rmtree` on
+exit). 6b `runner/diagnose.py` `diagnose`: `snapshot` l.390, `prepare_runner` l.391, `run_steps` l.420,
+`integrity_of(compare(...))` l.423; `_steps` l.223 (alone match stop l.277, `order_search` after the candidate set
+l.283, re-check l.292, `ddmin` l.295); `_pair_steps` l.186 (`order_search` l.194); `runner/search.py` `find_pair`
+confirmation run l.68; `_certify` l.304 (`affordable_runs` l.318).
+
 ## 7. Search activity diagram
 
 `diagrams/final/search_activity.puml` → `figures/final/search_activity.png`
@@ -229,6 +247,22 @@ and the deletion checks are Iteration 2 work.
 **Trace to code.** `runner/diagnose.py` `run_steps` (search mode, policy), `_steps` (reproduce, shuffle loop, alone,
 `find_polluter`, minimise, `BudgetExhausted`), `_pair_steps` (alone, `find_pair`), `_certify` (`check_deletions`,
 `repeat`, `POLLUTER_FOUND` / `INCONSISTENT`).
+
+**Changed after the 4 Dec review (Form 5 review, Figure 5.8; now Figures 5.8 and 5.9).** Added: the pair-mode
+confirmation run; the order-mode alone stop only on a matching reference signature (other and infrastructure
+failures go on to report assembly); the re-check gate before ddmin; the budget continuations (a cut before any
+reference, a refused search/ddmin run, a pair scan cut); exploration exhaustion (no distinct shuffle left); partial
+verification (fewer than n affordable verify runs); the zero-repeat fallback (no affordable run and nothing kept: the
+one re-check run is the tally). Every end is labelled "runner status". Drawn whole it was 5,110 px tall (4.3 pt), so
+the deletion rounds and verification became a called activity, **Certify** (Figure 5.9, `certify_activity.puml`), with
+a "Deletion rounds" partition whose loop repeats after a `NOT_NEEDED` test is dropped. This adds one figure, so the
+later Chapter 5 figures moved up by one number. Printed: 5.8 5.7 pt, 5.9 11.5 pt.
+
+**Trace to code (main @ 5121207).** `runner/diagnose.py` `_steps` l.223 (reproduce; shuffles via `runner/orders.py`
+`distinct_shuffles` / `search_orders`; `BudgetExhausted` cut; alone match stop l.277; re-check l.292; `ddmin` l.295),
+`_pair_steps` l.186, `_certify` l.304 (`affordable_runs` l.318; 0 runs with polluters → `cut()` l.320; 0 runs, none
+kept → the `minimise` re-check as the tally l.323); `runner/search.py` `find_pair` (confirmation l.68);
+`runner/deletion.py` `check_deletions` l.40 (`NOT_RUN` for the rest of a round l.58; drop and next round l.71).
 
 ## 8. Outcome decision activity diagram (two parts, connector A)
 
@@ -255,6 +289,20 @@ and budget CANDIDATE reasons are new (ADR-010, ADR-011, ADR-014, FT003, FT010).
 
 **Trace to code.** `eval/outcome.py` `decide` (lines in order), constants `REASON_*`, `CANDIDATE_*`,
 `DEFAULT_LOWER_BOUND_THRESHOLD = 0.70`, `DEFAULT_CONFIDENCE = 0.95`; `eval/stats.py` `wilson_interval`.
+
+**Changed after the 4 Dec review (Form 5 review, Figures 7.1–7.2).** Part 1: "[reached]" replaced by the runner-status
+predicates (`runner status = INCONSISTENT` / `= BUDGET_EXHAUSTED`); tally predicates written as in `decide()`
+(`alone.matched >= 1`, `alone.other >= 1`, `alone.infra >= 1`, `sequence.matched = 0` then `.other` / `.infra`); the
+no-reference branch names the pair-mode case "failure seen once, not confirmed". Part 2: the Wilson 95 % lower bound
+against 0.70 (this build's default); the deletion decision in `assemble_report`'s order (any last-round check
+INCONCLUSIVE → INCONCLUSIVE; no check, a NOT_RUN or fewer than 10 runs → INCOMPLETE; every last-round check NEEDED →
+DELETION_VERIFIED, which satisfies S3); the verification-budget flag (`POLLUTER_FOUND` and `budget.exhausted`); a
+legend: reasons accumulate, a static resource edge supports the report, the mechanism stays NOT_ASSESSED. Printed:
+7.1 6.2 pt, 7.2 10.8 pt.
+
+**Trace to code (main @ 5121207).** `eval/outcome.py` `decide` l.201: rows at l.218, 224, 232, 238, 259, 266, 274,
+282–289; reasons at l.303, 305, 310, 312. `eval/report.py` `assemble_report`: `edge_found` l.170; deletion status
+l.209–225; `verification_budget_exhausted` l.237.
 
 ## 9. Report data model (9a structure, 9b types)
 

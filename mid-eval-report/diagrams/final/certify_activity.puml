@@ -1,0 +1,30 @@
+@startuml certify_activity
+!include style.iuml
+skinparam roundCorner 25
+
+start
+if () then ([polluters kept])
+  partition "Deletion rounds" {
+    repeat
+      :For each kept test: remove it and run the rest\n+ victim n times (one kept test: reuse the\nalone runs); a check the budget refuses, and\nthe rest of its round, are NOT_RUN;
+    repeat while ([a check said NOT_NEEDED:\ndrop that test, next round]) is ([else])
+  }
+else ([none kept])
+endif
+:Count the verify runs the budget affords\n(at most n);
+if () then ([0 runs, polluters kept])
+  :runner status\nBUDGET_EXHAUSTED;
+  stop
+elseif () then ([0 runs, none kept])
+  :Zero-repeat fallback: the re-check\nrun is the sequence tally;
+else ([1 to n runs; fewer than n\nis partial verification])
+  :Repeat the sequence;
+endif
+if () then ([polluters kept])
+  :runner status\nPOLLUTER_FOUND;
+  stop
+else ([none kept])
+  :runner status\nINCONSISTENT;
+  stop
+endif
+@enduml

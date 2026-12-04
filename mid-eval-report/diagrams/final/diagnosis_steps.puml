@@ -4,49 +4,74 @@ hide footbox
 mainframe sd Diagnosis steps
 
 participant ":Diagnosis" as diag
-participant ":Workspace" as ws
-participant ":Evidence extraction" as evid
+participant ":Integrity" as integ
+participant ":Policy" as pol
+participant ":Evidence\nextraction" as evid
 participant ":Search" as search
 participant ":Minimiser" as min
-participant ":Deletion checks" as del
+participant ":Deletion\nchecks" as del
 participant ":Verifier" as ver
-participant ":OrderRunner\n(budgeted, recording)" as run
+participant ":OrderRunner\n(budgeted,\nrecording)" as run
 
-[-> diag : diagnose(...)
+[-> diag : diagnose(work, victim, n)
 activate diag
-diag -> ws : copy and hash the project
-diag -> run : list test methods
-opt policy = ranked
-  diag -> evid : rank_candidates(victim, candidates)
-end
+diag -> integ : snapshot(work, origin)
+diag -> run : prepare(classpath, discover tests)
+group run_steps [a break ends\nrun_steps with its status]
 alt search mode = order
-  loop reproduce, then shuffled orders
-    diag -> run : run_ordered(order)
+  loop up to n runs, until a real failure
+    diag -> run : run_ordered(starting order)
   end
-  diag -> ver : repeat(victim alone, n)
-  ver -> run : run_ordered([victim]) x n
-  diag -> search : find_polluter(order)
-  search -> run : run_ordered(candidate, victim)
-  opt no single polluter
-    diag -> min : ddmin(prefix)
-    min -> run : run_ordered(subset)
+  opt no real failure and shuffles > 0
+    loop each shuffle, until a real failure
+      diag -> run : run_ordered(shuffle)
+    end
+  end
+  diag -> ver : alone check: [victim] x n
+  break victim fails alone\n(matches the reference;\nany real failure if none yet)
+    diag -> diag : VICTIM_FAILS_ALONE
+  end
+  break no reference
+    diag -> diag : NOT_REPRODUCED\n(BUDGET_EXHAUSTED\nif cut)
+  end
+  diag -> pol : choose_order(tests before victim)
+  opt policy = ranked
+    pol -> evid : rank_candidates
+  end
+  diag -> search : find_polluter: [candidate, victim] each once
+  opt no single polluter and more than one earlier test
+    diag -> run : re-check: failing order once
+    opt fails with the reference signature
+      diag -> min : ddmin
+      min -> run : subset + victim
+    end
   end
 else search mode = pairs
-  diag -> ver : repeat(victim alone, n)
-  ver -> run : run_ordered([victim]) x n
-  diag -> search : find_pair(candidates)
-  search -> run : run_ordered([candidate, victim])
+  diag -> ver : alone check: [victim] x n
+  break victim fails alone
+    diag -> diag : VICTIM_FAILS_ALONE
+  end
+  diag -> pol : choose_order(all other tests in scope;\nranked as in order mode)
+  diag -> search : find_pair
+  loop each candidate, until adopted
+    search -> run : [candidate, victim]
+    opt real failure
+      search -> run : confirmation: same\npair again; adopt if\nsignature matches
+    end
+  end
+  break no pair adopted
+    diag -> diag : NOT_REPRODUCED\n(BUDGET_EXHAUSTED\nif cut)
+  end
 end
-break budget spent
-  diag -> diag : status BUDGET_EXHAUSTED, nothing blamed
+ref over diag, run : budget continuations (Figure 5.8) and deletion rounds (Figure 5.9)
+opt polluters kept
+  diag -> del : check_deletions
+  del -> run : kept tests minus\none + victim, n x
 end
-diag -> del : check_deletions(polluters)
-loop each kept test
-  del -> run : run_ordered(sequence without it) x m
+diag -> ver : verify: sequence x (affordable runs, at most n)
+diag -> diag : POLLUTER_FOUND\nor INCONSISTENT
 end
-diag -> ver : repeat(kept sequence, n)
-ver -> run : run_ordered(sequence) x n
-diag -> ws : check the project is unchanged, delete the copy
-[<-- diag : runs
+diag -> integ : snapshot and compare
+[<-- diag : runs(status,\ntallies, integrity)
 deactivate diag
 @enduml

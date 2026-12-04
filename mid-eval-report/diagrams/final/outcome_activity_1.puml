@@ -3,59 +3,59 @@
 skinparam roundCorner 25
 
 start
-:Read the diagnosis runs and tallies;
-if () then ([source integrity failed])
+:Read the runner status, tallies and checks;
+if () then ([source integrity not passed])
   :UNRESOLVED\nSOURCE_INTEGRITY_FAILED;
   stop
 else ([passed])
 endif
-if () then ([search inconsistent])
+if () then ([runner status = INCONSISTENT])
   :UNRESOLVED\nINCONSISTENT_OUTCOMES;
   stop
-else ([consistent])
+else ([other status])
 endif
-if () then ([budget ran out before\na reproducing sequence])
+if () then ([runner status = BUDGET_EXHAUSTED])
   :UNRESOLVED\nBUDGET_EXHAUSTED;
   stop
-else ([reached])
+else ([other status])
 endif
-if () then ([no reference failure])
-  if () then ([some run crashed\nor timed out])
+if () then ([no reference signature; includes a pair\nfailure seen once, not confirmed])
+  if () then ([infrastructure failures\nanywhere > 0])
     :UNRESOLVED\nINFRASTRUCTURE_FAILURE;
     stop
-  else ([else])
+  else ([= 0])
     :UNRESOLVED\nNOT_REPRODUCED;
     stop
   endif
 else ([reference established])
 endif
-if () then ([victim fails alone,\nsame failure])
+if () then ([alone.matched >= 1])
   :UNRESOLVED\nVICTIM_FAILS_ALONE;
   stop
-else ([else])
+else ([= 0])
 endif
-if () then ([victim fails alone,\ndifferent failure])
+if () then ([alone.other >= 1])
   :UNRESOLVED\nVICTIM_FAILS_ALONE_DIFFERENTLY;
   stop
-else ([else])
+else ([= 0])
 endif
-if () then ([victim alone crashed\nor timed out])
+if () then ([alone.infra >= 1])
   :UNRESOLVED\nINFRASTRUCTURE_FAILURE;
   stop
-else ([passes alone])
+else ([alone.passed = alone.n])
 endif
-if () then ([sequence never failed\nthe same way])
-  if () then ([it failed differently])
+if () then ([sequence.matched = 0])
+  if () then ([sequence.other >= 1])
     :UNRESOLVED\nSIGNATURE_MISMATCH;
     stop
-  elseif () then ([it only crashed])
+  elseif () then ([sequence.infra >= 1])
     :UNRESOLVED\nINFRASTRUCTURE_FAILURE;
     stop
   else ([else])
     :UNRESOLVED\nNOT_REPRODUCED;
     stop
   endif
-else ([reproduced])
+else ([sequence.matched >= 1])
 endif
 (A)
 detach
