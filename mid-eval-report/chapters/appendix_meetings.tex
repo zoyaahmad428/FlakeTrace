@@ -15,7 +15,7 @@ as stated by the team (\path{docs/00-Meta/stream-and-status.md}). Keeping short 
 supervisor meeting in \path{docs/06-Meetings/} from now on is an action for the team.
 
 \section*{Minuted meetings}
-Two meetings are minuted in \path{docs/06-Meetings/}, which also holds the template for new records.
+Three meetings are minuted in \path{docs/06-Meetings/}, which also holds the template for new records; the supervisor's two written reviews of Iteration~2 are recorded in \path{docs/10-Final1/}.
 Decisions taken in a meeting are moved into the document that governs them (an ADR, a contract or
 \path{CONTRIBUTING.md}), and the minutes say where.
 
@@ -39,6 +39,26 @@ the three-member ownership agreed at the defence. Actions: approve the restructu
 protection on \texttt{main}, start the order runner (W6, Member~2) and the static extractor (W8,
 Member~1), and start the report chapters.
 
+\paragraph{13 November 2026: after the Mid, Iteration 2 planned} (planning session by Member~2,
+then a team decision in person, all three members; \path{docs/06-Meetings/2026-11-13-post-mid-planning.md}).
+The committee's Mid feedback and the supervisor's 22 findings (FT001--FT022) arrived. Decisions:
+ADR-010 to ADR-014 accepted, ADR-015 accepted as a spike only, and the Iteration~2 plan to the Final
+(W16 onwards). Members~1 and~3 had no laptop access, so Member~2 recorded their agreement and they
+confirmed it by approving \pr{101}.
+
+\paragraph{23 November 2026: the supervisor's written review} (\path{docs/10-Final1/supervisor-review-2026-11-23.md}).
+A written review of \texttt{main} with a proposed student action plan; no meeting was held. It led to
+the close-out work packages W36--W41 and to our written reply of 28 November.
+
+\paragraph{30 November and 1 December 2026: the supervisor's response and confirmation}
+(\path{docs/10-Final1/supervisor-response-2026-11-30.md}, \path{docs/10-Final1/supervisor-agenda.md}
+version~5). His written response to our reply recommended accepting FT003--FT006, FT010, FT021 and
+the budget behaviour at the scope he stated, the bounded wording for \texttt{VERIFIED} and FJ-03, the
+50--125-word abstract and the template conventions, and the Final's format (9--10 December, 5--7
+minutes of slides, then a live demonstration). He confirmed every recommendation on 1 December
+(WhatsApp, to Member~2), including the resource boundary (A10) and moving the practitioner check
+(W32) to Iteration~3.
+
 \section*{Follow-up of the minuted actions}
 Table~\ref{app:tab:meeting-actions} gives each traceable action and what the repository shows.
 Actions with no trace in the repository are not listed as done.
@@ -61,7 +81,9 @@ Agree ADR-001, no instrumentation in Iteration~1 (9 Oct) & M1, M2 & Accepted by 
 Set branch protection on \texttt{main} (9 Oct) & M1, M2 & Enforced; settings in Appendix~\ref{app:repository} (12 October)\\
 Start the report chapters (9 Oct) & M3 & Report skeleton \pr{60}; chapters merged from \pr{61} onwards\\
 Reconcile the C13 wording (8 Sep) & M3 & Still open in the claims ledger\\
-Find a Java or Maven practitioner to interview (8 Sep) & Joint & Still open (claim A9); planned after the Mid evaluation\\
+Find a Java or Maven practitioner to interview (8 Sep) & Joint & Not done; protocol drafted (W32); moved to Iteration~3, accepted by the supervisor on 1 December\\
+Accept ADR-010 to ADR-015 and the Iteration~2 plan (13 Nov) & All & Approved in \pr{101}\\
+Answer the supervisor's review of 23 November (23 Nov) & All & Close-out W36--W41 done (Table~\ref{ch3:tab:it2}); replies confirmed 1 December\\
 Confirm naming consent of two interviewees (8 Sep) & Joint & No record; they are still named by role only\\
 \bottomrule
 \end{longtable}}
