@@ -6,13 +6,16 @@
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Iteration 1: Design and Implementation}
+\noindent\fbox{\parbox{0.96\textwidth}{\textbf{Historical snapshot.} This chapter describes Iteration~1 as it stood at the Mid: tag \texttt{mid-eval-v1}, commit \texttt{86d8355}, 13 October 2026. Its numbers, test totals, the seven-case fixture, the report schema (version~1) and the failure paths are those of that build; where the Final differs, a note in this chapter points to Chapters~7 and~8. The snapshot ends at the end of this chapter.}}
+\medskip
+
 \section{Iteration Objectives}\label{ch6:sec:objectives}
 The objective of Iteration 1, fixed in \path{docs/08-MidEval/iteration-plan.md} before the work began, was: on a seeded fixture and with no application logs, FlakeTrace shows the victim passing alone and failing after its polluter, minimises the order, names the shared resource from bytecode, reproduces the failure $n$ times with a confidence interval, and verifies that the source is unchanged; a negative control must be reported \texttt{UNRESOLVED}.
 
 The work was split into fourteen work packages. Member 3 built the fixture, statistics, outcome decision and baselines (W1--W4); Member 1 built the static extractor (W8); Member 2 built the repository and CI, the order runner, the diagnosis runs, minimisation and the order search (W5--W7, W10, W14); Members 2 and 3 joined the parts into one command (W9); the report, the tag and the rehearsed demo are shared (W11--W13).
 
 \section{Selected Use Cases / Features}\label{ch6:sec:features}
-The use cases marked \guillemotleft iteration 1\guillemotright{} in Figure~\ref{ch4:fig:usecases} (UC1--UC7) form one flow: a developer diagnoses one failing test with one command and receives a report. The flow is exercised on seven cases in the seeded Maven project \path{fixtures/od-fixture}, whose expected outcomes Member 3 wrote in \path{ground_truth.json} before any run:
+At the Mid this flow was drawn as seven use cases marked \guillemotleft iteration 1\guillemotright{} (UC1--UC7 of the Mid report, tag \texttt{mid-eval-v1}); in the current Figure~\ref{ch4:fig:usecases} they are the steps of one use case, UC1 ``Diagnose an order-dependent test''. They form one flow: a developer diagnoses one failing test with one command and receives a report. The flow is exercised on seven cases in the seeded Maven project \path{fixtures/od-fixture}, whose expected outcomes Member 3 wrote in \path{ground_truth.json} before any run:
 \begin{itemize}
   \item \textbf{Normal cases.} F1: a polluter sets the static field \texttt{Config.mode} and never restores it. F2: a polluter sets the system property \texttt{odfixture.turbo}, which the victim reads one call below the test method.
   \item \textbf{Edge cases.} F3: the victim fails only when \emph{both} \texttt{setFlagA} and \texttt{setFlagB} run before it, so no single test is the polluter. F4: the polluter's class sorts after the victim's, so the discovered order never fails and another order has to be found.
@@ -47,13 +50,21 @@ Path & Contents & Owner\\
 \end{longtable}}
 
 \subsection{Setup and running}
-FlakeTrace needs Python 3.11 or newer, a JDK 8 or newer (\texttt{java}, \texttt{javac}, \texttt{javap}) and Maven on \texttt{PATH}. The commands below are copied from the root \path{README.md} and are run from the repository root; this is the Windows form (the README also gives the same steps for Linux and macOS):
+FlakeTrace needs Python 3.11 or newer, a JDK 8 or newer (\texttt{java}, \texttt{javac}, \texttt{javap}) and Maven on \texttt{PATH}. The commands below are copied from the root \path{README.md} and are run from the repository root; this is the Windows \texttt{cmd} form, where a line ending in \texttt{\^{}} continues on the next line (the README also gives the same steps for Linux and macOS). It is the historical October setup; the Final setup is Section~\ref{ch7:sec:manual}:
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,breakatwhitespace=true,columns=fullflexible,caption={Setup and checks (Windows), from \texttt{README.md}},label=ch6:lst:setup]
 py -m pip install -r eval/requirements.txt
-py -m unittest -v eval.tests.test_baseline eval.tests.test_examples eval.tests.test_outcome eval.tests.test_report eval.tests.test_schema_validator eval.tests.test_stats eval.tests.test_yield_report
+py -m unittest -v eval.tests.test_baseline eval.tests.test_examples ^
+  eval.tests.test_outcome eval.tests.test_report ^
+  eval.tests.test_schema_validator eval.tests.test_stats ^
+  eval.tests.test_yield_report
 mvn -B -f fixtures/od-fixture/pom.xml test-compile
-py -m unittest -v runner.tests.test_cli runner.tests.test_diagnose runner.tests.test_discovery runner.tests.test_integrity runner.tests.test_minimise runner.tests.test_order_runner runner.tests.test_orders runner.tests.test_recording runner.tests.test_search
-py -m runner diagnose --project fixtures/od-fixture --victim odfixture.ConfigVictimTest#expectsDefaultMode
+py -m unittest -v runner.tests.test_cli runner.tests.test_diagnose ^
+  runner.tests.test_discovery runner.tests.test_integrity ^
+  runner.tests.test_minimise runner.tests.test_order_runner ^
+  runner.tests.test_orders runner.tests.test_recording ^
+  runner.tests.test_search
+py -m runner diagnose --project fixtures/od-fixture ^
+  --victim odfixture.ConfigVictimTest#expectsDefaultMode
 mvn -B -q -f evidence/tests/resources/m1-selftest/pom.xml test-compile
 py -m unittest -v evidence.tests.test_extract
 \end{lstlisting}
@@ -62,7 +73,7 @@ Before quoting them here, Member 2 ran every one of these commands on 11 October
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}}
-\caption{Result of each setup command (11 October 2026, Windows 11)}\label{ch6:tab:setup-results}\\
+\caption{Result of each setup command (11 October 2026, Windows 11; the Final counts are in Table~\ref{ch8:tab:ci})}\label{ch6:tab:setup-results}\\
 \toprule
 Command & Result\\
 \midrule
@@ -173,9 +184,9 @@ The live demonstration follows \path{docs/08-MidEval/demo-plan.md}: show that th
 
 \textbf{What is mocked.} Nothing in the diagnosis is mocked or hard-coded: every run in the demonstration is a real JVM run on the fixture, the evidence comes from real \texttt{javap} output, and every report is validated against the real schema. Fakes exist only in test folders (\path{eval/tests/fake_runner.py}) and production code never imports them. The proof-of-concept user interface in \path{POC/} replays recorded data and is \emph{not} part of the demonstration.
 
-\textbf{Results.} Table~\ref{ch8:tab:fixture-results} in Chapter~8 gives the real outcome for all seven fixture cases. It is generated by \path{mid-eval-report/scripts/json_to_tex.py} from the reports in \path{eval/reports/}, which the real pipeline produced; no result in it was typed by hand. All seven reports record \texttt{source\_integrity.passed = true}.
+\textbf{Results.} At the Mid, the real outcome for all seven fixture cases was in the Mid report's results table (tag \texttt{mid-eval-v1}); the Final's eight-case evidence, with N4 added, is Table~\ref{ch8:tab:fixture-results}. It is generated by \path{mid-eval-report/scripts/json_to_tex.py} from the reports in \path{eval/reports/}, which the real pipeline produced; no result in it was typed by hand. All seven Mid reports record \texttt{source\_integrity.passed = true}.
 
-\textbf{Not yet done.} No demonstration step has been rehearsed on the demonstration laptop (\path{demo-plan.md}), and the tag \texttt{mid-eval-v1} that fixes the demonstrated version is not yet set (W12, W13 in Table~\ref{ch6:tab:wps}).
+\textbf{Not yet done at the time of writing (before the Mid).} No demonstration step had been rehearsed on the demonstration laptop (\path{demo-plan.md}), and the tag that fixes the demonstrated version was not yet set (W12, W13 in Table~\ref{ch6:tab:wps}). The tag \texttt{mid-eval-v1} was set on 13 October 2026 at commit \texttt{86d8355}.
 
 \section{Iteration Outcome}\label{ch6:sec:outcome}
 Table~\ref{ch6:tab:outcome} checks each part of the Iteration 1 objective (Section~\ref{ch6:sec:objectives}) against the evidence.
@@ -192,12 +203,12 @@ Objective & Met & Evidence\\
 \midrule
 \endhead
 Victim fails after its polluter, not alone & Yes, as measured at the Mid & F1--F4: 20/20 reproduced; 0 of 20 alone runs failed with the reference signature (Table~\ref{ch8:tab:fixture-results}). The Mid build counted any other failure alone as a pass (FT003); Iteration 2 corrected this (Section~\ref{ch7:sec:tallies})\\
-Order minimised & Yes & F3: 14 earlier tests reduced to the 2 ground-truth polluters by \texttt{ddmin} (Section~\ref{ch6:sec:ddmin})\\
+Order minimised & Yes & F3 at the Mid (run of 11 October): 14 earlier tests reduced to the 2 ground-truth polluters by \texttt{ddmin}. In the Final's run of 20 November the fixture has more tests, and F3's order is 16 earlier tests reduced to the same 2 (Table~\ref{ch8:tab:fixture-results}) (Section~\ref{ch6:sec:ddmin})\\
 Shared resource named from bytecode & Yes & \texttt{Config.mode}, \texttt{odfixture.turbo}, \texttt{Toggles.flagA}, \texttt{LateFlag.isSet}; for F3 the second resource, \texttt{flagB}, is named only in the report's limitations\\
 Failure reproduced $n$ times with a confidence interval & Yes & $n = 20$, Wilson 95\% interval in every report\\
-Source verified unchanged & Yes & \texttt{source\_integrity.passed} in all seven reports\\
+Source verified unchanged & Yes & \texttt{source\_integrity.passed} in all seven Mid reports\\
 Negative control reported \texttt{UNRESOLVED} & Yes & N1, N2 \texttt{VICTIM\_FAILS\_ALONE}; N3 \texttt{NOT\_REPRODUCED}\\
 \bottomrule
 \end{longtable}}
 
-The objective is met on the seeded fixture. Four things are not done and carry into the next iteration: no diagnosis has yet been run end to end on a real project (Member 1's extractor has been run on fastjson, but not the whole command); the runner has no container; the demonstration is not rehearsed; and the version is not yet tagged. The next iteration's outcome, fixed in \path{iteration-plan.md}, is the full scenario on all fixtures and on at least one real project from the benchmark manifest, and a first deployment attempt in a container.
+The objective is met on the seeded fixture. Four things are not done and carry into the next iteration: no diagnosis has yet been run end to end on a real project (Member 1's extractor has been run on fastjson, but not the whole command); the runner has no container; the demonstration is not rehearsed; and the version was not yet tagged (it was tagged on 13 October). Iteration~2 addressed these: FJ-03 ran end to end, a pinned container exists, and the Final's state is in Chapters~7 and~8. The next iteration's outcome, fixed in \path{iteration-plan.md}, is the full scenario on all fixtures and on at least one real project from the benchmark manifest, and a first deployment attempt in a container.

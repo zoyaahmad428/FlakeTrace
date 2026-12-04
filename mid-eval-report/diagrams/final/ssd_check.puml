@@ -7,9 +7,11 @@ actor Reviewer as rev
 participant ":FlakeTrace" as sys
 
 rev -> sys : verify(bundle folder)
-alt checksums, schema and recount all agree
+alt checker's scope all agrees: checksums match, the report is\nschema-valid, the recounted tallies and re-decided outcome match
   sys --> rev : "OK", exit 0
 else a check failed
   sys --> rev : problems, exit 1
+else wrong usage
+  sys --> rev : usage, exit 2
 end
 @enduml

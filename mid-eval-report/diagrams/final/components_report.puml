@@ -1,9 +1,12 @@
 @startuml components_report
 !include style.iuml
 skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 60
 
 component "Command-line interface" as CLI
 component "Diagnosis" as Diag
+component "Replay" as Rpl
 component "Evidence extraction" as Evid
 component "Report assembly" as Rep
 component "Outcome decision" as Out
@@ -14,6 +17,8 @@ component "Bundle check" as Check
 component "javap" as Javap <<external>>
 
 () "diagnose" as IDiag
+() "prepare_runner\ncheck_deletions, repeat" as IRun
+() "replay" as IRpl
 () "analyse_pair\nreport_fields" as IEvid
 () "assemble_report" as IRep
 () "decide" as IDec
@@ -22,6 +27,8 @@ component "javap" as Javap <<external>>
 () "write_bundle\nread_bundle" as IStore
 
 IDiag -down- Diag
+IRun -down- Diag
+IRpl -down- Rpl
 IEvid -down- Evid
 IRep -down- Rep
 IDec -down- Out
@@ -30,14 +37,19 @@ IVal -down- Schema
 IStore -down- Store
 
 CLI -down-( IDiag
+CLI -down-( IRpl
 CLI -down-( IEvid
 CLI -down-( IRep
 CLI -down-( IStore
+Rpl -down-( IRun
+Rpl -down-( IEvid
+Rpl -down-( IRep
+Rpl -down-( IStore
 Rep -down-( IDec
 Rep -down-( IVal
 Out -down-( IWil
 Check -up-( IStore
-Check -left-( IDec
-Check -left-( IVal
-Evid .down.> Javap : reads class files
+Check -up-( IDec
+Check -up-( IVal
+Evid -down-> Javap : reads class files
 @enduml

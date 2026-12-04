@@ -1,6 +1,7 @@
 @startuml report_types
 !include style.iuml
 skinparam classAttributeIconSize 0
+skinparam defaultFontSize 14
 hide empty methods
 hide empty members
 skinparam nodesep 30
@@ -30,7 +31,6 @@ class StaticField <<datatype>> {
 class SystemProperty <<datatype>> {
   +key : String
 }
-
 class RunCounts <<datatype>> {
   +n : Integer
   +passed : Integer
@@ -45,34 +45,90 @@ class RunTallyWithInterval <<datatype>> {
 }
 }
 
-package "Enumerations" {
+package "Enumerations (r) = in the schema, reserved: this build never emits it" {
 enum Outcome <<enumeration>> {
   VERIFIED
   CANDIDATE
   UNRESOLVED
 }
-enum UnresolvedReason <<enumeration>>
-enum CandidateReason <<enumeration>>
+enum UnresolvedReason <<enumeration>> {
+  SOURCE_INTEGRITY_FAILED
+  INCONSISTENT_OUTCOMES
+  BUDGET_EXHAUSTED
+  INFRASTRUCTURE_FAILURE
+  NOT_REPRODUCED
+  VICTIM_FAILS_ALONE
+  VICTIM_FAILS_ALONE_DIFFERENTLY
+  SIGNATURE_MISMATCH
+}
+enum CandidateReason <<enumeration>> {
+  BELOW_REPLAY_THRESHOLD
+  DELETION_EVIDENCE_INCOMPLETE
+  DELETION_EVIDENCE_INCONCLUSIVE
+  NO_SUPPORTED_RESOURCE_EVIDENCE
+  BUDGET_EXHAUSTED
+}
+enum ResourceLevel <<enumeration>> {
+  NONE
+  STATIC_OVERLAP
+  MECHANISM_CONFIRMED (r)
+}
+enum Mechanism <<enumeration>> {
+  NOT_ASSESSED
+  CONFIRMED (r)
+  NOT_CONFIRMED (r)
+}
+enum DeletionAssurance <<enumeration>> {
+  DELETION_VERIFIED
+  INCONCLUSIVE
+  INCOMPLETE
+  NOT_YET_CHECKED
+  NOT_APPLICABLE (r)
+}
 enum DeletionStatus <<enumeration>> {
   NEEDED
   NOT_NEEDED
   INCONCLUSIVE
   NOT_RUN
 }
+enum DeletionSource <<enumeration>> {
+  deletion-run
+  alone-check
+}
+enum Established <<enumeration>> {
+  ESTABLISHED
+  NOT_ESTABLISHED
+}
 enum ReproducedBy <<enumeration>> {
   order
   pair
 }
-enum DeletionSource <<enumeration>>
-enum DeletionAssurance <<enumeration>>
-enum Established <<enumeration>>
-enum ResourceLevel <<enumeration>>
-enum Mechanism <<enumeration>>
-enum Phase <<enumeration>>
-
+enum Phase <<enumeration>> {
+  reproduce
+  shuffle
+  alone
+  pair
+  search
+  minimise
+  deletion
+  verify
+}
 }
 
 RunCounts <|-- RunTallyWithInterval
 SharedResource <|-- StaticField
 SharedResource <|-- SystemProperty
+TestId -[hidden]down- CodeLocation
+CodeLocation -[hidden]down- CandidateCount
+CandidateCount -[hidden]down- Outcome
+StaticField -[hidden]down- ResourceLevel
+RunTallyWithInterval -[hidden]down- DeletionStatus
+Outcome -[hidden]down- UnresolvedReason
+UnresolvedReason -[hidden]down- CandidateReason
+ResourceLevel -[hidden]down- Mechanism
+Mechanism -[hidden]down- DeletionAssurance
+DeletionStatus -[hidden]down- DeletionSource
+DeletionSource -[hidden]down- Established
+ReproducedBy -[hidden]down- Phase
+Established -[hidden]right- ReproducedBy
 @enduml

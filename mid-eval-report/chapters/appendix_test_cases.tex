@@ -24,7 +24,7 @@ F2 & \texttt{assertFalse(FeatureFlags.\allowbreak{}isTurboEnabled())}; the helpe
 F3 & \texttt{assertFalse(Toggles.flagA \&\&\allowbreak{} Toggles.flagB)}; true only once both polluters have run & 20/20 reproduced, 0/20 alone; order of 17 reduced to 3 (both polluters and the victim); both kept tests \texttt{NEEDED} \\
 F4 & \texttt{assertFalse(LateFlag.isSet)}; the polluter class sorts after the victim, so the discovered order never fails & Reproduced through shuffle seed 6, after 7 shuffled orders; 20/20 reproduced, 0/20 alone; order of 14 reduced to 2 \\
 N1 & \texttt{assertEquals(2, 1)}; always false & 20/20 alone failures with the same failure; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
-N2 & A random boolean (\texttt{new Random().nextBoolean()}) gates the assertion; intermittent by design & 6/20 alone failures in the committed report; the count varies from run to run by design; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
+N2 & A random boolean (\texttt{new Random().nextBoolean()}) gates the assertion; intermittent by design & 6/20 alone failures in the Final report (run of 20 November 2026, \path{eval/reports/n2.json}); the Mid's run of 11 October counted 9/20; the count varies from run to run by design; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
 N3 & Checks an environment variable (\texttt{FLAKETRACE\_N3\_NEVER\_SET}) that nothing in the toolchain sets & 0/20 in the discovered order, nothing across 31 shuffled orders, 0/20 alone; \texttt{UNRESOLVED (NOT\_REPRODUCED)} \\
 N4 & \texttt{assertEquals(2, DualFailureState.state)}; fails one way after its polluter and another way alone & 20/20 reproduced after the polluter; alone, 20/20 failed with a \emph{different} failure (counted as ``other''); \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE\_DIFFERENTLY)}, the FT003 case \\
 \bottomrule
@@ -64,7 +64,7 @@ Test (file) & Input & Expected & Actual\\
 At the Mid, the cited CI run was \texttt{38155613996} (four jobs, \path{.github/workflows/ci.yml}) with report run \texttt{38155613976}, both on \texttt{main} commit \texttt{0fbad3e}; Table~\ref{appc:tab:ci} gives each job's start and end, fetched from the GitHub Actions API (UTC, 11 October 2026). Since then CI has five jobs plus the report build (Table~\ref{ch8:tab:ci}), and every pull request must pass them before it merges.
 
 \begin{table}[H]\centering
-\caption{Job timing for the CI run cited at the Mid}\label{appc:tab:ci}
+\caption{Job timing for the CI run cited at the Mid (historical: run 38155613996, commit \texttt{0fbad3e}, 11 October 2026)}\label{appc:tab:ci}
 \begin{tabular}{p{2.6cm}p{2.2cm}p{2.2cm}p{2.0cm}}
 \toprule
 \textbf{Job} & \textbf{Started} & \textbf{Completed} & \textbf{Duration} \\
@@ -79,7 +79,7 @@ At the Mid, the cited CI run was \texttt{38155613996} (four jobs, \path{.github/
 \end{table}
 
 \section{Baseline Run Detail}\label{appc:sec:baseline}
-Chapter~4's acceptance criteria (Table~\ref{ch4:tab:acceptance}) cite the random-order baseline; Table~\ref{appc:tab:baseline} gives its per-trial counts from \path{eval/reports/baseline_results.json} (\path{eval/tools/run_baseline_real.py}, JDK 24, four trials per case, base seeds 0/100/200/300, at most 50 runs per trial). It was run on F1--F4 only; the five idoft cases in the benchmark manifest were never run.
+Chapter~4's acceptance criteria (Table~\ref{ch4:tab:acceptance}) cite the random-order baseline; Table~\ref{appc:tab:baseline} gives its per-trial counts from \path{eval/reports/baseline_results.json} (\path{eval/tools/run_baseline_real.py}, JDK 24, four trials per case, base seeds 0/100/200/300, at most 50 runs per trial). It is a historical Mid result: committed on 11 October 2026 (commit \texttt{cc9ce04}) and not rerun since. It was run on F1--F4 only; the five idoft cases in the benchmark manifest were never run. It is a random \emph{order} baseline, separate from the random \emph{pair-search} policy runs on FJ-03 (Section~\ref{ch8:sec:realcase}).
 
 \begin{table}[H]\centering
 \caption{Random-order baseline: shuffles needed to find the bug, per trial}\label{appc:tab:baseline}

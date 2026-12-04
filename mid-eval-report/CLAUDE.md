@@ -136,13 +136,13 @@ a package), write it in your PR description.
 | Figure (`figures/final/`) | Chapter | Owner |
 | --- | --- | --- |
 | `use_cases`, `ssd_diagnose`, `ssd_review`, `ssd_check`, `ssd_replay` | Chapter 4 | M3 |
-| `domain_model`, `logical_architecture`, `components_diagnosis`, `components_report`, `components_webui`, `diagnose_sequence`, `diagnosis_steps`, `search_activity`, `deployment` | Chapter 5 (`chapter5_design`) | M2 |
+| `domain_model`, `logical_architecture`, `components_diagnosis`, `components_report`, `components_webui`, `diagnose_sequence`, `diagnosis_steps`, `search_activity`, `certify_activity`, `deployment` | Chapter 5 (`chapter5_design`) | M2 |
 | `report_data_model`, `report_types`, `dfd_context`, `dfd_level1`, `dfd_level2_diagnose` | Chapter 5 (`chapter5_data_behaviour`) | M1 |
 | `outcome_activity_1`, `outcome_activity_2` | Chapter 7 (`chapter7_module_m3`) | M3 |
 | `gantt` (plan vs actual, status on 2 Dec) | Chapter 3 | M2 |
 | `figures/shared/proposal_gantt.jpeg` (the original plan) | Appendix | M2 |
 
-Nothing planned is drawn. The domain model is wide: place it on a landscape page.
+Nothing planned is drawn. Every figure, the domain model included, reads on a portrait page without rotation (supervisor review, 4 Dec).
 
 ## 7. Building
 

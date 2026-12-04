@@ -1,6 +1,7 @@
 @startuml deployment
 !include style.iuml
-skinparam nodesep 40
+skinparam defaultFontSize 17
+skinparam nodesep 20
 skinparam ranksep 60
 
 node "Developer machine\n(Windows 11 or Linux)" <<device>> as dev {
@@ -17,7 +18,7 @@ node "Developer machine\n(Windows 11 or Linux)" <<device>> as dev {
   }
   artifact "project copy,\nrecords, bundles" as files
   node "Docker Engine\n(Docker Desktop / WSL2)" <<executionEnvironment>> as docker {
-    node "container flaketrace:w27\nMaven 3.9.9, Temurin JDK 8, Python 3" <<executionEnvironment>> as container {
+    node "container flaketrace:w27, for reproduction,\ntrusted projects only (Maven 3.9.9,\nTemurin JDK 8, Python 3)" <<executionEnvironment>> as container {
       artifact "runner, eval,\nevidence " as ccli
     }
   }
@@ -25,8 +26,11 @@ node "Developer machine\n(Windows 11 or Linux)" <<device>> as dev {
 
 node "GitHub" <<device>> as gh {
   artifact "repository\n(source, committed bundles)" as repo
-  node "GitHub Actions, ubuntu-latest\nJDK 8, Python 3.11, Node 22" <<executionEnvironment>> as ci {
-    artifact "CI jobs: python-eval, fixture-build,\nrunner, evidence, ui, report" as jobs
+  node "CI workflow (ci.yml)\nGitHub Actions, ubuntu-latest" <<executionEnvironment>> as ci {
+    artifact "five jobs:\npython-eval: Python 3.11\nfixture-build: JDK 8, Maven\nrunner: JDK 8, Maven, Python 3.11\nevidence: JDK 8, Python 3.11\nui: JDK 8, Python 3.11, Node 22" as jobs
+  }
+  node "Report workflow (report.yml)\nGitHub Actions, ubuntu-latest" <<executionEnvironment>> as rw {
+    artifact "build-report:\nPython 3.11, LaTeX action;\nuploads the PDF artifact" as j6
   }
 }
 
@@ -37,5 +41,7 @@ py -- jdk : subprocess\n(one fresh JVM per order; javap)
 py -- files : file system
 container -- files : bind mount\n(bundles)
 dev -- gh : git over HTTPS
-repo .down.> ci : push triggers
+repo .down.> ci : push or PR\ntriggers
+repo .down.> rw : push or PR touching\nmid-eval-report/
+harness -[hidden]down- repo
 @enduml

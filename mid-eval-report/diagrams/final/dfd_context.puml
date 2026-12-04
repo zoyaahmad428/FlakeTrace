@@ -11,11 +11,11 @@ digraph dfd_context {
   sys   [shape=circle, width=1.6, fixedsize=true, label="0\nFlakeTrace"];
 
   dev  -> sys  [label="project, victim, options"];
-  sys  -> dev  [label="report, verdict, bundle"];
-  rev  -> sys  [label="bundle, checkout"];
-  sys  -> rev  [label="check result, comparison"];
+  sys  -> dev  [label="report, verdict summary,\nbundle folder"];
+  rev  -> sys  [label="report or bundle name,\nbundle folder, checkout"];
+  sys  -> rev  [label="report view, verification\nresult, check result, comparison"];
   proj -> sys  [label="source, tests"];
-  sys  -> tools [label="build and run requests"];
-  tools -> sys [label="test outcomes,\nbytecode listing"];
+  sys  -> tools [label="classpath, run and\nbytecode-listing requests"];
+  tools -> sys [label="classpath, test outcomes,\nbytecode listing"];
 }
 @enddot

@@ -10,7 +10,7 @@
 \textbf{Demonstrated version:} tag \href{https://github.com/zoyaahmad428/FlakeTrace/tree/final1-v1}{\texttt{final1-v1}}, placed on the commit that merges this report's final version into \texttt{main}. The Mid version stays at tag \href{https://github.com/zoyaahmad428/FlakeTrace/tree/mid-eval-v1}{\texttt{mid-eval-v1}}. A report cannot state the SHA of the commit that contains it, so the full commit SHA is given in the evidence worksheet.
 
 \section*{Branch protection}
-Rule in \path{CONTRIBUTING.md}: \texttt{main} accepts no direct pushes; a pull request needs passing CI and one approval from another member. Since the restructure (\pr{1}), \texttt{main} has no direct commits: all 201 later changes arrived as merged pull requests (\texttt{git log -{}-first-parent -{}-no-merges} after \pr{1} prints nothing, 4 December 2026).
+Rule in \path{CONTRIBUTING.md}: \texttt{main} accepts no direct pushes; a pull request needs passing CI and one approval from another member. Since the restructure (\pr{1}), \texttt{main} has no direct commits: up to the inventory cutoff \texttt{75de2da} (4 December 2026), all 201 later changes arrived as merged pull requests (\texttt{git log -{}-first-parent -{}-no-merges 75de2da} lists only the 8 commits before \pr{1}; 202 merges in all, checked 5 December 2026). Later report commits are identified in Document Control.
 
 GitHub enforces this with a branch-protection rule on \texttt{main} (Figure~\ref{app:fig:branch-protection}, GitHub Settings, Branches, 12 October 2026). A pull request needs one approval, the five CI jobs \texttt{python-eval}, \texttt{fixture-build}, \texttt{runner}, \texttt{evidence} and \texttt{ui} must pass, and every review conversation must be resolved; nobody, administrators included, can bypass these settings, force-push or delete \texttt{main}. Not required: review by the code owner, dismissal of approvals after new commits, branches up to date with \texttt{main}, signed commits and linear history. The report build (\texttt{build-report}) is deliberately not a required check, because it only runs on pull requests that touch the report and would block every other one.
 
@@ -20,7 +20,7 @@ While writing this appendix we found that the rule had ``require status checks''
   \includegraphics[width=0.72\textwidth]{figures/m2/branch_protection_1}\par\medskip
   \includegraphics[width=0.72\textwidth]{figures/m2/branch_protection_2}\par\medskip
   \includegraphics[width=0.72\textwidth]{figures/m2/branch_protection_3}
-  \caption{Branch-protection rule on \texttt{main} (GitHub Settings, Branches; cropped to the rule, top to bottom)}\label{app:fig:branch-protection}
+  \caption{Branch-protection rule on \texttt{main}, captured on 12 October 2026 (GitHub Settings, Branches; cropped to the rule, top to bottom). It shows four required checks (\texttt{evidence}, \texttt{python-eval}, \texttt{runner}, \texttt{fixture-build}); \texttt{ui} did not exist yet. ``Require deployments to succeed before merging'' is unchecked: there is no deployment gate}\label{app:fig:branch-protection}
 \end{figure}
 
 \section*{Continuous integration}

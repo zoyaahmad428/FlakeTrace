@@ -1707,3 +1707,115 @@ supervisor agenda's "Partly" question contradicted the new values; both updated.
 values with the team and asked for the split.
 
 Ownership checkpoint: the difference between Status and Panel status, and why only A10 says Accepted.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group A: 5.6-5.8, 7.1-7.2)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** redraw the behaviour figures from the code, per the supervisor's 4 Dec review, in Larman's notation.
+**Kept:** the workspace lifetime and exit paths in 5.6; `break`s inside a `run_steps` frame in 5.7; 5.8 split into
+the search and a called Certify activity (5.9); exact `decide()` predicates in 7.1-7.2. **Wrong in drafts and
+corrected:** breaks that skipped the integrity comparison; exit 0 drawn after a bundle failure; two overprinted
+guards in 7.2. **What I changed:** I set the scope and the rules (code first, Larman, M1/M3 lines only).
+
+Ownership checkpoint: walk each figure through `run_diagnose`, `diagnose`, `_steps`, `_pair_steps`, `_certify`
+and `decide` without notes.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group B: SSDs, domain model, report model, DFDs)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** redraw the data and interaction figures to match schema v3, the CLI/UI exits and the review's DFD
+findings. **Kept:** the portrait domain model; required/nullable/optional legend; reserved enum values marked from
+`eval/report.py`; three review paths in SSD-2; a seventh DFD process for review; level 2 titled order mode.
+**Rejected:** edge merging (`concentrate`) in the DFD, which made flows ambiguous; ortho routing for the domain model.
+**What I changed:** M1 and M3 agreed I fix their figure captions and figure-describing sentences.
+
+Ownership checkpoint: say for each DFD flow which function produces it, and why a report in D2 and its copy in D3
+are different stores.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group C: architecture, components, deployment)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** clarify the logical architecture, the three component views and the deployment diagram per the review.
+**Kept:** selected-dependency legend and labelled backend calls; ranking marked ranked-only; replay path; stored vs
+live report paths in the web UI; two GitHub workflows with each job's tooling; GitHub placed below the machine.
+**Rejected:** a deployment layout that printed at 3.7 pt. **What I changed:** set the scope; placeholder screens
+stay out of the figure.
+
+Ownership checkpoint: explain the OrderRunner wrapper chain, and the two paths by which a report reaches the web
+UI's result screens.
+
+## 2026-12-04 — Report diagram fixes after the Form 5 review (Group D: historical figures, Gantt status, UC IDs)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** label the historical figures, make the Gantt's partial row visible, explain the 2 vs 4 December dates,
+align Chapter 6's UC IDs. **Kept:** captions written from what the screenshots and Table 5.4 actually show; one
+Gantt row changed from Done to Partial. **Wrong in a draft:** the new Gantt status text clipped at the edge;
+rewrapped. **What I changed:** set the scope.
+
+Ownership checkpoint: why the CLI/CI row is Partial, and what Figure D.1 does and does not show.
+
+## 2026-12-05 — Form 5 review fixes, Group 1: reproducibility (manual, listings, Document Control, PR anchor)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** fix the clipped manual and listings, write a complete walkthrough, identify the build revisions and anchor
+the PR counts. **Kept:** a walkthrough written only after running it on this machine; FJ-03 marked as a saved run
+with M1's replay as the record; CI and PDF run ids confirmed from the public API before citing them. **Wrong in a
+draft:** a table reference to a non-existent label; fixed-width listing columns that still wrapped commands.
+**What I changed:** set the scope.
+
+Ownership checkpoint: run the walkthrough yourself and say what each exit code means.
+
+## 2026-12-05 — Form 5 review fixes, Group 2: results (Chapter 8, Appendix C, N2 in Chapter 6)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** fix Table 8.3's alone column and labels, Table 8.1's defined vs ran counts, the regression and bundle
+claims, FJ-03's three results, edge-case locators, and the N2 numbers. **Kept:** generator change made test-first;
+a named local run for "ran" counts; every claim pointed at its record. **Found:** a wrong percentage (45% for
+11/20) and a stale 9/20, both corrected and dated. **What I changed:** set the scope; M3 agreed to the fixes in her
+files.
+
+Ownership checkpoint (M3's chapters, M2's support): explain N4's four alone counts and what verify does not check.
+
+## 2026-12-05 — Form 5 review fixes, Group 3: status and approvals (Chapter 3, Appendices A and F, declarations)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** date every status, separate team and panel status and the W29 items, rebuild Appendix A's findings
+table, state the real signature status, quote 1 Dec decisions at their scope, separate record kinds in Appendix F.
+**Kept:** dates from merge history and the evidence logs; scope wording copied from agenda v5; register updated to
+v7 so the report and its source agree. **Found:** employer names for two interviewees without recorded consent;
+removed. **What I changed:** set the scope; M1 and M3 agreed to fixes in their files.
+
+Ownership checkpoint: for each Mid finding, say the team status, what the supervisor accepted and when, and what
+carries forward.
+
+## 2026-12-05 — Form 5 review fixes, Group 4a (abstract, summary, Chapters 1, 2, 4, 5, conclusion)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** the review's remaining items outside the figures and Groups 1-3. **Kept:** claims narrowed to the
+reviewed tools, the supported static overlap and one development case; kind labels on success criteria; the 25%
+target named the same way in Chapters 1 and 10; Wilson thresholds computed with our code. **Found:** an overclaimed
+security status and a stale exit-3 statement. **What I changed:** set the scope; M1 and M3 agreed to fixes in their
+files.
+
+Ownership checkpoint: why 18 of 20 is CANDIDATE and 19 of 20 can be VERIFIED.
+
+## 2026-12-05 — Form 5 review fixes, Group 4b (Chapters 6, 7, 9, 10, bibliography)
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** the remaining review items. **Kept:** a marked historical snapshot in Chapter 6 with dated Mid numbers;
+the deletion-round, invocation, time-cutoff and partial-verification mechanics from the code; VERIFIED's conditions
+with computed Wilson bounds; the real Form 13 status (not yet signed); the evaluation rules in Chapter 10.
+**Checked rather than assumed:** the bibliography author order against the papers themselves -- the review's point
+did not hold, so nothing was changed there. **Wrong in drafts:** shell escaping turned two `	` into tabs; found
+by a scan and repaired.
+
+Ownership checkpoint: what the bundle checker does not check, and why the false-edge rate's denominator is 728.

@@ -22,6 +22,8 @@
 \usepackage{float}
 \usepackage{xcolor}
 \usepackage{listings}
+% A listing line longer than the text width wraps instead of running off the page (review FT017).
+\lstset{breaklines=true}
 % Long \texttt file names cannot hyphenate; let LaTeX stretch spaces instead of overflowing the margin.
 \setlength{\emergencystretch}{3em}
 % Code names in narrow table cells: \path may break at any character, \texttt after an underscore.
@@ -87,18 +89,28 @@
 \pagenumbering{roman}
 \chapter*{Document Control}
 \addcontentsline{toc}{chapter}{Document Control}
-\noindent\begin{tabular}{@{}llll@{}}
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.4\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \toprule
 Version & Date & Occasion & Status \\
 \midrule
 1.0 & 13 October 2026 & FYP-1 Mid evaluation (tag \texttt{mid-eval-v1}) & Submitted \\
-2.0 & December 2026 & FYP-1 Final evaluation & Draft for supervisor approval \\
+2.0 & December 2026 & FYP-1 Final evaluation & Draft, awaiting approval \\
 \bottomrule
 \end{tabular}
 
 \medskip
 \noindent Authors: Zoya Ahmad (23i-0805), Abdul Raffay (23i-0587), Zarpash Nasim (23i-0027).
 Supervisor: Dr.\ Ali Zeeshan. Version 2.0 is version 1.0 corrected and extended with Iteration 2.
+
+\medskip
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+This PDF built on & \today \\
+Product revision & code at commit \texttt{5121207} on \texttt{main} (4 December 2026); the version demonstrated at the Final is tagged \texttt{final1-v1} \\
+Report source & the submitted PDF is built from the same tagged commit, \texttt{final1-v1}; a draft PDF from CI names its commit in its workflow run \\
+Contribution inventory & pull requests merged up to commit \texttt{75de2da} (Table~\ref{ch9:tab:git}, Appendix~\ref{app:repository}) \\
+\bottomrule
+\end{tabular}
 
 \input{chapters/01_students_submission}
 \input{chapters/02_anti_plagiarism}

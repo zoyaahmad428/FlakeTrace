@@ -2425,3 +2425,165 @@ own copy of the code, not from the review's description.
   added is not recorded. The appendix screenshots are from 12 October, before the `ui` job existed (added 14 Oct).
 - **Changed:** `mid-eval-report/chapters/appendix_repository.tex` (five required jobs; the "not re-checked" sentence
   replaced). `latexmk -g -pdf main.tex` -> exit 0, no undefined references.
+
+## Report diagram fixes after the supervisor's Form 5 review, Group A: behaviour figures (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, figure findings 5.6, 5.7, 5.8, 7.1, 7.2 (FT003/FT004/FT005/FT010/FT021:
+  the behaviour figures must agree with each other and the code, runner statuses kept apart from verdicts).
+- **Read first:** `runner/cli.py`, `runner/workspace.py`, `runner/diagnose.py`, `runner/search.py`,
+  `runner/orders.py`, `runner/deletion.py`, `runner/verify.py`, `runner/minimise.py`, `runner/budget.py`,
+  `eval/report.py`, `eval/outcome.py` on `main` 5121207. Traces per figure in `docs/10-Final1/diagram-rationale.md`
+  sections 6-8.
+- **Render:** `java -DPLANTUML_LIMIT_SIZE=8192 -jar C:/tools/plantuml/plantuml.jar -tpng diagrams/final/<name>.puml
+  -o ../../figures/final`, one file per call, exit 0 each. Printed at text width: diagnose_sequence 6.4 pt,
+  diagnosis_steps 6.0 pt, search_activity 5.7 pt (height-limited), certify_activity (new) 11.5 pt,
+  outcome_activity_1 6.2 pt, outcome_activity_2 10.8 pt. Each PNG opened and checked against the code.
+- **Found while drawing:** the first 5.7 draft ended early statuses with `break`s that left the whole diagnosis,
+  which would skip the integrity comparison `diagnose()` always makes; fixed with a `run_steps` frame. The first 5.6
+  draft showed "summary, exit 0" after a bundle failure; the code prints the summary first and exits 1.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 214 pages, no undefined or multiply defined references,
+  `grep -rn '\\todo{' chapters` -> nothing. Figure 5.9 (Certify) is new; deployment and later Chapter 5 figures
+  move up by one number (all references are `\ref`).
+- **Limitation:** 5.8 prints at 5.7 pt, below the 6 pt aim.
+
+## Report diagram fixes after the Form 5 review, Group B: data and interaction figures (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, figure findings 4.2-4.5, 5.1, 5.11-5.15 (now 5.12-5.16 after the new
+  Figure 5.9): match schema v3 and the exits in the code.
+- **Read first:** `eval/schema/report.schema.json` (required keys, nullable defs), `eval/report.py` (emitted
+  assurance values), `runner/order_runner.py` (synthetic crash and timeout outcomes), `runner/cli.py`,
+  `runner/replay.py`, `eval/bundle.py` (`verify_bundle`, `_main`), `ui/server.py` (routes), `runner/budget.py`
+  (`PHASES`). Traces in `docs/10-Final1/diagram-rationale.md` sections 2, 3, 9, 10.
+- **Render:** PlantUML one file per call, exit 0 each. Printed at their report widths: domain model 6.9 pt (portrait,
+  no rotation), report structure 6.9 pt, value types 9.4 pt, SSD-1 to SSD-4 about 7 to 12 pt, DFD context 7.0 pt,
+  level 1 6.1 pt, level 2 5.9 pt. Each PNG opened and checked against the code.
+- **Found while drawing:** Graphviz `concentrate` merged DFD edges carrying different data (rejected); `ortho`
+  routing overprinted the domain model's association labels (rejected for polyline). Making the domain model a
+  normal-size figure left its `[p]` float stranded on page 80; changed to `[htbp]`.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 218 pages, no undefined or multiply defined references, no todo.
+- **Limitation:** DFD level 2 prints at 5.9 pt; values marked reserved are read from `eval/report.py` today and must
+  be rechecked if it changes.
+
+## Report diagram fixes after the Form 5 review, Group C: architecture, components, deployment (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, findings 5.2, 5.3, 5.4, 5.5, 5.9 (deployment, now 5.10).
+- **Read first:** `ui/server.py` (imports and routes), `ui/web/src/screens/Source.tsx`, `ui/web/src/state.tsx`,
+  `ui/web/src/lib/api.ts` (which screen calls which API path; Graph, Repair, EvoSuite and Verify are `NotBuilt`
+  placeholders, not drawn), `runner/replay.py` (imports), `runner/policy.py` (`EvidenceRanker`),
+  `.github/workflows/ci.yml` and `report.yml` (jobs, `setup-*` steps, triggers).
+- **Render:** PlantUML one file per call, exit 0 each. Printed: logical architecture 6.2 pt, diagnosis components
+  6.8 pt, report components 9.0 pt (at 0.7 text width), web UI components 6.0 pt, deployment 9.4 pt.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 220 pages, no undefined or multiply defined references, no todo;
+  Figures 5.1 to 5.10 print in number order next to their text (5.2 before 5.3).
+- **Limitation:** the report text on p. 51 still says the packages "meet only through the contracts"; the review
+  asks for different wording, not part of these figure fixes.
+
+## Report diagram fixes after the Form 5 review, Group D: historical figures, Gantt, UC IDs (2026-12-04)
+
+- **Requirement:** the 4 Dec Form 5 review, findings 3.1, 4.1 (Chapter 6 IDs), 5.10 (now 5.11), A.1, D.1.
+- **Checked:** the branch-protection screenshots (`figures/m2/branch_protection_2.png`, `_3.png`): four required
+  checks (evidence, python-eval, runner, fixture-build); "Require deployments to succeed before merging" unchecked.
+  Table 5.4 confirms the proposal's dynamic collection, resource graph and gated repair are not built.
+- **Gantt:** `py -3 mid-eval-report/scripts/gantt.py` -> wrote `figures/final/gantt.png`, 2220 x 2406 px; the
+  changed row inspected in a crop (first wording clipped at the right edge, rewrapped).
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 222 pages, no undefined or multiply defined references, no todo;
+  the proposal-baseline label and image checked on the same page.
+
+## Final user manual walkthrough, run before writing it (2026-12-05, Form 5 review FT009/FT017)
+
+- **Requirement:** the 4 Dec Form 5 review asks for a complete, reproducible one-fixture walkthrough in report 7.5.11
+  with real expected outputs.
+- **Machine and build:** Windows 11 (10.0.26300), Python 3.14.0, OpenJDK 21.0.9, Maven 3.10.0, jsonschema 4.26.0;
+  FlakeTrace at `7dd21c9` (branch `m2/report-diagram-fixes`; `git diff --stat 5121207 7dd21c9` outside
+  `mid-eval-report/` and `docs/` is empty, so the code equals `main` `5121207`). Output folders in a scratch
+  directory, not the repository.
+- **diagnose:** `py -3 -m runner diagnose --project fixtures/od-fixture --victim
+  odfixture.ConfigVictimTest#expectsDefaultMode --records <scratch>/records --bundle <scratch>/bundles` ->
+  `VERIFIED (sequence)`, polluter `ConfigPolluterTest#pollute`, static field `odfixture.Config mode`, reproduced 20/20
+  (lower bound 0.839), alone 0/20 same and 0/20 other, spent 67 invocations (reserve 60), exit 0, 50.1 s.
+- **verify:** `py -3 -m eval.bundle verify <bundle>` -> `OK`, exit 0.
+- **replay:** `py -3 -m runner replay <bundle> --project fixtures/od-fixture` -> `VERIFIED -> VERIFIED same`, polluter,
+  sequence 20/20, alone 20/20, deletion NEEDED same, environment same, exit 0, 50.5 s.
+- **FJ-03 saved bundles:** `verify` on `20261122T120044Z-...MaxBufSizeTest#test_max_buf` (unconstrained pair mode,
+  CANDIDATE, 798 invocations) and on `20261127T104310Z-...` (W39 seed 1) -> `OK`, exit 0 each. Replay of FJ-03 not run
+  here (needs JDK 8 and the fastjson checkout); M1's replay of the W39 seed 1 bundle on 2 Dec is the record
+  ([[evidence-m1]], W41b).
+- **CI and PDF runs on the reviewed head (public GitHub API, 5 Dec):** run 47386818428 (CI, `5121207`, push, success;
+  jobs ui, python-eval, runner, fixture-build, evidence all success); run 47386818424 (Report, `5121207`, success,
+  artifact `mid-eval-report-pdf`).
+- **PR count anchor:** `git rev-list --count --first-parent --merges 75de2da` -> 202; `git log --first-parent
+  --no-merges 75de2da` -> 8 commits, all before PR #1.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 224 pages, no undefined references, no todo; listings 6.1, 7.1,
+  7.2 and Document Control checked as images, no clipped line.
+- **Not run here:** the container, the web UI launch, the FJ-03 replay.
+
+## Form 5 review fixes, Group 2: results (2026-12-05)
+
+- **Named test run (for report Table 8.1):** Windows 11, Python 3.14.0, JDK 21.0.9, Maven 3.10.0, commit `7dd21c9`
+  (code = `main` `5121207`), same module lists as `.github/workflows/ci.yml`:
+  - eval: `py -3 -m unittest <every eval/tests/test_*.py>` -> Ran 165 tests in 25.0 s, OK (0 skipped).
+  - runner: `FLAKETRACE_REQUIRE_JVM=1 py -3 -m unittest <every runner/tests/test_*.py>` -> Ran 426 tests in
+    919.0 s, OK, exit 0 (0 skipped; 422 `def test_` definitions, the extra 4 are inherited test methods).
+  - evidence: three `mvn -B -q ... test-compile` (fixture, m1-selftest, ft005-controls), then
+    `FLAKETRACE_REQUIRE_JVM=1 py -3 -m unittest evidence.tests.test_extract` -> Ran 57 tests in 119.6 s, OK.
+  - ui backend: `py -3 -m unittest ui.tests.test_server` -> Ran 49 tests in 68.6 s, OK. Frontend tests not run here.
+- **Table 8.3 generator (M3's script, with her agreement for these review fixes):** test-first. Three new tests in
+  `mid-eval-report/scripts/test_json_to_tex.py` (alone column with four counts, F3's "+1 more edge", dated caption)
+  -> `FAILED (failures=3)` on the old generator; after the change `py -3 -m unittest
+  mid-eval-report/scripts/test_json_to_tex.py` -> Ran 5 tests, OK. Regenerated: N4 alone 0/0/20/0, N2 14/6/0/0, F3
+  "(+1 more edge)", caption "runs of 20 November 2026".
+- **Corrections found while checking:** Table 8.6 said N2 re-measured "45% and 50%"; `docs/evidence-m3.md`
+  (10 Oct, corrected 13 Oct) records 11/20 (55%) on Windows JDK 24.0.2 and 10/20 (50%) on Linux JDK 8. Chapter 6
+  said the committed n2.json is 9/20; that was the Mid's run (11 Oct, tag `mid-eval-v1`); the Final's (20 Nov) is
+  6/20. Both now dated. "Four distinct adopted polluters" checked against the seven 22 Nov bundles: four
+  (`SerializeWriterTest_14#test_writer_1/2/3`, `SerializeWriterTest_15#test_writer_1`).
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 228 pages, no undefined references, no todo.
+
+## Form 5 review fixes, Group 3: status and approvals (2026-12-05)
+
+- **Requirement:** the 4 Dec Form 5 review (FT011/FT013/FT014/FT022): dated statuses, team status vs panel status,
+  W29 split, Appendix A per-item dispositions, real signature status, every 1 Dec decision at its confirmed scope,
+  Appendix F record kinds.
+- **Sources checked:** `docs/10-Final1/supervisor-agenda.md` v5 (C1-C4, D1-D6, R1-R6 and their exact wording),
+  `supervisor-response-2026-11-30.md`, `action-register.md`, `iteration-2-plan.md` (W16, W26, W29 rows),
+  `docs/00-Meta/stakeholder-evidence.md` (SH2/SH3 recorded by role only), merge dates of every PR cited in report
+  Table 3.2 (`git log --merges --first-parent main`).
+- **Found:** the report named SH2's and SH3's employers although the stakeholder record keeps them by role pending
+  consent; now role and sector only. Several "confirmed the resource boundary" sentences were broader than D2-D3
+  ("demonstrated FYP-1 boundary for trusted projects"); C4's condition (a contrary panel direction takes precedence)
+  was missing. All narrowed.
+- **Register:** `action-register.md` v7: team status for M-4, M-5, FT007/FT012, FT009, FT016/FT017, FT019 (Done)
+  and FT013/FT014 (Partly), Panel status filled only from the 1 Dec confirmations.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 230 pages, no undefined references, no todo; Table A.1 checked as
+  an image.
+
+## Form 5 review fixes, Group 4a: abstract, summary, Chapters 1, 2, 4, 5, conclusion (2026-12-05)
+
+- **Wilson bounds checked with the project's code:** `py -3 -c "from eval.stats import wilson_interval; ..."` ->
+  18/20 0.6990, 19/20 0.7639, 20/20 0.8389 (as the review states); VERIFIED at the default n = 20 needs >= 19/20.
+- **Abstract:** 125 words (`wc -w` on the paragraph, `	exttt{}` stripped), five sentences; first sentence narrowed
+  to the reviewed tools; "a real fastjson development case".
+- **Checked before writing:** replay is command-line only in the web UI (`ui/web/src/lib/labels.ts`); the
+  prior-FYP repository holds titles and summaries (`docs/01-Literature/prior-fyp-comparison.md`); FJ-01/FJ-02 are PoC
+  scan cases measured for ADR-006; deletion checks use m = n (`runner/diagnose.py` `_certify`); depth 2 to 5
+  (`evidence/extract.py` DEFAULT_DEPTH, MAX_DEPTH).
+- **Found:** the security NFR was "Partial" on the strength of path redaction only; now "Pending, FYP-2", trusted
+  projects only. Section 5.5 said exit 3 still serves NO_SINGLE_POLLUTER; now historical, exit 3 is the guard.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references.
+
+## Form 5 review fixes, Group 4b: Chapters 6, 7, 9, 10 and the bibliography (2026-12-05)
+
+- **Checked before writing:** `git log -1 mid-eval-v1` -> `86d8355`, 2026-10-13; the Mid's `eval/reports/f3.json`
+  (tag) -> order 15 -> 3 (run of 11 Oct); the seconds limit is checked only before exploration launches and a run
+  costs the tests in its order (`runner/budget.py` `_fits`, `run_ordered`); deletion qualifies only with >= 10 runs
+  (`eval/report.py` l.218); GenAI registers: 74 and 138 rows, all L3; redaction scope (`runner/bundle.py` `redact`,
+  `assert_clean`); the false edge's denominator 728 = 30 + 698 non-affecting candidates of FJ-01 and FJ-02 (ADR-001,
+  ADR-006); web UI versions from `ui/web/package-lock.json` (React 19.3.0, Vite 8.3.0, TypeScript 5.9.3, Vitest 5.0.4).
+- **Bibliography:** the review says [1] and [2] differ from the published author lists. Checked against the papers'
+  own first pages (fetched from mir.cs.illinois.edu, the host the old link's certificate names; `pdftotext -f 1 -l 1`):
+  iDFlakies "Wing Lam, Reed Oei, August Shi, Darko Marinov, Tao Xie"; iFixFlakies "August Shi, Wing Lam, Reed Oei,
+  Tao Xie, Darko Marinov" -- both identical to our entries, so not changed. IEEEtran ignores `doi`, so a `url` to
+  https://doi.org/<doi> was added to the 9 entries in `refs-m1.bib` that already had a DOI (iFixFlakies' DOI matches
+  the one printed in the paper); `refs-m2.bib` and `refs-m3.bib` have no DOI fields.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references; chapters scanned for stray tab/CR
+  characters from shell escaping (two found and repaired).

@@ -94,9 +94,11 @@ actually running the pipeline end to end, not hand-written (Table~\ref{ch8:tab:f
   \item \textbf{\texttt{BELOW\_CONFIDENCE\_THRESHOLD} is reserved, never emitted.} \texttt{CANDIDATE}
     is used instead for a reproducing-but-below-threshold sequence, a team decision recorded in
     the report-schema contract.
-  \item \textbf{No replay command in the certificate.} The schema has no field that serialises
+  \item \textbf{No replay command in the certificate (a Mid gap).} The schema has no field that serialises
     \texttt{reduced\_sequence} into a runnable command string --- found while writing Chapter 4's
-    requirements traceability table, a real gap against FR-6, not fixed yet.
+    requirements traceability table, a real gap against FR-6 at the Mid. Since Iteration~2 the
+    evidence bundle carries the replay commands and \texttt{py -m runner replay} re-runs a bundle
+    (Section~\ref{ch7:sec:manual}).
   \item \textbf{The random-order baseline (claim B11) is only partially run.} Our own baseline
     ran for real on F1--F4; published comparators (iFixFlakies, iDFlakies) are not yet
     integrated.
@@ -115,6 +117,8 @@ intermittent). I replaced the mechanism with \texttt{new Random().nextBoolean()}
 timer bit, and re-measured it for real on two platforms after the fix: 11/20 (55\%,
 Windows/JDK24) and 10/20 (50\%, Linux/JDK8, Docker) --- genuinely balanced on both, confirming
 the fix addressed the mechanism rather than moving the symptom to a different machine
-(\path{docs/evidence-m3.md}). The committed report \path{eval/reports/n2.json} is a separate,
-later run (9/20, 45\%) --- cited in Chapter 7's test-case table, not here, to avoid mixing two
-different measurements under one number.
+(\path{docs/evidence-m3.md}, 10 October). Two later diagnosis runs are different measurements, each
+with its own number: the Mid report's \path{eval/reports/n2.json} (run of 11 October, tag
+\texttt{mid-eval-v1}) counted 9/20 alone failures; the Final's \path{eval/reports/n2.json} (run of
+20 November, Table~\ref{ch8:tab:fixture-results}) counts 6/20. N2 varies from run to run by
+design, so the three numbers are not expected to agree.

@@ -8,7 +8,7 @@
 % ===========================================================================
 \chapter{Software Requirements}
 \section{User Interactions / Use Cases}
-FlakeTrace has two actors and one supporting system. A \textbf{Developer} diagnoses a failing test they are investigating and reads the report. A \textbf{Reviewer}, such as a team member or the supervisor, reads a report, checks an evidence bundle and replays it on their own checkout. \textbf{Maven and the JDK} build the project and run its tests for FlakeTrace. The command line and the web UI raise the same system events, so neither is a use case of its own.
+FlakeTrace has two actors and one supporting system. A \textbf{Developer} diagnoses a failing test they are investigating and reads the report. A \textbf{Reviewer}, such as a team member or the supervisor, reads a report, checks an evidence bundle and replays it on their own checkout. \textbf{Maven and the JDK} build the project and run its tests for FlakeTrace. The command line and the web UI raise the same system events, so neither is a use case of its own. They do not offer the same actions: the local web UI starts a diagnosis with or without a bundle (UC1, UC5), lists and opens committed reports and bundles, validates a report file and checks a bundle folder (UC2, UC3, UC6); replaying a bundle (UC4) is available only on the command line (\path{ui/web/src/lib/labels.ts}).
 
 \section{Use Case Diagram}
 Figure~\ref{ch4:fig:usecases} shows the six user-goal use cases built on \texttt{main}.
@@ -40,21 +40,21 @@ UC4 Replay an evidence bundle & Reviewer & Re-run a bundle's kept sequence, vict
 \end{table}
 
 \subsection{System sequence diagrams}
-Figures~\ref{ch4:fig:ssd-diagnose}--\ref{ch4:fig:ssd-replay} give one system sequence diagram per use case worked in Iteration~2. In each, the actor sends one system event to FlakeTrace as a black box; FlakeTrace runs test orders on Maven and the JDK where needed and returns a report, a verdict comparison, or an error with its exit code. \textbf{Rationale.} Larman's practice: the actor and the system as a black box, the system events the actor sends and what comes back, with \texttt{alt}, \texttt{loop}, \texttt{opt} and \texttt{break} for the real branches. UC5 sits inside SSD-1 as \texttt{opt [bundle requested]}, and UC6 inside SSD-2 as the schema check. \textbf{Changed since the Mid:} the Mid had no system sequence diagram. \textbf{Trace:} SSD-1 \path{runner/cli.py} (exit 0 with a report, 2 for rejected input, 1 when Maven or the JVM fails); SSD-2 \path{ui/server.py}; SSD-3 \path{eval/bundle.py} (exit 0 OK, 1 problems); SSD-4 \path{runner/replay.py} (exit 0 same verdict, 4 different, 2 refused, 1 tool failure).
+Figures~\ref{ch4:fig:ssd-diagnose}--\ref{ch4:fig:ssd-replay} give one system sequence diagram per use case worked in Iteration~2. In each, the actor sends system events to FlakeTrace as a black box; FlakeTrace runs test orders on Maven and the JDK where needed and returns a report, a verification result, a verdict comparison, or an error with its exit code. In SSD-1 and SSD-4 a crash or timeout of a single run is recorded as an infrastructure result and the report is still produced; exit 1 is kept for an operational error that prevents completion. In SSD-1 the optional bundle, and its write failure, come before the final exit status. SSD-2 is the local web UI, with three separate paths: listing the committed evidence, viewing a standalone report (which has no verification result), and opening a committed bundle (whose verification result is shown separately from its report). SSD-3's ``OK'' covers exactly the checker's scope: checksums, the report schema, and the recounted tallies with the re-decided outcome; it reruns no test and no evidence extraction. SSD-4 ends with exit 0 for the same verdict and 4 for a different one. \textbf{Rationale.} Larman's practice: the actor and the system as a black box, the system events the actor sends and what comes back, with \texttt{alt}, \texttt{loop}, \texttt{opt} and \texttt{break} for the real branches. UC5 sits inside SSD-1 as \texttt{opt [--bundle given]}, and UC6 inside SSD-2 as the schema check behind each report view and \texttt{validateReport}. \textbf{Changed since the Mid:} the Mid had no system sequence diagram. \textbf{Changed after the 4 December review:} the per-run infrastructure result is separated from the operational exit 1 (SSD-1, SSD-4); the bundle step and its failure precede the final status (SSD-1); the three review paths are separate (SSD-2); the check's scope is labelled (SSD-3); the replay exits are labelled 0 and 4 (SSD-4). \textbf{Trace:} SSD-1 \path{runner/cli.py} \texttt{run\_diagnose} (exit 0 with a report, 2 for rejected input, 1 for a tool, workspace, evidence or bundle failure); \path{runner/order\_runner.py} (synthetic crash and timeout outcomes); SSD-2 \path{ui/server.py} (\texttt{/api/reports}, \texttt{/api/bundles}, \texttt{/api/validate}; \texttt{open\_bundle} adds \texttt{check\_bundle}); SSD-3 \path{eval/bundle.py} \texttt{verify\_bundle} and \texttt{\_main} (exit 0 OK, 1 problems, 2 usage); SSD-4 \path{runner/replay.py} \texttt{replay} and \path{runner/cli.py} \texttt{run\_replay} (exit 0 same verdict, 4 different, 2 refused, 1 tool failure).
 
 \begin{figure}[H]\centering
-  \includegraphics[width=0.72\textwidth]{figures/final/ssd_diagnose}
+  \includegraphics[width=0.9\textwidth]{figures/final/ssd_diagnose}
   \caption{SSD-1: UC1 Diagnose an order-dependent test}\label{ch4:fig:ssd-diagnose}
 \end{figure}
 
 \begin{figure}[H]\centering
   \includegraphics[width=0.6\textwidth]{figures/final/ssd_review}
-  \caption{SSD-2: UC2 Review a diagnosis report}\label{ch4:fig:ssd-review}
+  \caption{SSD-2: UC2 Review a diagnosis report, in the local web UI}\label{ch4:fig:ssd-review}
 \end{figure}
 
 \begin{figure}[H]\centering
   \includegraphics[width=0.55\textwidth]{figures/final/ssd_check}
-  \caption{SSD-3: UC3 Check an evidence bundle}\label{ch4:fig:ssd-check}
+  \caption{SSD-3: UC3 Check an evidence bundle (the checker's scope: checksums, schema, recount)}\label{ch4:fig:ssd-check}
 \end{figure}
 
 \begin{figure}[H]\centering
@@ -107,11 +107,11 @@ Table~\ref{ch4:tab:nfr} gives each non-functional requirement with its check and
 \textbf{Requirement} & \textbf{Acceptance check} & \textbf{Status on main}\\
 \midrule
 \endhead
-Reliability of a Verified result & Wilson 95\% lower bound $\geq 0.70$ over 20 replays (19 or 20 matching), with a clean alone check and every kept test needed & \textbf{Implemented} by \texttt{eval.outcome.decide()}; tested in \path{eval/tests/test_outcome.py}\\
+Reliability of a Verified result & Wilson 95\% lower bound $\geq 0.70$ over the default 20 replays (19 or 20 matching; 18 of 20 gives 0.699), with a clean alone check and every kept test needed & \textbf{Implemented} by \texttt{eval.outcome.decide()}; tested in \path{eval/tests/test_outcome.py}\\
 NFR-1 Instrumentation overhead & Median and p95 overhead against uninstrumented execution below a stakeholder-accepted threshold & \textbf{Pending, FYP-2}: evidence is static only, so there is no runtime overhead yet; no threshold set\\
 NFR-2 Clean-machine deployment & A third party installs on clean Linux from the documentation, runs one frozen case, gets the same certificate class, replays it and cleans up & \textbf{Partial}: the pinned container ran on a second machine (W27), and Member~1 replayed committed bundles from the written steps (W41b); a third party's clean install is pending, FYP-2\\
 Non-perturbation control & Passing and failing orders give the expected outcomes, and the project is left unchanged & \textbf{Partial}: project hashes around a diagnosis, a disposable copy, and a reset control run by Member~2 and re-run by Member~3 on another machine (W22, FT021); the instrumented half is pending, FYP-2, with runtime evidence\\
-Security for untrusted tests & Rootless container, no network during test execution, resource limits, verified cleanup, redaction (Table~\ref{appb:tab:security}) & \textbf{Partial}: bundles remove personal paths (\path{runner/bundle.py}); the hardened container is pending, FYP-2, so FlakeTrace is for trusted projects only\\
+Security for untrusted tests & Rootless container, no network during test execution, resource limits, verified cleanup, redaction (Table~\ref{appb:tab:security}) & \textbf{Pending, FYP-2}: there is no security isolation for untrusted tests; FlakeTrace is for trusted projects only. The only related part built is the removal of personal paths from bundles (\path{runner/bundle.py}), which protects privacy, not the machine, and a bundle meant for sharing must still be inspected for sensitive failure text\\
 Usability of abstentions & Every non-\texttt{VERIFIED} report names typed reasons, each mapped to a different next action & \textbf{Implemented}: eight \texttt{UNRESOLVED} reasons and five \texttt{CANDIDATE} reasons in \path{eval/outcome.py}; \texttt{NOT\_REPRODUCED} names pair mode as the next step\\
 \bottomrule
 \end{longtable}}
@@ -123,7 +123,7 @@ A \textbf{Verified} result requires a Wilson 95\% lower bound of at least 0.70 o
 \textbf{Security.} The order runner runs the analysed tests as ordinary processes in a disposable copy of the project; it is not a sandbox. The pinned container of W27 is for reproducibility, not security. The rootless, network-free container that \path{non-functional.md} requires is FYP-2 work, so FlakeTrace is for trusted projects only. \textbf{Usability.} Every abstention carries a typed reason with a different next action; for example \texttt{NOT\_REPRODUCED} tells the developer to re-run with \texttt{-{}-search pairs}, and \texttt{BUDGET\_EXHAUSTED} reports what was spent in each phase.
 
 \section{Acceptance Criteria}
-Table~\ref{ch4:tab:acceptance} gives the project's success criteria (\path{docs/02-Requirements/non-functional.md}) with their status at the Final.
+Table~\ref{ch4:tab:acceptance} gives the project's success criteria (\path{docs/02-Requirements/non-functional.md}) with their status at the Final. Each criterion is labelled by kind: a \emph{contract rule} holds by construction of the code and its tests; a \emph{fixture observation} is shown on the fixture cases only; a \emph{validation objective} needs an evaluation still to be run.
 
 {\small
 \begin{longtable}{p{4.0cm}p{3.4cm}p{6.2cm}}
@@ -136,13 +136,13 @@ Table~\ref{ch4:tab:acceptance} gives the project's success criteria (\path{docs/
 \textbf{Criterion} & \textbf{Target} & \textbf{Status} \\
 \midrule
 \endhead
-Verified threshold & Wilson lower bound $\geq 0.70$ (19 or 20 of 20) & \textbf{Met by construction}: \texttt{decide()} cannot reach \texttt{VERIFIED} otherwise; tested in \path{eval/tests/test_outcome.py}. \\
-Deletion checks & Every kept test of a Verified sequence is needed under the repeated-removal rule & \textbf{Met}: ADR-011's tests T1--T5; on F3 both kept tests are \texttt{NEEDED} (20 of 20 passes without each). \\
-Explanation & Every Verified result has a test $\to$ resource $\to$ test static overlap & \textbf{Met by construction}: \texttt{VERIFIED} needs resource level \texttt{STATIC\_OVERLAP}; the overlap is a possible mechanism, not confirmed (\texttt{mechanism: NOT\_ASSESSED}). \\
-Controls & No false confident diagnosis on non-order-dependent controls & \textbf{Met on the fixture}: N1--N4 all end \texttt{UNRESOLVED} with a typed reason; the real case FJ-03, with no static edge, stays \texttt{CANDIDATE}. Not measured on a larger corpus. \\
-Cost reduction vs.\ baseline & $\geq 25\%$ lower median invocations & \textbf{Open}: the random-order baseline ran on F1--F4 only; no published tool has been run on the same cases (FYP-2). \\
-Success at budget & $\leq 5$ percentage points lower, paired intervals & \textbf{Open}: FJ-03 was run under one stated budget of 400 invocations; no paired comparison yet. \\
-Instrumentation overhead & Below a stakeholder-accepted threshold & \textbf{Open}: see NFR-1. \\
+Verified threshold (contract rule) & Wilson lower bound $\geq 0.70$ (19 or 20 of 20) & \textbf{Met by construction}: \texttt{decide()} cannot reach \texttt{VERIFIED} otherwise; tested in \path{eval/tests/test_outcome.py}. \\
+Deletion checks (contract rule; fixture observation) & Every kept test of a Verified sequence is needed under the repeated-removal rule & \textbf{Met}: ADR-011's tests T1--T5; on F3 both kept tests are \texttt{NEEDED} (20 of 20 passes without each). \\
+Explanation (contract rule) & Every Verified result has a test $\to$ resource $\to$ test static overlap & \textbf{Met by construction}: \texttt{VERIFIED} needs resource level \texttt{STATIC\_OVERLAP}; the overlap is a possible mechanism, not confirmed (\texttt{mechanism: NOT\_ASSESSED}). \\
+Controls (fixture observation) & No false confident diagnosis on non-order-dependent controls & \textbf{Met on the fixture}: N1--N4 all end \texttt{UNRESOLVED} with a typed reason; the real case FJ-03, with no static edge, stays \texttt{CANDIDATE}. Not measured on a larger corpus. \\
+Cost reduction vs.\ baseline (validation objective) & $\geq 25\%$ lower median invocations & \textbf{Open}: the random-order baseline ran on F1--F4 only; no published tool has been run on the same cases (FYP-2). \\
+Success at budget (validation objective) & $\leq 5$ percentage points lower, paired intervals & \textbf{Open}: FJ-03 was run under one stated budget of 400 invocations; no paired comparison yet. \\
+Instrumentation overhead (validation objective) & Below a stakeholder-accepted threshold & \textbf{Open}: see NFR-1. \\
 \bottomrule
 \end{longtable}}
 

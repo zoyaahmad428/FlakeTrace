@@ -3,66 +3,75 @@
 skinparam roundCorner 25
 
 start
-:Choose the candidate order (policy);
 if () then ([search mode = order])
-  :Run the original order;
-  if () then ([not reproduced])
-    while () is ([shuffles left])
-      :Run a shuffled order;
-    endwhile ([reproduced or none left])
-  else ([reproduced])
+  :Run the starting order up to n times,\nstopping at the first real failure;
+  if () then ([no real failure, shuffles > 0])
+    while () is ([distinct shuffles left,\nno real failure])
+      :Run the next shuffled order once;
+    endwhile ([real failure, orders exhausted,\nor budget refused a run])
+  else ([else])
   endif
-  if () then ([never reproduced])
+  if () then ([no reference failure])
     :Run the victim alone n times;
-    if () then ([fails alone])
-      :VICTIM_FAILS_ALONE;
+    if () then ([a real failure alone])
+      :runner status\nVICTIM_FAILS_ALONE;
       stop
-    else ([passes])
-      :NOT_REPRODUCED\n(BUDGET_EXHAUSTED if cut);
+    elseif () then ([exploration cut\nby the budget])
+      :runner status\nBUDGET_EXHAUSTED;
+      stop
+    else ([else])
+      :runner status\nNOT_REPRODUCED;
       stop
     endif
-  else ([reproduced])
+  else ([reference established])
   endif
-  :Run the victim alone n times;
-  if () then ([fails alone])
-    :VICTIM_FAILS_ALONE;
+  :Run the victim alone n times,\ntallied against the reference;
+  if () then ([alone matched >= 1])
+    :runner status\nVICTIM_FAILS_ALONE;
     stop
-  else ([passes])
+  else ([no match: other and infrastructure\nfailures go on to the report])
   endif
-  :Search one test at a time;
-  if () then ([no single polluter])
-    :Shrink with delta debugging;
-  else ([one polluter found])
+  :Order the tests before the victim\n(policy: original, ranked or random);
+  :Run [candidate, victim] once each,\nstopping at a matching failure;
+  if () then ([no single polluter,\n> 1 earlier test])
+    :Re-check: run the failing order once;
+    if () then ([fails with the reference])
+      :Shrink with delta debugging;
+    else ([passes: no polluter kept])
+    endif
+  else ([polluter found, or one earlier test])
+  endif
+  if () then ([budget refused a search\nor ddmin run])
+    :runner status\nBUDGET_EXHAUSTED\n(nothing blamed);
+    stop
+  else ([else])
   endif
 else ([search mode = pairs])
   :Run the victim alone n times;
-  if () then ([fails alone])
-    :VICTIM_FAILS_ALONE;
+  if () then ([a real failure alone])
+    :runner status\nVICTIM_FAILS_ALONE;
     stop
-  else ([passes])
+  else ([else])
   endif
-  :Try [candidate, victim] pairs;
-  if () then ([no pair fails])
-    :NOT_REPRODUCED\n(BUDGET_EXHAUSTED if cut);
-    stop
-  else ([a pair fails])
+  :Order all other tests in scope (policy);
+  while () is ([candidates left,\nnone adopted])
+    :Run [candidate, victim] once;
+    if () then ([real failure])
+      :Confirmation: run the same pair again\n(adopted if the signature matches);
+    else ([passed or infrastructure])
+    endif
+  endwhile ([adopted, none left,\nor budget refused a run])
+  if () then ([no pair adopted])
+    if () then ([budget refused a run])
+      :runner status\nBUDGET_EXHAUSTED;
+      stop
+    else ([else])
+      :runner status\nNOT_REPRODUCED;
+      stop
+    endif
+  else ([adopted])
   endif
 endif
-if () then ([budget spent during exploration])
-  :BUDGET_EXHAUSTED\n(nothing blamed);
-  stop
-else ([within budget])
-endif
-if () then ([polluters kept])
-  :Remove each kept test\nand re-run m times;
-else ([none kept])
-endif
-:Repeat the sequence n times\n(as the budget allows);
-if () then ([polluters remain])
-  :POLLUTER_FOUND;
-  stop
-else ([none])
-  :INCONSISTENT;
-  stop
-endif
+:Certify (activity, Figure 5.9);
+stop
 @enduml

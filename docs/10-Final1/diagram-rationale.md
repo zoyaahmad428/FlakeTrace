@@ -59,6 +59,23 @@ and the rest; exit 3 (a guard that should never fire, claims ledger G6) is left 
 (`report_problem`) · SSD-3 `eval/bundle.py` `_main` (exit 0 OK, 1 problems), `ui/server.py` `check_bundle` ·
 SSD-4 `runner/replay.py` `replay` (exit 0 same, 4 different, 2 refused, 1 tool failure).
 
+**Changed after the 4 Dec review (Form 5 review, Figures 4.2–4.5).** SSD-1: an individual crash or timeout is a
+recorded infrastructure result and the report is still produced; exit 1 only for an operational error that prevents
+completion; the optional bundle and its write failure come before the final exit. SSD-2: three separate paths in the
+local web UI: list committed evidence; view a standalone report (no verification result); open a committed bundle
+(its verification result shown separately). SSD-3: "OK" labelled as the checker's scope (checksums, schema, recount
+and re-decided outcome; no test or extractor rerun), with exit 2 for usage. SSD-4: refusals (exit 2) apart from an
+operational abort (exit 1); a per-run crash is recorded; exit 0 same verdict, 4 different. Printed: 8.2 / 12 / 7.4 /
+8.6 pt at their widths.
+
+**Trace to code (main @ 5121207).** SSD-1 `runner/cli.py` `run_diagnose` / `_diagnose_in` (2: input; 1:
+`CalledProcessError`, `TimeoutExpired`, `ToolError`, `WorkspaceError`, `ExtractError`, `BundleError`);
+`runner/order_runner.py` synthetic `JvmCrash` l.217 / `Timeout` l.221 outcomes. SSD-2 `ui/server.py`
+`list_reports`, `list_bundles`, `get_report` → `load_valid_report` l.84, `report_problem` l.75 (`/api/validate`),
+`open_bundle` → `check_bundle`. SSD-3 `eval/bundle.py` `verify_bundle` l.67 (`read_bundle` checksums,
+`validate_report`, `_recount`, `_compare_recount` → `decide`), `_main` l.361 (0 / 1 / 2). SSD-4 `runner/replay.py`
+`replayable` l.27, `replay` (2 refusals, `(0 if same else 4)`), `runner/cli.py` `run_replay` (1 for tool errors).
+
 ## 3. Domain model
 
 `diagrams/final/domain_model.puml` → `figures/final/domain_model.png`
@@ -104,6 +121,13 @@ Diagnosis, Budget: `runner/diagnose.py`, `runner/budget.py` · Deletion check: `
 `eval/report.py`, `eval/schema/report.schema.json` · Static overlap, Shared resource: `evidence/extract.py` ·
 Evidence bundle, Execution record: `runner/bundle.py`, `runner/recording.py`.
 
+**Changed after the 4 Dec review (Form 5 review, Figure 5.1).** Report–Evidence bundle is now 1 to 0..1 (UC5 is
+optional) and Evidence bundle–Execution record 0..1 to 1; the outcome–signature association carries a single 0..1 at
+the signature end; minimum counts rechecked: a run always has at least one outcome, because a crash or timeout still
+records a synthetic outcome for every test in its order (`runner/order_runner.py` l.217, l.221). Re-laid out with
+polyline routing to read on a portrait page without rotation; the report includes it at text width (6.9 pt), no
+`angle=90`.
+
 ## 4. Logical architecture (layers)
 
 `diagrams/final/logical_architecture.puml` → `figures/final/logical_architecture.png`
@@ -133,6 +157,11 @@ replaced by layers with built parts only, and gains the web UI, replay, bundles,
 | Domain | Search · Minimisation · Deletion checks · Verification · Budget and policy · Outcome decision · Report assembly · Evidence extraction · Core test model | `runner/search.py`, `orders.py` · `minimise.py` · `deletion.py` · `verify.py` · `budget.py`, `policy.py` · `eval/outcome.py`, `stats.py` · `eval/report.py` · `evidence/extract.py` · `eval/baseline.py` |
 | Technical services | Test execution · Recording · Workspace and integrity · Bundle storage · Schema validation | `runner/order_runner.py`, `harness/`, `discovery.py` · `recording.py` · `workspace.py`, `integrity.py` · `runner/bundle.py` · `eval/schema_validator.py` |
 | External | Maven · JVM · javap | called by Test execution and Evidence extraction |
+
+**Changed after the 4 Dec review (Form 5 review, Figure 5.2).** A legend marks the figure as selected dependencies;
+the backend's direct calls are labelled: `verify_bundle` (UC2, UC3) and `validate_report` (UC2), from `ui/server.py`'s
+imports (`from eval.bundle import verify_bundle`, `from eval.schema_validator import validate_report`). Caption says
+"selected dependencies". Figure order: 5.2 now prints before 5.3 (checked in the built PDF). Printed 6.2 pt.
 
 ## 5. Component views (5a, 5b, 5c)
 
@@ -177,6 +206,18 @@ existed; the budget and recording wrappers, bundles, replay's bundle check and t
 `eval/schema_validator.py` `validate_report`; `runner/bundle.py` `write_bundle`, `read_bundle`; `eval/bundle.py` ·
 5c `ui/web/src/lib/api.ts`, `state.tsx`, `screens/Source.tsx`, `screens/Target.tsx`; `ui/server.py`.
 
+**Changed after the 4 Dec review (Form 5 review, Figures 5.3–5.5).** 5a: `rank_candidates` labelled "ranked policy
+only", with candidates in and the ranked order out, provided by evidence extraction through `EvidenceRanker`
+(`runner/policy.py`, used by `run_steps` only when `policy == "ranked"`); the `OrderRunner` interface labelled
+`run_ordered(order)` → outcome per test; runner chain folded vertically (6.8 pt). 5b: Replay added: it requires
+`prepare_runner`, `check_deletions` and `repeat` from Diagnosis, `read_bundle`/`write_bundle`,
+`analyse_pair`/`report_fields` and `assemble_report` (`runner/replay.py` imports); the CLI requires `replay`;
+javap connector no longer crosses the schema and decision sockets (9.0 pt). 5c: app state split into live run state
+(POST diagnose, GET jobs/{id}, `ui/web/src/state.tsx`) and the loaded report; the source screen's loads (GET reports,
+report, bundles, bundle with verification; POST check-bundle, validate; `ui/web/src/screens/Source.tsx`) and the
+backend reading `eval/reports` and `eval/bundles`; result screens (Diagnosis, Certificate, Export) read the loaded
+report. Placeholder screens (Graph, Repair, EvoSuite, Verify: `NotBuilt`) not drawn (6.0 pt).
+
 ## 6. `diagnose` design sequence diagrams (6a, 6b)
 
 `diagrams/final/diagnose_sequence.puml` (6a), `diagnosis_steps.puml` (6b) → `figures/final/`
@@ -205,6 +246,24 @@ integrity, `prepare_runner`), `run_steps` (budget, `BudgetedRunner`, pair mode),
 search, minimise), `check_deletions` (line 313), final `repeat` (line 329); `runner/policy.py` `choose_order` →
 `rank_candidates`.
 
+**Changed after the 4 Dec review (Form 5 review, Figures 5.6–5.7).** 6a now draws the workspace lifetime as the
+code has it: the CLI opens the workspace, runs the diagnosis in it, extracts resource fields there only for
+`POLLUTER_FOUND`, closes it (the copy is deleted), then assembles the report; the summary is printed before the
+optional bundle, and a bundle-write failure exits 1 after the report is written; exit 3 is the separate defensive
+`UnhandledStatus` guard (every status this build emits is handled). 6b: ranking moved after the mode-specific
+candidate set exists; the snapshot comparison (diagnosis) is separate from cleanup (CLI); the re-check before ddmin,
+the pair confirmation run and the early ends were added as `break`s inside a `run_steps` frame, so a break ends the
+steps and the integrity comparison still follows (as in `diagnose()`); a `ref` points to the budget continuations
+(5.8) and the deletion rounds (5.9). Printed size at text width: 6a 6.4 pt, 6b 6.0 pt.
+
+**Trace to code (main @ 5121207).** 6a `runner/cli.py` `run_diagnose`: `with workspace(...)` l.130,
+`_diagnose_in` → `resource_fields` only for `POLLUTER_FOUND` l.214, `assemble_report` l.141, `UnhandledStatus` → 3
+l.142–147, `print(summary)` l.153, `BundleError` → 1 l.161; `runner/workspace.py` `workspace` (copy, `rmtree` on
+exit). 6b `runner/diagnose.py` `diagnose`: `snapshot` l.390, `prepare_runner` l.391, `run_steps` l.420,
+`integrity_of(compare(...))` l.423; `_steps` l.223 (alone match stop l.277, `order_search` after the candidate set
+l.283, re-check l.292, `ddmin` l.295); `_pair_steps` l.186 (`order_search` l.194); `runner/search.py` `find_pair`
+confirmation run l.68; `_certify` l.304 (`affordable_runs` l.318).
+
 ## 7. Search activity diagram
 
 `diagrams/final/search_activity.puml` → `figures/final/search_activity.png`
@@ -229,6 +288,22 @@ and the deletion checks are Iteration 2 work.
 **Trace to code.** `runner/diagnose.py` `run_steps` (search mode, policy), `_steps` (reproduce, shuffle loop, alone,
 `find_polluter`, minimise, `BudgetExhausted`), `_pair_steps` (alone, `find_pair`), `_certify` (`check_deletions`,
 `repeat`, `POLLUTER_FOUND` / `INCONSISTENT`).
+
+**Changed after the 4 Dec review (Form 5 review, Figure 5.8; now Figures 5.8 and 5.9).** Added: the pair-mode
+confirmation run; the order-mode alone stop only on a matching reference signature (other and infrastructure
+failures go on to report assembly); the re-check gate before ddmin; the budget continuations (a cut before any
+reference, a refused search/ddmin run, a pair scan cut); exploration exhaustion (no distinct shuffle left); partial
+verification (fewer than n affordable verify runs); the zero-repeat fallback (no affordable run and nothing kept: the
+one re-check run is the tally). Every end is labelled "runner status". Drawn whole it was 5,110 px tall (4.3 pt), so
+the deletion rounds and verification became a called activity, **Certify** (Figure 5.9, `certify_activity.puml`), with
+a "Deletion rounds" partition whose loop repeats after a `NOT_NEEDED` test is dropped. This adds one figure, so the
+later Chapter 5 figures moved up by one number. Printed: 5.8 5.7 pt, 5.9 11.5 pt.
+
+**Trace to code (main @ 5121207).** `runner/diagnose.py` `_steps` l.223 (reproduce; shuffles via `runner/orders.py`
+`distinct_shuffles` / `search_orders`; `BudgetExhausted` cut; alone match stop l.277; re-check l.292; `ddmin` l.295),
+`_pair_steps` l.186, `_certify` l.304 (`affordable_runs` l.318; 0 runs with polluters → `cut()` l.320; 0 runs, none
+kept → the `minimise` re-check as the tally l.323); `runner/search.py` `find_pair` (confirmation l.68);
+`runner/deletion.py` `check_deletions` l.40 (`NOT_RUN` for the rest of a round l.58; drop and next round l.71).
 
 ## 8. Outcome decision activity diagram (two parts, connector A)
 
@@ -255,6 +330,20 @@ and budget CANDIDATE reasons are new (ADR-010, ADR-011, ADR-014, FT003, FT010).
 
 **Trace to code.** `eval/outcome.py` `decide` (lines in order), constants `REASON_*`, `CANDIDATE_*`,
 `DEFAULT_LOWER_BOUND_THRESHOLD = 0.70`, `DEFAULT_CONFIDENCE = 0.95`; `eval/stats.py` `wilson_interval`.
+
+**Changed after the 4 Dec review (Form 5 review, Figures 7.1–7.2).** Part 1: "[reached]" replaced by the runner-status
+predicates (`runner status = INCONSISTENT` / `= BUDGET_EXHAUSTED`); tally predicates written as in `decide()`
+(`alone.matched >= 1`, `alone.other >= 1`, `alone.infra >= 1`, `sequence.matched = 0` then `.other` / `.infra`); the
+no-reference branch names the pair-mode case "failure seen once, not confirmed". Part 2: the Wilson 95 % lower bound
+against 0.70 (this build's default); the deletion decision in `assemble_report`'s order (any last-round check
+INCONCLUSIVE → INCONCLUSIVE; no check, a NOT_RUN or fewer than 10 runs → INCOMPLETE; every last-round check NEEDED →
+DELETION_VERIFIED, which satisfies S3); the verification-budget flag (`POLLUTER_FOUND` and `budget.exhausted`); a
+legend: reasons accumulate, a static resource edge supports the report, the mechanism stays NOT_ASSESSED. Printed:
+7.1 6.2 pt, 7.2 10.8 pt.
+
+**Trace to code (main @ 5121207).** `eval/outcome.py` `decide` l.201: rows at l.218, 224, 232, 238, 259, 266, 274,
+282–289; reasons at l.303, 305, 310, 312. `eval/report.py` `assemble_report`: `edge_found` l.170; deletion status
+l.209–225; `verification_budget_exhausted` l.237.
 
 ## 9. Report data model (9a structure, 9b types)
 
@@ -297,6 +386,20 @@ status (found by checking the schema while drawing).
 `runTallyWithInterval`, `sharedResource`, `resourceEdge`, `deletionCheck`, `failureSignature`, `orderExploration`,
 `budgetAccount`, `assurance`); `eval/report.py` `assemble_report`.
 
+**Changed after the 4 Dec review (Form 5 review, Figures 5.12–5.13; numbers after the new Figure 5.9).** 9a:
+multiplicities aligned with v3: `failure_signature` required, value may be null; `resource_edges` and
+`deletion_checks` required arrays that may be empty; `DeletionCheck.runs` required, null exactly when status is
+`NOT_RUN` (`runner/deletion.py` l.58); `assurance`, `budget`, `order_exploration`, `ResourceEdge.depth` and
+`FailureSignature.message` are optional keys; a legend separates missing key / null value / empty list. 9b: every
+enumeration lists its values; reserved values (in the schema, never emitted by `eval/report.py`) are marked (r):
+`ResourceLevel.MECHANISM_CONFIRMED`, `Mechanism.CONFIRMED` / `NOT_CONFIRMED` (`report.py` emits only `NONE` /
+`STATIC_OVERLAP` and `NOT_ASSESSED`), `DeletionAssurance.NOT_APPLICABLE` (`report.py` uses `NOT_YET_CHECKED`); Phase
+lists the code's eight phases (`runner/budget.py` `PHASES`, including `pair`). Enumerations stacked in columns, base
+font 14: printed 9a 6.9 pt, 9b 9.4 pt.
+
+**Trace (main @ 5121207).** `eval/schema/report.schema.json` (`required`, `properties`, `$defs`); `eval/report.py`
+`assemble_report` (assurance l.460–468).
+
 ## 10. Data flow diagrams (context, level 1, level 2 of process 1)
 
 `diagrams/final/dfd_context.puml`, `dfd_level1.puml`, `dfd_level2_diagnose.puml` → `figures/final/dfd_*.png`
@@ -331,6 +434,18 @@ Mid "evidence data flow" was an activity diagram; there was no DFD.
 6 `runner/replay.py` · D1 `runner/recording.py` · D2 `*.report.json` · D3 `eval/bundles/` · D4 `runner/workspace.py`
 · D5 `runner/budget.py`.
 
+**Changed after the 4 Dec review (Form 5 review, Figures 5.14–5.16).** Context: reviewer inputs and outputs now
+include the report/bundle review (report or bundle name in; report view and verification result out); toolchain
+requests and replies drawn as separate flows. Level 1: process 7 "Review evidence" (UC2: `ui/server.py`
+`list_reports`, `get_report`, `open_bundle`, `check_bundle`) reads D2 and D3 and takes process 5's verification
+result; the developer receives the report and verdict summary from process 3; D2 is the stored report files, D3 the
+bundles, each with its own copy of a report and a record; replay writes its replay bundle to D3; toolchain flows split
+by direction. Level 2: titled order mode (pair mode replaces 1.2–1.5); boundary balanced with process 1: the
+classpath request and reply at 1.1 (tests compiled in the copy, `prepare_runner`), compiled tests from D4 to 1.8, flows
+to process 3 from where each value is produced (integrity 1.1, alone tally 1.3, deletion checks 1.6, sequence tally
+and status 1.7, budget account 1.8); D5 labelled internal to process 1 with the limits in (1.1) and the account out.
+Printed: context 7.0 pt, level 1 6.1 pt, level 2 5.9 pt.
+
 ## 11. Deployment diagram
 
 `diagrams/final/deployment.puml` → `figures/final/deployment.png`
@@ -358,6 +473,13 @@ report had no deployment diagram; the web UI, the Docker image and the extra CI 
 `PORT = 8765`, subprocess) · `ui/start.cmd` · `runner/order_runner.py` (Maven, `java` subprocesses) ·
 `evidence/extract.py` (`javap`) · `Dockerfile` (base image, Python, entry point) · `.github/workflows/ci.yml`
 (jobs, JDK 8, Python 3.11, Node 22), `report.yml`.
+
+**Changed after the 4 Dec review (Form 5 review, deployment; now Figure 5.10).** GitHub Actions split into the CI
+workflow (`ci.yml`: python-eval Python 3.11; fixture-build JDK 8, Maven; runner JDK 8, Maven, Python 3.11; evidence
+JDK 8, Python 3.11; ui JDK 8, Python 3.11, Node 22) and the separate report workflow (`report.yml`: build-report,
+Python 3.11, `xu-cheng/latex-action`, uploads the PDF artifact; triggered by changes under `mid-eval-report/`). The
+container labelled "for reproduction, trusted projects only" (ADR-012 §5). No product deployment drawn: FlakeTrace is
+not deployed to a server. GitHub placed below the machine (hidden link) so it prints at 9.4 pt.
 
 ## 12. Gantt, plan vs actual
 
@@ -388,6 +510,17 @@ dropped (not features); larger text (6.1 pt printed).
 `eval/tools/fj03_rank_compare.py` (#150). Benchmark: `eval/benchmark/manifest.json` (14 cases; #1, #106), `eval/baseline.py`
 and `eval/reports/baseline_results.json` (F1-F4, #54); `eval/README.md` lists the idoft cases as not yet run. Not in the code: sandbox, dynamic collection, resource graph, certificate,
 repair verification, a threat-model document. FYP-2 items: `docs/10-Final1/iteration-2-plan.md` "After the Final".
+
+**Changed after the 4 Dec review (Form 5 review, Figure 3.1, and the historical figures).** Gantt: the "CLI / CI
+integration, container security" row was "Done early" although container security hardening is FYP-2; it now reads
+"Partial: CLI, CI, web UI, container done early (#26, #99, #153); security hardening FYP-2". The caption and Chapter 3
+text say the bars and status are a 2 December snapshot (no later merge drawn) while the text describes 4 December,
+and name the two labels corrected on 4 December (benchmark row, this row). Historical figures: 5.11 (proposal block
+diagram) carries a "PROPOSAL BASELINE" label above the image and a caption naming its unbuilt parts, with Table 5.4
+unchanged; A.1 (proposal Gantt) captioned as the historical baseline, original dates and legend kept; D.1 (branch
+protection) captioned with its capture date (12 Oct 2026), the four required checks it shows (evidence, python-eval,
+runner, fixture-build) and the unchecked "Require deployments to succeed". Chapter 6's "UC1–UC7" now names the Mid
+report's IDs (tag `mid-eval-v1`) and maps them to the current UC1.
 
 ## Final review (2026-12-02)
 

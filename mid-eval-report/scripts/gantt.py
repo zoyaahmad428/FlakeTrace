@@ -65,7 +65,7 @@ SECTIONS = [
         ("Repair verification (gated)", "M3", date(2027, 3, 1), date(2027, 4, 30), None, "Planned"),
         ("CLI / CI integration, container security", "M2", date(2027, 3, 1), date(2027, 5, 31),
          (date(2026, 10, 10), date(2026, 11, 21)),
-         "Done early: CLI, CI, web UI (#26, #99);\ncontainer (#153); hardening FYP-2"),
+         "Partial: CLI, CI, web UI, container done early\n(#26, #99, #153); security hardening FYP-2"),
         ("Non-perturbation, regression verification", "M3", date(2027, 4, 1), date(2027, 5, 31),
          (date(2026, 10, 9), date(2026, 11, 14)),
          "Partial: source hashes (#11), project copy (#104);\nno regression verification"),

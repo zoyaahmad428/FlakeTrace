@@ -23,8 +23,9 @@ project's documentation folder, so every claim in this chapter can be traced bac
   products (Trunk Flaky Tests, Tuist and Gradle Develocity) was compared on the same questions
   (\nolinkurl{docs/01-Literature/commercial-tools.md}).
 \item \textbf{Previous FYPs.} All 989 project records in the department's FYP repository from
-  Fall 2019 to Fall 2025 were searched for testing, flakiness, test-order, CI and debugging
-  terms, and the full record of every hit was read. Three projects were structurally comparable;
+  Fall 2019 to Fall 2025 were screened by title and summary for testing, flakiness, test-order, CI and debugging
+  terms, and the full repository record of every hit was then read. The repository holds titles and
+  summaries, not full reports, so this shows what the records describe, not every internal module. Three projects were structurally comparable;
   none deals with order dependence (\nolinkurl{docs/01-Literature/prior-fyp-comparison.md}).
 \item \textbf{Practitioner interviews.} Three developers from three companies answered 14
   questions in 15--20 minutes each, about process and timing only; no source code or customer
@@ -126,7 +127,8 @@ iDFlakies \cite{lam2019idflakies} & yes & -- & -- & -- & -- & -- \\
 iFixFlakies \cite{shi2019ifixflakies} & -- & yes & 1-minimal & -- & -- & -- \\
 RankF \cite{rahman2025rankf} & -- & ranks them & -- & -- & -- & -- \\
 Takuan \cite{levin2025takuan} & -- & -- & -- & preliminary & -- & -- \\
-PolDet \cite{gyori2015poldet}, ElectricTest \cite{bell2015electrictest} & yes & partly & -- & yes & -- & -- \\
+PolDet \cite{gyori2015poldet} & polluting tests & partly & -- & access path or file & -- & -- \\
+ElectricTest \cite{bell2015electrictest} & test dependencies & partly & -- & code and stack trace & -- & -- \\
 ODRepair \cite{li2022odrepair}, FlakyDoctor \cite{chen2024flakydoctor} & -- & -- & -- & -- & -- & -- \\
 Commercial products & yes & -- & -- & -- & -- & -- \\
 \midrule
@@ -230,11 +232,14 @@ can check or in a clearly stated refusal. Given a Maven project and one failing 
 \item \textbf{runs the victim alone}, so that a test which fails by itself is never blamed on
   another test;
 \item \textbf{finds the polluter or polluters}, first one at a time and, when no single test is
-  enough, by delta debugging; or, in the optional pair mode, by running each candidate directly
-  before the victim (ADR-016);
-\item \textbf{checks each kept test} by removing it and rerunning the rest $m=20$ times; a kept test
+  enough, by delta debugging, within the prefix of an order that really failed; or, in the optional
+  pair mode, by constructing a \texttt{[candidate, victim]} order for each candidate, orders the
+  project itself never ran (ADR-016);
+\item \textbf{checks each kept test} by removing it and rerunning the rest $m$ times ($m=n$, 20 by
+  default); a kept test
   is needed only if the victim passed every one of those runs (ADR-011);
-\item \textbf{repeats} the reduced sequence $n=20$ times and gives a 95\% Wilson interval for how
+\item \textbf{repeats} the reduced sequence $n$ times (20 by default, \texttt{-{}-n}; fewer if the
+  budget cannot pay for all $n$) and gives a 95\% Wilson interval for how
   often it reproduces the failure;
 \item \textbf{names the static overlap}: the bytecode locations where the polluter's code may write
   and the victim's code may read a shared static field or system property, from the compiled
@@ -334,8 +339,8 @@ Shown. Each fixture case starts from the victim's name only. \\
 \end{tabular}
 \end{table}
 
-The conflict between depth of analysis and its cost has already been measured. On the fastjson
-case FJ-01, static analysis at depths 1--3 found none of the 42 tests that really affect the
+The conflict between depth of analysis and its cost was measured in Iteration~1 on two development
+cases from the proof of concept's fastjson scans (ADR-006). On case FJ-01, static analysis at depths 1--3 found none of the 42 tests that really affect the
 victim; at depth~4 it found all 42, plus one false edge among the 30 tests that do not. That false
 edge comes from a test that writes the shared time-zone field but restores it afterwards, which the
 static analysis does not model. One pair took about 3--6~s to analyse at depth~2, but 7.5~s for
@@ -483,7 +488,7 @@ ADR-001, ADR-015 \\
 \addlinespace
 Static fields and the filesystem are among the common root causes \cite{zhang2014independence};
 PolDet monitors heap state and the filesystem \cite{gyori2015poldet}. &
-Static fields and system properties for FYP-1 (confirmed by the supervisor, 1~December~2026);
+Static fields and system properties, accepted by the supervisor on 1~December~2026 as the demonstrated FYP-1 boundary for trusted projects;
 filesystem paths in FYP-2. &
 \texttt{resource-\allowbreak evidence.md} \\
 \addlinespace

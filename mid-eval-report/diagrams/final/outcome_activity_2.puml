@@ -3,28 +3,36 @@
 skinparam roundCorner 25
 
 (A)
-:Compute the Wilson lower bound\nof the sequence tally;
+:Compute the Wilson 95% lower bound\nof sequence.matched / sequence.n;
 if () then ([lower bound < 0.70])
   :Add BELOW_REPLAY_THRESHOLD;
-else ([else])
+else ([>= 0.70])
 endif
-if () then ([deletion evidence\nnot complete])
-  :Add DELETION_EVIDENCE_\nINCOMPLETE or INCONCLUSIVE;
-else ([complete])
+if () then ([a last-round deletion\ncheck INCONCLUSIVE])
+  :Add DELETION_EVIDENCE_\nINCONCLUSIVE;
+elseif () then ([no check, a NOT_RUN,\nor fewer than 10 runs])
+  :Add DELETION_EVIDENCE_\nINCOMPLETE;
+else ([every last-round check NEEDED\n(DELETION_VERIFIED)])
 endif
-if () then ([no static\nresource overlap])
+if () then ([no static resource edge])
   :Add NO_SUPPORTED_\nRESOURCE_EVIDENCE;
-else ([overlap found])
+else ([edge found])
 endif
-if () then ([verification\nbudget ran out])
+if () then ([verification budget exhausted:\nPOLLUTER_FOUND and budget ran out])
   :Add BUDGET_EXHAUSTED;
 else ([else])
 endif
-if () then ([any reason added])
-  :CANDIDATE\n(with its reasons);
+if () then ([one or more reasons added])
+  :CANDIDATE\n(all reasons listed);
   stop
 else ([none])
   :VERIFIED;
   stop
 endif
+legend bottom
+Reasons accumulate: every unmet condition is listed.
+0.70 is this build's threshold (DEFAULT_LOWER_BOUND_THRESHOLD).
+A static resource edge supports the report; the mechanism
+stays NOT_ASSESSED. VERIFIED is not causal proof.
+endlegend
 @enduml

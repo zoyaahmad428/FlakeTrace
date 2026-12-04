@@ -8,16 +8,23 @@ participant ":FlakeTrace" as sys
 participant "Maven & JDK" as tools <<secondary>>
 
 rev -> sys : replay(bundle, checkout)
-alt bundle and checkout accepted
-  loop victim alone, kept sequence, each deletion check
-    sys -> tools : run the recorded order
-    tools --> sys : test outcomes
-    break Maven or the JVM failed
-      sys --> rev : error message, exit 1
-    end
-  end
-  sys --> rev : comparison(verdict same or DIFFERENT, environment differences), new bundle; exit 0 or 4
-else refused (e.g. UNRESOLVED report, wrong checkout)
+alt refused (unreadable bundle, report not VERIFIED\nor CANDIDATE, tests missing from the checkout)
   sys --> rev : reason, exit 2
+else accepted
+  sys -> tools : resolve the test classpath (Maven)
+  tools --> sys : classpath
+  loop victim alone, kept sequence, each deletion check
+    sys -> tools : run the recorded order in a fresh JVM
+    tools --> sys : test outcomes (a crash or timeout\nis recorded as an infrastructure result)
+  end
+  break an operational failure aborts the replay\n(build or tool failure, copy failed)
+    sys --> rev : error message, exit 1
+  end
+  sys --> rev : comparison(verdicts, environment differences), new bundle
+  alt same verdict
+    sys --> rev : exit 0
+  else different verdict
+    sys --> rev : exit 4
+  end
 end
 @enduml

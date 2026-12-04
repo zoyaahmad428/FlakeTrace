@@ -8,19 +8,25 @@ participant ":FlakeTrace" as sys
 participant "Maven & JDK" as tools <<secondary>>
 
 dev -> sys : diagnose(project, victim, options)
-alt input accepted
-  loop until a verdict is decided or the budget is spent
-    sys -> tools : build and run a test order
-    tools --> sys : test outcomes
-    break Maven or the JVM failed
-      sys --> dev : error message, exit 1
-    end
+alt input rejected
+  sys --> dev : error message, exit 2
+else input accepted
+  sys -> tools : resolve the test classpath (Maven)
+  tools --> sys : classpath
+  loop each test order, until a runner status is reached (within the budget)
+    sys -> tools : run the order in a fresh JVM
+    tools --> sys : test outcomes (a crash or timeout\nis recorded as an infrastructure result)
   end
-  sys --> dev : report(verdict, reasons, polluters), exit 0
-  opt bundle requested
+  break an operational error prevents completion\n(build or classpath failure, copy failed, evidence extraction failed)
+    sys --> dev : error message, exit 1
+  end
+  sys --> dev : report(verdict, reasons, polluters), summary
+  opt --bundle given
+    break bundle write failed
+      sys --> dev : error message, exit 1 (the report is written)
+    end
     sys --> dev : bundle folder
   end
-else input rejected
-  sys --> dev : error message, exit 2
+  sys --> dev : exit 0
 end
 @enduml
