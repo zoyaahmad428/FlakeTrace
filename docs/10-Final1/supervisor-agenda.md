@@ -118,7 +118,7 @@ resource is the cause, and it is displayed as `VERIFIED (sequence)`.
 | Question | Answer | Date |
 | --- | --- | --- |
 | May we have the original panel result sheet, with the exact wording and due dates of A1–A6? | | |
-| Are the "Partly" statuses in [[10-Final1/action-register]] the right reading? | | |
+| From [[10-Final1/action-register]] v6 (2026-12-04), Status and Panel status are separate columns, as in Form 10 (p. 45): A1–A9 are `Done` by our judgement (A5, A6 at FYP-1 scope) and **await your acceptance**; A10 is accepted (2026-12-01). Do you accept A1–A9, or which should carry forward? | | |
 | Has a controlled change request (Form 12) been issued to us? | | |
 
 ## 5. The 60% rule

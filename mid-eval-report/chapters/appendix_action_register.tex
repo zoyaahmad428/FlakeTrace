@@ -1,73 +1,74 @@
 % ===========================================================================
 % OWNER: M2 (Abdul Raffay)
 % GRADED BY: Form 5 report matches the system; honest panel statuses (FT022)
-% DRAW FROM: docs/10-Final1/action-register.md (v5, 2026-12-01: the supervisor confirmed his replies on 1 December),
+% DRAW FROM: docs/10-Final1/action-register.md (v6, 2026-12-04: Status and Panel status as two columns, Form 10 p. 45),
 %            docs/10-Final1/supervisor-agenda.md, figures/shared/proposal_gantt.jpeg
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
 \chapter{Action Register}\label{app:action-register}
 % Each action is an unbreakable table; ragged bottom stops LaTeX stretching the gaps between them.
 \begingroup\raggedbottom
-This appendix is generated from the live register, \path{docs/10-Final1/action-register.md}, version 5 of 1 December 2026, on which the supervisor confirmed his replies of 30 November. It uses the handbook's four statuses: \emph{Open}, \emph{Partly}, \emph{Done} and \emph{Rejected}. An action is \emph{Done} only when its evidence exists, another member has reproduced it, and the supervisor has accepted it. Pull-request numbers are links.
+This appendix is generated from the live register, \path{docs/10-Final1/action-register.md}, version 6 of 4 December 2026. As in the handbook's Form 10 (p.~45), each proposal action has two separate statuses. \emph{Status} (\emph{Open}, \emph{Partly}, \emph{Done} or \emph{Rejected}) is our judgement that the required work is done. \emph{Panel status} (\emph{Accepted} or \emph{Carry forward}) is the panel's or the supervisor's acceptance; until they accept an action it reads \emph{Awaiting approval}. Work left for FYP-2 is listed under \emph{Still open}, not hidden in the status. The Mid findings in Section~\ref{app:sec:findings} keep one column, in which \emph{Done} means the supervisor has accepted the finding. Pull-request numbers are links.
 
 \section{Actions from the proposal defence}
 \textbf{Decision:} Approved with Minor Modifications (proposal defence, F26-214, 11 September 2026). Actions A1--A6 are \textbf{our transcription} of the panel's written comments; the original panel sheet has not been shared with us. A7--A10 come from sections 7--10 of the post-defence improvement and execution plan.
 
-\newcommand{\registeraction}[6]{%
+\newcommand{\registeraction}[7]{%
   \subsection*{#1 --- #2}
   \begin{tabular}{@{}>{\bfseries}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.76\textwidth}@{}}
   Owner & #3\\
   Status & #4\\
-  Evidence & #5\\
-  Still open & #6\\
+  Panel status & #5\\
+  Evidence & #6\\
+  Still open & #7\\
   \end{tabular}}
 
-\registeraction{A1}{Detect the problem without application logs}{M2}{Partly}
+\registeraction{A1}{Detect the problem without application logs}{M2}{Done}{Awaiting approval}
 {No fixture test logs anything; every verdict comes from test order, outcomes, failure signatures and bytecode. Evidence bundles make a verdict portable (W23, \pr{143}, \pr{146}, \pr{147}); Member 1 reproduced a bundle on her own machine (\pr{159}).}
-{The supervisor's acceptance.}
+{---}
 
-\registeraction{A2}{Say whether trace instructions are injected}{M1}{Partly}
-{No: evidence is read from compiled classes with \texttt{javap} (ADR-001). Static evidence is a potential overlap, not a confirmed mechanism: every report says \texttt{static-only}, resource level \texttt{STATIC\_OVERLAP} or \texttt{NONE}. A runtime agent (ADR-001's fallback) and the intervention check (ADR-015) are not built.}
-{The supervisor's acceptance; whether causal certification stays a promise.}
+\registeraction{A2}{Say whether trace instructions are injected}{M1}{Done}{Awaiting approval}
+{No: evidence is read from compiled classes with \texttt{javap} (ADR-001). Static evidence is a potential overlap, not a confirmed mechanism: every report says \texttt{static-only}, resource level \texttt{STATIC\_OVERLAP} or \texttt{NONE}.}
+{FYP-2: runtime evidence and the intervention check (ADR-001's fallback, ADR-015); neither is built.}
 
-\registeraction{A3}{Say whether the code is modified}{M2}{Partly}
-{The project's files are hashed around a diagnosis, the top-level \path{target/} and \path{.git/} excluded (\path{runner/integrity.py}); by default the diagnosis runs in a disposable copy (W22, \pr{104}); the reset boundary is measured by a control (FT021). Member 3 re-ran the control on a third machine (22 November).}
-{The supervisor accepting ``trusted projects only'' until the hardened container (FYP-2).}
+\registeraction{A3}{Say whether the code is modified}{M2}{Done}{Awaiting approval}
+{The project's files are hashed around a diagnosis, the top-level \path{target/} and \path{.git/} excluded (\path{runner/integrity.py}); by default the diagnosis runs in a disposable copy (W22, \pr{104}); the reset boundary is measured by a control (FT021). Member 3 re-ran the control on a third machine (22 November). For trusted projects only.}
+{FYP-2: the hardened container.}
 
-\registeraction{A4}{Explain how the code block is isolated}{M2, M1}{Partly}
-{The failing sequence is isolated and each kept test is shown needed under the repeated-removal rule (W18--W20, \pr{106}, \pr{121}); the resource is reported only as a static overlap (FT005). The one-page answer, worked on fixture F3, is \path{docs/07-Defense/a4-isolation.md} (Section~\ref{ch7:sec:a4}).}
-{Shown on F3 in the rehearsed demonstration; the supervisor's acceptance. Confirming the resource is ADR-015, FYP-2.}
+\registeraction{A4}{Explain how the code block is isolated}{M2, M1}{Done}{Awaiting approval}
+{The failing sequence is isolated and each kept test is shown needed under the repeated-removal rule (W18--W20, \pr{106}, \pr{121}); the resource is reported only as a static overlap (FT005). Explained on fixture F3's committed bundle in Section~\ref{ch7:sec:a4} and in \path{docs/07-Defense/a4-isolation.md}; also shown live at the Final. (Completion condition changed on 4 December 2026 by team decision; it previously required the supervisor's acceptance.)}
+{FYP-2: confirming the resource (ADR-015).}
 
-\registeraction{A5}{Show diverse applicable scenarios}{M3}{Partly}
+\registeraction{A5}{Show diverse applicable scenarios}{M3}{Done (FYP-1 scope)}{Awaiting approval}
 {Eight fixture cases (F1--F4, N1--N4) and two FT005 controls end to end; one real case, FJ-03, through the whole pipeline in order and pair mode. Two resource kinds supported (static fields, system properties). Scenario table: \path{docs/07-Defense/a5-scenario-table.md}.}
-{Whether one real case is enough for FYP-1. The filesystem, brittle tests, a second project and a held-out set are FYP-2.}
+{FYP-2 (supervisor, C4): the filesystem, brittle tests, a second project and a held-out set.}
 
-\registeraction{A6}{Do more research to improve the solution}{M1}{Partly}
-{Research sections in the ADRs; the live \texttt{original}/\texttt{ranked}/\texttt{random} comparison on FJ-03 (\pr{165}); each member's nearest-baseline note (W40, citing only sources that member opened): \path{docs/07-Defense/a6-baseline-m1.md}, \path{-m2.md}, \path{-m3.md}, drafts until each member checks the papers.}
-{The notes used in the related work; a measured comparison with published tools (iFixFlakies, RankF) is FYP-2.}
+\registeraction{A6}{Do more research to improve the solution}{M1}{Done (FYP-1 scope)}{Awaiting approval}
+{Research sections in the ADRs; the live \texttt{original}/\texttt{ranked}/\texttt{random} comparison on FJ-03 (\pr{165}); each member's nearest-baseline note (W40, citing only sources that member opened): \path{docs/07-Defense/a6-baseline-m1.md}, \path{-m2.md}, \path{-m3.md}, used in the related work (Chapter~2).}
+{FYP-2: a measured comparison with published tools (iFixFlakies, RankF).}
 
-\registeraction{A7}{Record the execution environment of every run}{M2}{Partly}
+\registeraction{A7}{Record the execution environment of every run}{M2}{Done}{Awaiting approval}
 {Each record holds the tool commit, JDK, Maven, Python, JUnit, JVM timezone, locale and encoding, lifecycle and workspace (W22, \pr{104}, reproduced by Member 1 in \pr{108}); each bundle states the reset assumptions and checksums.}
-{The supervisor's acceptance.}
+{---}
 
-\registeraction{A8}{Reproduction confidence with uncertainty}{M3}{Partly}
+\registeraction{A8}{Reproduction confidence with uncertainty}{M3}{Done}{Awaiting approval}
 {Wilson intervals over the sequence and alone tallies feed the verdict table directly (ADR-010, \path{eval/outcome.py}).}
-{The supervisor's acceptance.}
+{---}
 
-\registeraction{A9}{An evidence report}{M3, all}{Partly}
+\registeraction{A9}{An evidence report}{M3, all}{Done}{Awaiting approval}
 {A schema-valid report for every status, including \texttt{INCONSISTENT} and \texttt{BUDGET\_EXHAUSTED}; bundles, \texttt{verify} and \texttt{replay}; all 29 committed bundles pass \texttt{verify} in CI.}
-{The supervisor's acceptance.}
+{---}
 
-\registeraction{A10}{A bounded resource decision}{Supervisor, all}{Done (confirmed by the supervisor, 1 December 2026)}
+\registeraction{A10}{A bounded resource decision}{Supervisor, all}{Done}{Accepted (supervisor, 1 December 2026)}
 {Static fields and system properties now, the filesystem committed for FYP-2, the rest reported as unsupported (\path{docs/07-Defense/decisions/resource-family-boundaries.md}).}
 {---}
 
-\section{Findings from the Mid evaluation}
+\section{Findings from the Mid evaluation}\label{app:sec:findings}
 Table~\ref{app:tab:findings} gives every finding of the Mid committee and its status. ``Confirmed'' means the supervisor confirmed his recommendation on 1 December 2026 (WhatsApp, to Member 2), at the scope he stated.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}}
-\caption{Mid findings and their status (\texttt{docs/10-Final1/action-register.md}, v5)}\label{app:tab:findings}\\
+\caption{Mid findings and their status (\texttt{docs/10-Final1/action-register.md}, v6)}\label{app:tab:findings}\\
 \toprule
 ID & Required action & Owner & Status\\
 \midrule

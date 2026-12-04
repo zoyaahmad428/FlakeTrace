@@ -1695,3 +1695,15 @@ was copied from the Mid figure and checked only against PR titles. **Kept:** a p
 the baseline results and the eval README. **What I changed:** I questioned the claim and asked for it to be corrected.
 
 Ownership checkpoint: what the manifest holds, which cases the random baseline ran on, and why idoft is not run.
+
+## 2026-12-04 — A1-A10 status per Form 10, panel status added
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** set A1-A10 to the team's new values, with Status and Panel status as separate columns (Form 10), in the
+register, the report appendix and Chapter 3. **Kept:** the values I gave; every FYP-2 item as a note, not a status;
+A1-A6 still marked as our transcription. **Also found:** the register's own rule "leave Panel status empty" and the
+supervisor agenda's "Partly" question contradicted the new values; both updated. **What I changed:** I decided the
+values with the team and asked for the split.
+
+Ownership checkpoint: the difference between Status and Panel status, and why only A10 says Accepted.
