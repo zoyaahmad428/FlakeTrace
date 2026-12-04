@@ -1,7 +1,7 @@
 % ===========================================================================
 % OWNER: M2 (Abdul Raffay)
-% GRADED BY: Form 2 #1-#2 (panel actions, iteration plan); Form 3 #1
-% DRAW FROM: docs/08-MidEval/panel-action-register.md, docs/08-MidEval/iteration-plan.md, docs/00-Meta/roadmap.md, docs/09-Team/members.md, Mid Eval/FlakeTrace-Defense.pdf (summarised in panel-action-register.md)
+% GRADED BY: Form 5 (report matches the system; one dated schedule, FT012)
+% DRAW FROM: docs/10-Final1/action-register.md (v5, 1 Dec), docs/10-Final1/iteration-2-plan.md, docs/08-MidEval/iteration-plan.md, docs/00-Meta/roadmap.md, docs/09-Team/members.md, scripts/gantt.py
 % NOTE: Every action in the register appears here, including open ones, each with an evidence link
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
@@ -27,20 +27,20 @@ No. & Feedback / required change & Action taken & Status & Evidence\\
 No. & Feedback / required change & Action taken & Status & Evidence\\
 \midrule
 \endhead
-A1 & How will it detect the problem with no logs? & Detection uses only test order, pass/fail, exceptions and stack traces from re-execution, plus bytecode evidence; the fixture has no logging & Complete & \pr{26}, \pr{35}, \pr{49}\\
-A2 & Will trace instructions be injected? & No: evidence is read from compiled classes with \texttt{javap}; nothing is injected (ADR-001) & Complete & \pr{9}, \pr{15}\\
-A3 & Will the code be modified? & No: every project file is hashed before and after; a change forces \texttt{UNRESOLVED} & Complete & \pr{11}\\
-A4 & How will the code block be isolated? & Sequence isolation (alone check, polluter search, \texttt{ddmin}, repeated runs) and cause localisation (resource with bytecode offsets) & Complete & \pr{11}, \pr{15}, \pr{34}, \pr{35}\\
-A5 & Which diverse scenarios apply? & Seven fixture cases, including two polluters, a needed reorder and three negative controls; unsupported causes reported as \texttt{UNRESOLVED} & Complete & \pr{45}, \pr{49}\\
-A6 & Do more research to improve the solution & Research note on one-by-one search versus \texttt{ddmin}; measured over-approximation added to ADR-001 & Complete & \pr{50}\\
-A7 & Record the controlled execution environment & Execution record per run with JDK, OS, project commit, uncommitted changes and shuffle seeds; no container yet & Complete & \pr{41}, \pr{49}\\
-A8 & Reproduction confidence & $n$ repeats, victim-alone comparison and Wilson interval in every real report & Complete & \pr{57}\\
-A9 & An evidence report with all fields & Schema-validated reports for all seven fixture cases, produced by the real pipeline & Complete & \pr{57}\\
-A10 & The plan lists databases, ports, threads, caches & Adapted: Iteration 1 keeps static fields and system properties, filesystem paths in Iteration 2; others reported as unsupported & Decided; supervisor confirmation pending & ---\\
+A1 & How will it detect the problem with no logs? & Verdicts come only from test order, outcomes, failure signatures and bytecode; no fixture test logs anything. Portable evidence bundles added in Iteration 2 (W23) & Partly & \pr{26}, \pr{35}, \pr{143}, \pr{146}\\
+A2 & Will trace instructions be injected? & No: evidence is read from compiled classes with \texttt{javap} (ADR-001); static evidence is a potential overlap, not a confirmed mechanism & Partly & \pr{9}, \pr{15}, \pr{105}\\
+A3 & Will the code be modified? & Project files are hashed around a diagnosis (top-level \path{target/} and \path{.git/} excluded) and, by default, the diagnosis runs in a disposable copy (W22); for trusted projects only (ADR-012) & Partly & \pr{11}, \pr{104}\\
+A4 & How will the code block be isolated? & The failing sequence is isolated and each kept test is shown needed under the repeated-removal rule (W18--W20); the resource is reported only as a static overlap (FT005) & Partly & \pr{106}, \pr{121}, \pr{105}\\
+A5 & Which diverse scenarios apply? & Eight fixture cases (F1--F4, N1--N4), two FT005 controls, and one real case (FJ-03) through the whole pipeline & Partly & \pr{106}, \pr{123}, \pr{160}\\
+A6 & Do more research to improve the solution & Research sections in the ADRs; each member's nearest-baseline note (W40); a measured comparison with published tools is FYP-2 & Partly & \pr{165}\\
+A7 & Record the controlled execution environment & Each record holds the tool commit, JDK, Maven, Python, JUnit, timezone, locale, encoding, lifecycle and workspace (W22); each bundle states the reset assumptions & Partly & \pr{104}, \pr{147}\\
+A8 & Reproduction confidence & Wilson intervals over the sequence and alone tallies feed the verdict table directly (ADR-010) & Partly & \pr{103}, \pr{106}\\
+A9 & An evidence report with all fields & A schema-valid report for every status, including \texttt{INCONSISTENT} and \texttt{BUDGET\_EXHAUSTED}; bundles, \texttt{verify} and \texttt{replay} & Partly & \pr{106}, \pr{132}, \pr{143}\\
+A10 & The plan lists databases, ports, threads, caches & Static fields and system properties now, the filesystem committed for FYP-2, the rest reported as unsupported & Done (supervisor, 1 Dec) & ---\\
 \bottomrule
 \end{longtable}}
 
-Nine actions are complete. A10 is a scope decision that we will ask the supervisor to confirm at the Mid evaluation; until then it is not counted as closed.
+The statuses are those of the live register (\path{docs/10-Final1/action-register.md}, version 5, 1 December 2026), which uses the handbook's four values. At the Mid this table said ``Complete'' for nine actions; the committee's review showed that several had been claimed too early, so each now says \emph{Partly} until its evidence is accepted. A10 is \emph{Done}: the supervisor confirmed the resource boundary on 1 December. The wording of A1--A6 is our transcription of the panel's comments, since the original panel sheet has not been shared with us.
 \section{Iteration Strategy}\label{ch3:sec:strategy}
 The project runs in four iterations (\path{docs/00-Meta/roadmap.md}): Iteration 1 from August to October, Iteration 2 from November to January, Iteration 3 from February to April and Iteration 4 in May and June. Each phase is judged by its \emph{exit evidence}, what must exist and be demonstrable at its end, not by the activities done in it. For FYP-1 the exit evidence is a working prototype from input to certificate with measured baselines; for the end of FYP-2 it is frozen results, a deployed release and a reproducibility bundle.
 
@@ -63,7 +63,50 @@ The plan was set against the submission date S (Wednesday 14 October) and the me
 The plan also fixed an \emph{emergency cut} in advance: if the submission came within two days, the demonstration would cover only F1 and N1, and F2, F3 and minimisation would be stated as in progress. It was not needed: all seven fixture cases run end to end (Chapter~6).
 
 \section{Iteration 2 Plan}\label{ch3:sec:it2}
-Iteration 2 runs from November to January. The roadmap commits it to resource normalisation and the test--resource graph, dynamic resource collection, search with ranking and an adaptive policy, the ablation harness, and deletion minimisation (\path{docs/00-Meta/roadmap.md}). Deletion minimisation is already built (Section~\ref{ch6:sec:ddmin}). The outcome fixed for the FYP-1 Final evaluation is: the primary scenario working end to end on all fixtures and on at least one real project from the benchmark manifest, and a first deployment attempt in a container (\path{iteration-plan.md}). The chapter ``Remaining FYP Plan'' gives the full plan for FYP-2.
+Iteration 2 began when the Mid committee's findings reached us on 13 November 2026. We turned each finding (FT003--FT022) into a work package, W16 to W41, each with an owner, a reviewer and a ``closes when'' condition (\path{docs/10-Final1/iteration-2-plan.md}). The plan ran in three one-week sprints, followed by a close-out after the supervisor's review of 23 November:
+\begin{itemize}
+  \item \textbf{Sprint A, ``tell the truth'' (14--20 November):} qualify the claims we could not support (W16), agree the verdict contract (W17), run tallies and the verdict table v2 (W18, W19);
+  \item \textbf{Sprint B, ``auditable and budgeted'' (21--27 November):} deletion checks (W20), all resource edges and two controls (W21), the execution environment and reset boundary (W22), evidence bundles with \texttt{verify} and \texttt{replay} (W23), the budget ledger (W24), and the real case's first steps (W26a);
+  \item \textbf{Sprint C, ``the real case and the Final'' (28 November--4 December):} ranked search (W25), the real case under the three policies (W26b), the container (W27), pair mode (W35), and the report, poster and deck (W28, W30, W33);
+  \item \textbf{Close-out (added 27 November):} the bundle version matrix (W36), real-case counts (W37), regenerated diagrams and report v2.0 (W38), the real case under a budget (W39), written answers for A4--A6 (W40) and bounded wording everywhere (W41).
+\end{itemize}
+Table~\ref{ch3:tab:it2} sets each package against what happened, from the plan's own status column. Chapter~\ref{ch7:chap:iteration2} describes what was built; the chapter ``Remaining FYP Plan'' gives the plan for FYP-2.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+\caption{Iteration 2 work packages: plan and outcome (\texttt{docs/10-Final1/iteration-2-plan.md})}\label{ch3:tab:it2}\\
+\toprule
+WP & Planned & Outcome on 4 December 2026\\
+\midrule
+\endfirsthead
+\toprule
+WP & Planned & Outcome on 4 December 2026\\
+\midrule
+\endhead
+W16 & Qualify unsupported claims everywhere & Done\\
+W17 & Agree ADR-010, ADR-011 and the run-tally shape & Done 13 Nov (\pr{101})\\
+W18, W19 & Run tallies; verdict table v2, schema v2, report for \texttt{INCONSISTENT} & Done (\pr{103}, \pr{106}); reproduced by M1\\
+W20 & Deletion checks under repetition & Done (\pr{121}, \pr{129}); reproduced by M1\\
+W21 & All resource edges, static-overlap wording, two controls & Done (\pr{105}, \pr{107}); reproduced by M2\\
+W22 & Environment fields, class-grouped execution, reset boundary, disposable copy & Done (\pr{104}, \pr{155}); reproduced by M1 and M3\\
+W23 & Evidence bundle, \texttt{verify}, \texttt{replay}, one peer reproduction & Built (\pr{143}, \pr{146}, \pr{147}); M1 reproduced it; supervisor acceptance of setup clarity pending\\
+W24 & Budget ledger, verification reserve, \texttt{BUDGET\_EXHAUSTED} & Done (\pr{132})\\
+W25 & Candidate ranking, \texttt{--policy}, \texttt{--scope}, comparison tool & Built (\pr{112}, \pr{136}, \pr{150}); on FJ-03 ranking has no evidence to use\\
+W26a, W26b & Real case FJ-03: protocol steps 1--9 & Done; step 9 repeated on a second machine\\
+W27 & Pinned container image & Built by M3, run on a second machine by M1 (\pr{153})\\
+W35 & Pair mode for a victim no order makes fail (ADR-016) & Done (\pr{160})\\
+W36, W37 & Bundle version matrix; real-case counts & Done (\pr{181}, \pr{180})\\
+W39 & Real case under a stated budget & Done: five budgeted bundles (\pr{182}, \pr{190})\\
+W40 & Written answers for A4, A5, A6 & Written (A6 notes are drafts until each member checks the papers)\\
+W41, W41b & Bounded wording; bundle setup clarity & Repository part done 1 Dec; setup followed by M1 on 2 Dec\\
+W31 & Supervisor meeting and decisions & Replies confirmed by the supervisor on 1 Dec\\
+W29a, W29b & Worksheet signatures and corrections & Corrected worksheet delivered and accepted 1 Dec; stale status (FT017) fixed in this report\\
+W28, W38 & Report v2.0, regenerated figures & Figures done (\pr{204}); this report\\
+W30, W33 & Poster; tag \texttt{final1-v1}, deck, rehearsed demo & In progress\\
+W32 & One practitioner workflow check & Moved to Iteration 3, accepted by the supervisor on 1 Dec\\
+W34 & Stretch: resource intervention spike (ADR-015) & Not started; first in the plan's cut order\\
+\bottomrule
+\end{longtable}}
 
 \section{Work Breakdown and Responsibilities}\label{ch3:sec:work}
 Ownership follows the three-member split approved at the defence (\path{docs/09-Team/members.md}). Each member owns one package of code and the work packages inside it (Table~\ref{ch3:tab:members}).
@@ -80,22 +123,22 @@ Member & GitHub & Owns & Folders\\
 \midrule
 \endhead
 M1: Zoya Ahmad (23i-0805) & \texttt{zoyaahmad428} & Resource evidence and explanation & \path{evidence/}\\
-M2: Abdul Raffay (23i-0587) & \texttt{abdulraffay-m} & Bounded search and verification, command line, CI, integration & \path{runner/}, \path{.github/}\\
+M2: Abdul Raffay (23i-0587) & \texttt{abdulraffay-m} & Bounded search and verification, command line, web UI, CI, integration & \path{runner/}, \path{.github/}, \path{ui/}\\
 M3: Zarpash Nasim (23i-0027) & \texttt{ZarpashNasim} & Evaluation infrastructure, fixtures, statistics, gated repair & \path{eval/}, \path{fixtures/}\\
 \bottomrule
 \end{longtable}}
 
-The contracts, the architecture, this report, the evidence worksheet and the presentation are joint. Each chapter of this report has one owner, named in the first line of its source file. Member 2 is the integration owner: Member 2 keeps CI passing, merges the final Mid pull request and creates the \texttt{mid-eval-v1} tag.
+The contracts, the architecture, this report, the evidence worksheet and the presentation are joint. Each chapter of this report has one owner, named in the first line of its source file. Member 2 is the integration owner: Member 2 keeps CI passing, compiles this report, and creates the evaluation tags (\texttt{mid-eval-v1} at the Mid, \texttt{final1-v1} at the Final).
 \section{Progress Against Plan}\label{ch3:sec:progress}
-Figure~\ref{ch3:fig:gantt} sets the proposal's schedule against what happened. The coloured bars are the plan presented at the defence; the diamonds are actual events, each dated by a merge into \texttt{main} or by a dated file in the repository. The two grey bars are the working phases as stated by the team, because their start and end are not recorded in git: the proposal and proof of concept from August to the defence on 11 September, and post-defence work from 15 September to 8 October. Most code reached \texttt{main} between 8 and 11 October because the team moved the separate code and documentation repositories into one repository after the defence (\path{docs/06-Meetings/2026-10-09-post-defence-kickoff.md}).
+Figure~\ref{ch3:fig:gantt} is the one dated schedule of the project (FT012). Each row is a code feature of the proposal's plan, in all four iterations; planned features stay on the chart. The coloured bar is the proposal's planned window, by owner; the black bar below it runs from the first to the last merge into \texttt{main} that built the feature (\texttt{git log --merges --first-parent}); the right column gives its status on 2 December 2026, checked against the code. A solid line marks that date and a dotted line the Final. The team re-planned two rows after the Mid: failure signatures moved into Iteration 2, where they were built, and the resource graph into Iteration 3. The chart is generated by \path{mid-eval-report/scripts/gantt.py}, which holds every date in one table.
 
-% Planned-vs-actual Gantt (M2): scripts/gantt.py -> figures/m2/gantt.png
+% Plan-vs-actual Gantt (M2): scripts/gantt.py -> figures/final/gantt.png
 \begin{figure}[p]\centering
-  \includegraphics[height=0.85\textheight,width=\textwidth,keepaspectratio]{figures/m2/gantt}
-  \caption{Iteration 1: planned versus actual schedule}\label{ch3:fig:gantt}
+  \includegraphics[height=0.85\textheight,width=\textwidth,keepaspectratio]{figures/final/gantt}
+  \caption{Planned versus actual schedule, status on 2 December 2026}\label{ch3:fig:gantt}
 \end{figure}
 
-Three blocks are \textbf{ahead of plan}: deletion minimisation (planned December to February), failure signatures and repeated-run verification (planned January to March) and the command line (planned March to May) were all merged by 10 October; the controlled fixtures, planned from January, exist with seven cases. Iteration 1's own blocks, static extraction, the order runner and the benchmark manifest with baselines, were finished within their August-to-October window. The items that are late or \textbf{behind} plan are listed in Section~\ref{ch3:sec:deviations}, each with its cause and recovery. Table~\ref{ch6:tab:wps} gives the state of every work package.
+\textbf{Ahead of plan:} deletion minimisation, the fixtures and reproducibility bundle, and the command line, CI and web UI were built well before their windows. \textbf{Partly built:} the threat-model freeze (no threat model), the order runner (no security isolation), the benchmark (the random baseline ran on fixtures F1--F4 only; the five idoft cases were never run), search and ranking (the adaptive policy is FYP-2), the statistics (ablations are FYP-2), non-perturbation (source hashes and a disposable copy; no regression verification) and end-to-end integration (on the fixtures and FJ-03; the user check moved to Iteration 3). \textbf{Not started:} dynamic resource collection (moved to FYP-2), the resource graph, the certificate evidence path and gated repair verification, all still planned. \textbf{Changed since the Mid:} the Mid figure showed Iteration 1 only, with diamonds for single events; this one shows every iteration, with an actual bar per feature, and drops the two team-phase rows, which were not features. Section~\ref{ch3:sec:deviations} lists each deviation with its cause and recovery.
 
 \section{Delays, Deviations and Recovery Plan}\label{ch3:sec:deviations}
 Table~\ref{ch3:tab:deviations} lists every deviation from the plan. Dates for recovery are taken from the roadmap and the iteration plan; where neither gives a date, the table says which iteration the work belongs to and nothing more.
@@ -113,13 +156,17 @@ Deviation & Cause & Recovery & Owner & When\\
 \endhead
 Interface contracts planned by end of September; merged 9 October & Code and documentation were in two repositories until the post-defence restructure & Contracts merged with the restructure (\pr{1}) before any runner or extractor code; ADR-001 to 008 accepted 9--11 October & All & Done\\
 Order runner not started on 9 October (the plan's own variance record) & Repository and team process were set up first, after the post-defence decisions & The runner became the critical path; Member 2 worked on nothing else until it was merged (\pr{10}) & M2 & Done, 9 October (planned S$-$2)\\
-Sandbox runner without a container (planned August to October) & Re-planned after the defence: the post-defence plan made the native order runner the critical path and moved the first container attempt to the FYP-1 Final outcome (\path{iteration-plan.md}); the seeded fixture is trusted code run locally. Partial isolation is built instead (below) & First deployment attempt in a container is part of the FYP-1 Final outcome (\path{iteration-plan.md}) & M2 & Iteration 2\\
-Test--resource graph not started (planned from September) & The team agreed that evidence is computed per polluter--victim pair after the polluter is found, which the report needs at Iteration 1 (open question I2, ADR-006) & Graph built in Iteration 2 (\path{roadmap.md}) & M1 & Iteration 2\\
+Order runner without a container (the proposal's ``sandbox runner'', planned August to October) & Re-planned after the defence: the native order runner became the critical path (\path{iteration-plan.md}); the seeded fixture is trusted code run locally. Partial isolation is built instead (below) & Iteration 2 built a pinned container for reproducibility, not security (W27, ADR-012 §5); the hardened container is FYP-2 & M2, M3 & Done for reproducibility; hardening FYP-2\\
+Test--resource graph not started (planned from September) & The team agreed that evidence is computed per polluter--victim pair after the polluter is found, which the report needs at Iteration 1 (open question I2, ADR-006) & Re-planned into Iteration 3 after the Mid (Figure~\ref{ch3:fig:gantt}) & M1 & Iteration 3\\
 Threat model not written (freeze planned by October) & Not given a work package in the post-defence plan, whose critical path was the order runner: the ``three-person overload'' risk materialising (risk register: milestones slip). No untrusted code was exposed: FlakeTrace executed only the team's own fixture, the extractor only reads fastjson's bytecode, and the proof of concept ran third-party tests only in clean containers & Write the threat model from the existing security requirements (\path{docs/02-Requirements/non-functional.md}) before the container is built, since it defines what the container must stop; threat-model tests are FYP-2 exit evidence (\path{roadmap.md}) & All & Before the container attempt (FYP-1 Final, Iteration 2)\\
-No diagnosis yet on a real project end to end & Iteration 1's objective was the seeded fixture; only the extractor has run on fastjson & Real project from the benchmark manifest is part of the FYP-1 Final outcome & All & Iteration 2\\
+No diagnosis yet on a real project end to end & Iteration 1's objective was the seeded fixture; only the extractor has run on fastjson & Done in Iteration 2: FJ-03 from fastjson through the whole pipeline (W26a, W26b, W39). It is not from the benchmark manifest, whose five idoft cases were never run & All & Done (FJ-03)\\
+No commits on \texttt{main} from 15 October to 13 November & The cause is not recorded in the repository; the committee's findings reached us on 13 November & The Iteration 2 plan was written the same day; W17 agreed within two days & All & 15 November\\
+Practitioner workflow check (W32) & No participant contacted before the Final; protocol and consent text drafted & \textbf{Scope change:} moved to Iteration 3 (FYP-2), accepted by the supervisor on 1 December & M1 & Iteration 3\\
+Victim that no order makes fail (FJ-03) & The real case's victim never failed in any order we could run & \textbf{Scope change:} pair mode (W35, ADR-016, agreed by all three): run \texttt{[candidate, victim]} pairs from the victim alone & M2 & Done (\pr{160})\\
+Resource intervention spike (W34) & Stretch work package, first in the cut order & Not built; static overlap remains the stated resource evidence & M1, M2 & FYP-2\\
 \bottomrule
 \end{longtable}}
 
-\textbf{What Iteration 1 does instead of a container.} The runner already gives the isolation the fixture needs, and each part is in the code: every order runs in a fresh JVM, so no state survives between runs (\path{runner/order_runner.py}); a run longer than 120\,s is stopped and reported as \texttt{flaketrace.Timeout}, and a JVM that exits early is reported as \texttt{flaketrace.JvmCrash}, so a misbehaving test can neither hang the diagnosis nor vanish from it; processes are started from argument lists, never through a shell; every project file except \path{target/} and \path{.git/} is hashed with SHA-256 before and after, and any change forces \texttt{UNRESOLVED(SOURCE\_INTEGRITY\_FAILED)} (\path{runner/integrity.py}); and the record folder may not be inside the project (\path{runner/diagnose.py}). What it does not give is isolation of the file system, the network or resources from the analysed tests; that is the container's job, which is why FlakeTrace is for trusted projects until then (Section~\ref{ch9:sec:security}).
+\textbf{What the order runner does instead of a hardened container.} The runner gives the isolation the fixture needs, and each part is in the code: every order runs in a fresh JVM, so no state survives between runs (\path{runner/order_runner.py}); a run longer than 120\,s is stopped and reported as \texttt{flaketrace.Timeout}, and a JVM that exits early is reported as \texttt{flaketrace.JvmCrash}, so a misbehaving test can neither hang the diagnosis nor vanish from it; processes are started from argument lists, never through a shell; the project's files are hashed with SHA-256 around a diagnosis, the top-level \path{target/} and \path{.git/} excluded, and any change forces \texttt{UNRESOLVED(SOURCE\_INTEGRITY\_FAILED)} (\path{runner/integrity.py}); since Iteration 2 the diagnosis runs by default in a disposable copy of the project (\path{runner/workspace.py}); and the record folder may not be inside the project (\path{runner/diagnose.py}). What it does not give is isolation of the file system, the network or resources from the analysed tests; that is the hardened container's job (FYP-2), which is why FlakeTrace is for trusted projects only (Section~\ref{ch9:sec:security}).
 
-Two Mid items are not late but not yet done: the rehearsed demonstration (due the day before the meeting) and the tag \texttt{mid-eval-v1} (due with the submission on 14 October). Both are tracked as W12 and W13 (Table~\ref{ch6:tab:wps}).
+Of the two Mid items still open at submission, the tag \texttt{mid-eval-v1} was set and marks the Mid build (W12); a rehearsal of the Mid demonstration on the demonstration laptop (W13) is not recorded in the repository. For the Final, the tag \texttt{final1-v1} and the rehearsed demonstration are W33. The original proposal Gantt chart is kept in Section~\ref{app:proposal-gantt} of the appendix.
