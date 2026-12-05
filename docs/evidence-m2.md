@@ -2684,3 +2684,19 @@ rendered and checked.
   supervisor's acceptance) because of this approval alone.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; Table A.2's page checked as an
   image.
+
+## Second review, checks before the PR (2026-12-05)
+
+- `grep -rn '\\todo{' mid-eval-report/chapters` -> 0. "17 predecessors" / "17 earlier" -> 0. "never changes the
+  verdict" / "never the verdict" -> 1 left in §5.5 (ranking), corrected to the §7.5.6 wording -> 0.
+- Retired wording (`1-minimal`, `sandbox`, `never modified`, `passes alone`, `certified polluter`, "the cause"):
+  every remaining hit read; each is the problem definition, delta debugging in the literature, the proposal's
+  historical name or a finding's title. None changed.
+- Abstract: 125 words (`\texttt{}` unwrapped, whitespace split), 5 sentences.
+- Overfull boxes > 10 pt (from `main.log`, each warning attributed to the last file opened) in Chapters 3, 5, 7, 8:
+  13 before -> 0 after. Fixes: break points in long `\texttt` names (§7.5.10, §7.5.11, Tables 8.4 and 8.6);
+  Table 8.4's columns rebalanced with 3 pt column padding; Table 8.3's "Alone" header given break points in
+  `json_to_tex.py` (its test now ignores the break hints: `py -m unittest mid-eval-report/scripts/test_json_to_tex.py`
+  -> 6 OK). Still overfull, outside the review's chapters: front matter, Chapters 1, 4, 9 and Appendices A-C
+  (45 boxes, mostly Appendix B's traceability table). Not fixed here.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references.

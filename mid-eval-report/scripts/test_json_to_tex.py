@@ -32,7 +32,7 @@ class TestFixtureTable(unittest.TestCase):
     def test_alone_column_shows_all_four_counts(self):
         # Form 5 review (4 Dec): "Alone fail 0/20" hid N4's 20 different-signature failures.
         table = generate(REPO / "eval" / "reports")
-        self.assertIn("Alone: pass/match/other/infra", table)
+        self.assertIn("Alone: pass/match/other/infra", table.replace(r"\allowbreak{}", ""))
         self.assertNotIn("Alone fail", table)
         n4 = next(line for line in table.splitlines() if line.startswith("N4 & "))
         self.assertIn("0/0/20/0", n4)

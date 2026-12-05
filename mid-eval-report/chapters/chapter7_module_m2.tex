@@ -41,7 +41,7 @@ The unconstrained runs above had no limit. Under a stated limit of 400 test-meth
 \subsection{How the failing code is isolated: fixture F3 (A4)}\label{ch7:sec:a4}
 The panel asked how the code block is isolated (A4). The committed bundle of fixture case F3 (\path{eval/bundles/20261121T184910Z-odfixture.ToggleVictimTest#expectsNotBothFlagsSet/}) answers it in three steps, each with how sure we are (\path{docs/07-Defense/a4-isolation.md}):
 \begin{enumerate}
-  \item \textbf{The sequence.} Delta debugging shrank the 16 predecessors (the tests before the victim) to two, \texttt{ToggleAPolluterTest\#setFlagA} and \texttt{ToggleBPolluterTest\#setFlagB}. With both before it, the victim failed with the reference failure in 20 of 20 runs (Wilson 95\% lower bound 0.839); alone, it passed in 20 of 20.
+  \item \textbf{The sequence.} Delta debugging shrank the 16 predecessors (the tests before the victim) to two, \texttt{ToggleAPolluterTest\#\allowbreak{}setFlagA} and \texttt{ToggleBPolluterTest\#\allowbreak{}setFlagB}. With both before it, the victim failed with the reference failure in 20 of 20 runs (Wilson 95\% lower bound 0.839); alone, it passed in 20 of 20.
   \item \textbf{Each kept test.} Each of the two was removed in turn for 20 runs, and the victim passed in all 20: both are \texttt{NEEDED} under the repeated-removal rule.
   \item \textbf{The resource.} The extractor found that the polluters write \texttt{Toggles.flagA} and \texttt{Toggles.flagB}, which the victim reads: a static overlap, a possible mechanism that is not confirmed (resource level \texttt{STATIC\_OVERLAP}, mechanism \texttt{NOT\_ASSESSED}).
 \end{enumerate}
@@ -67,7 +67,7 @@ py -3 -m runner replay "flaketrace-bundles\<bundle folder>" ^
 \end{lstlisting}
 \texttt{<bundle folder>} is the name \texttt{diagnose} prints on its \texttt{bundle:} line; keep the quotes, because the name contains \texttt{\#}. Expected results, as observed on that run:
 \begin{itemize}
-  \item \texttt{diagnose} (about 50\,s): \texttt{VERIFIED (sequence)}, polluter \texttt{ConfigPolluterTest\#pollute}, static field \texttt{odfixture.Config.mode} (a static overlap, a possible mechanism, not confirmed), reproduced 20/20 (lower bound 0.839), alone 0/20 matching and 0/20 other, 67 test-method invocations spent; exit 0. The report and the execution record are written to \path{flaketrace-records/}, the bundle to \path{flaketrace-bundles/}.
+  \item \texttt{diagnose} (about 50\,s): \texttt{VERIFIED (sequence)}, polluter \texttt{ConfigPolluterTest\#\allowbreak{}pollute}, static field \texttt{odfixture.Config.mode} (a static overlap, a possible mechanism, not confirmed), reproduced 20/20 (lower bound 0.839), alone 0/20 matching and 0/20 other, 67 test-method invocations spent; exit 0. The report and the execution record are written to \path{flaketrace-records/}, the bundle to \path{flaketrace-bundles/}.
   \item \texttt{verify}: \texttt{OK: <folder>}; exit 0. It reruns no test: it checks the checksums and the schema, and recounts the tallies.
   \item \texttt{replay} (about 50\,s): \texttt{verdict: VERIFIED -> VERIFIED same}, the same polluter, sequence, alone and deletion results, and an environment comparison; it writes its own bundle; exit 0.
 \end{itemize}

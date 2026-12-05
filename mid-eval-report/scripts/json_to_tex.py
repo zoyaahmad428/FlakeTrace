@@ -151,11 +151,11 @@ def main():
 \begin{{longtable}}{{>{{\raggedright\arraybackslash}}p{{0.04\textwidth}}>{{\raggedright\arraybackslash}}p{{0.15\textwidth}}>{{\raggedright\arraybackslash}}p{{0.16\textwidth}}p{{0.05\textwidth}}p{{0.1\textwidth}}>{{\raggedright\arraybackslash}}p{{0.09\textwidth}}p{{0.04\textwidth}}p{{0.06\textwidth}}>{{\raggedright\arraybackslash}}p{{0.15\textwidth}}}}
 \caption{{Final evidence, the eight fixture cases ({dates_text(dates)}; \texttt{{eval/reports/*.json}}; 20 runs per check, 95\% Wilson intervals). Alone: the victim's 20 runs alone as passed/matched/other/infrastructure. Order: tests before the victim (predecessors, victim excluded) in the failing order, before and after reduction}}\label{{ch8:tab:fixture-results}}\\
 \toprule
-Case & Victim & Outcome & Repro. & Wilson 95\% & Alone: pass/match/other/infra & Poll. & Order & Shared resource\\
+Case & Victim & Outcome & Repro. & Wilson 95\% & Alone: pass/\allowbreak{{}}match/\allowbreak{{}}other/\allowbreak{{}}infra & Poll. & Order & Shared resource\\
 \midrule
 \endfirsthead
 \toprule
-Case & Victim & Outcome & Repro. & Wilson 95\% & Alone: pass/match/other/infra & Poll. & Order & Shared resource\\
+Case & Victim & Outcome & Repro. & Wilson 95\% & Alone: pass/\allowbreak{{}}match/\allowbreak{{}}other/\allowbreak{{}}infra & Poll. & Order & Shared resource\\
 \midrule
 \endhead
 {body}
