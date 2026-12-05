@@ -41,7 +41,7 @@ if () then ([search mode = order])
     endif
   else ([polluter found, or one earlier test])
   endif
-  if () then ([budget refused a search\nor ddmin run])
+  if () then ([budget refused a search,\nre-check or ddmin run])
     :runner status\nBUDGET_EXHAUSTED\n(nothing blamed);
     stop
   else ([else])

@@ -1,7 +1,7 @@
 @startdot dfd_level2_diagnose
 digraph dfd_level2_diagnose {
   graph [dpi=200, rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.45,
-         label="Order mode. In pair mode, 1.2 to 1.5 are replaced by one pair scan with a confirmation run.", labelloc=t, fontsize=16];
+         label="Order mode. In pair mode, 1.3 runs first: if the victim fails alone, the diagnosis ends there (VICTIM_FAILS_ALONE).\nOtherwise 1.2, 1.4 and 1.5 are replaced by one pair scan, a pair adopted only after a confirmation run; 1.6 and 1.7 are unchanged.", labelloc=t, fontsize=16];
   node  [fontname="Helvetica", fontsize=16, color=black];
   edge  [fontname="Helvetica", fontsize=15, color=black];
 

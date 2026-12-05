@@ -2633,3 +2633,34 @@ own copy of the code, not from the review's description.
   test came with its fix, FT006/FT021 are new controls. §8.1 now says exactly that. §7.5's opening now names the
   code work packages with a recorded failing-first run here (W18, W20, W22-W25, W35); W39 is a measurement.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references.
+
+## Second review, Item 3: three diagram conditions traced to the code (2026-12-05, FT004/FT007/FT021)
+
+Code paths read first, on `m2/report-second-review` (code identical to `main` at `3e75ce6`):
+- **Refused deletion check:** `runner/deletion.py` `check_deletions` l.57-59: when `can_afford(m * len(kept), len(kept))`
+  is false, that check and the rest of the round are `NOT_RUN` and the function returns, with nothing dropped and no
+  further round. `runner/diagnose.py` `_certify` l.313-315 passes `affords("deletion", cost, keep=n*(kept+1))`; the
+  verification after it still runs (l.316-333) -> POLLUTER_FOUND; `eval/report.py` l.218 (NOT_RUN -> incomplete),
+  l.237-238 -> `eval/outcome.py` l.308-313: CANDIDATE [DELETION_EVIDENCE_INCOMPLETE, BUDGET_EXHAUSTED]. Covered by
+  `runner/tests/test_diagnose.py` `test_two_kept_tests_one_deletion_check_fits` (NEEDED, NOT_RUN; verify 20) and
+  `test_short_verify_when_the_hold_back_cannot_be_paid` (both NOT_RUN; verify 13 of 20).
+- **Victim-alone precheck, pair mode:** `_pair_steps` l.189-193: `repeat_without_reference` on the victim alone; a
+  real failure -> VICTIM_FAILS_ALONE before any pair; then `find_pair` l.194-198; `_certify` l.219.
+- **Copy deletion:** `runner/workspace.py` `workspace`: in-place yields the project, nothing deleted (l.30-32); copy:
+  `mkdtemp`, `copytree` (failure -> `WorkspaceError`, l.42-44, exit 1 in `runner/cli.py` l.134-135); `finally`
+  `rmtree` (l.46-47), also on error; if the folder still exists, a stderr warning names it (l.48-50). Default
+  `--workspace copy` (`cli.py` l.56); the `with` block is `run_diagnose` l.130, so extraction happens before deletion.
+- **Every budget path:** see `docs/10-Final1/diagram-rationale.md` §7, "Changed after the 5 Dec review". The alone
+  runs cannot be refused (`check_budget` l.95-109 and the explore cap at limit - 3n, `runner/budget.py` l.97).
+
+Figures changed (PlantUML, `java -DPLANTUML_LIMIT_SIZE=8192 -jar plantuml.jar -tpng`, each exit 0, each PNG inspected):
+5.9 `certify_activity` (refusal exits the rounds with a `break`, a note that verification follows and the report is
+CANDIDATE); 5.8 `search_activity` (budget guard names the re-check); 5.16 `dfd_level2_diagnose` (pair-mode note:
+1.3 first, then the pair scan replaces 1.2, 1.4, 1.5); 5.6 `diagnose_sequence` (`opt [workspace = copy]`, "also after
+an error", `opt [deletion failed]` warning, `break [copy failed]` exit 1). 5.6 width 2,420 -> 2,458 px (a longer
+self-message label had made it 2,587; shortened), about 6.3 pt printed.
+**Finding:** the review asked for an "immediate stop" on a refused check; the code stops only the deletion rounds,
+and the figure shows that. Text updated in `chapter5_design.tex`, `chapter5_data_behaviour.tex` (Figure 5.16) and `appendix_diagrams.tex`
+(Appendix E).
+**Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; pages with 5.6, 5.9, 5.16
+rendered and checked.

@@ -229,7 +229,8 @@ cannot be reported it exits 3. *6b:* Diagnosis copies and hashes the project, li
 when the policy is `ranked`, then either reproduces the failure in order mode (original then shuffled orders, the
 victim alone, a one-by-one polluter search, delta debugging when no single polluter suffices) or searches
 `[candidate, victim]` pairs; a spent budget stops exploration with nothing blamed; it then removes each kept test and
-re-runs (deletion checks), repeats the kept sequence, and checks the project is unchanged before deleting the copy.
+re-runs (deletion checks), repeats the kept sequence, and checks the project is unchanged; the CLI then closes the
+workspace, which deletes the copy in copy mode.
 Every run goes through `OrderRunner`, which counts and records it.
 
 **Rationale.** Larman's design interaction diagram, started by the actor (the co-supervisor's comment), with an
@@ -263,6 +264,14 @@ exit). 6b `runner/diagnose.py` `diagnose`: `snapshot` l.390, `prepare_runner` l.
 `integrity_of(compare(...))` l.423; `_steps` l.223 (alone match stop l.277, `order_search` after the candidate set
 l.283, re-check l.292, `ddmin` l.295); `_pair_steps` l.186 (`order_search` l.194); `runner/search.py` `find_pair`
 confirmation run l.68; `_certify` l.304 (`affordable_runs` l.318).
+
+**Changed after the 5 Dec review (second review, FT021; Figure 5.6).** The copy deletion is drawn with its actual
+condition instead of unconditionally: `opt [workspace = copy]` around "delete the temporary copy" (in-place mode
+yields the project itself and deletes nothing, `runner/workspace.py` l.30–32); a note that `close()` also runs when
+a step ends with an error (the `finally` at l.46); a nested `opt [deletion failed]` for the stderr warning that names
+the copy left behind (l.48–50); and a `break [copy failed (WorkspaceError)]` → exit 1 after `open` (l.42–44;
+`runner/cli.py` l.134–135). Extraction stays inside the workspace: `_diagnose_in` calls `resource_fields` before the
+`with` block in `run_diagnose` (l.130) ends. Width 2,420 → 2,458 px, so printed about 6.3 pt (was 6.4).
 
 ## 7. Search activity diagram
 
@@ -304,6 +313,25 @@ later Chapter 5 figures moved up by one number. Printed: 5.8 5.7 pt, 5.9 11.5 pt
 `_pair_steps` l.186, `_certify` l.304 (`affordable_runs` l.318; 0 runs with polluters → `cut()` l.320; 0 runs, none
 kept → the `minimise` re-check as the tally l.323); `runner/search.py` `find_pair` (confirmation l.68);
 `runner/deletion.py` `check_deletions` l.40 (`NOT_RUN` for the rest of a round l.58; drop and next round l.71).
+
+**Changed after the 5 Dec review (second review, FT004/FT007; Figures 5.8 and 5.9).** The review asked 5.9 to show
+an immediate stop when a deletion check is refused. The code stops the **deletion rounds**, not the diagnosis:
+`check_deletions` marks the refused check and the rest of its round `NOT_RUN` and returns at once (l.57–59), with
+nothing dropped even if an earlier check of that round said `NOT_NEEDED`; `_certify` then still runs verification
+(`runner/diagnose.py` l.316–333; the deletion check held back `n × (kept + 1)` invocations for it, l.315), and the
+report becomes `CANDIDATE` with `DELETION_EVIDENCE_INCOMPLETE` and `BUDGET_EXHAUSTED` (`eval/report.py` l.218,
+l.237–238; `eval/outcome.py` l.308–313). 5.9 now draws that exit as a guarded `break` out of the rounds with a note
+on the outcome, and a guard on the other branch. Verification can still be short after a refusal (3n assumes a
+two-test sequence; `runner/tests/test_diagnose.py` `test_short_verify_when_the_hold_back_cannot_be_paid`: 13 of 20).
+5.8: the budget stop's guard names the re-check run too (`minimise` phase, l.291–299). **Every budget path checked:**
+exploration refused before a reference (l.242, B3/B7) → alone → `BUDGET_EXHAUSTED` unless the victim fails alone;
+the seconds limit applies only to exploration phases (`runner/budget.py` l.92–94); the alone runs are never refused
+(`check_budget` l.95–109 requires the reserve 3n plus one start order and one pair, and exploration stops at limit −
+3n, `budget.py` l.97); search/re-check/ddmin refused → `BUDGET_EXHAUSTED`, nothing blamed (l.297–299); pair scan or
+its confirmation refused → `BUDGET_EXHAUSTED` (l.199–204); deletion refused (above); verify: 0 affordable with
+polluters → `cut()` (l.320–322), 0 with none → the re-check is the tally (l.323–327), fewer than n → partial (l.330–331);
+pair mode's verify always fits (the `AssertionError` at l.215–218 documents why). 5.9's width grew 1,319 → 1,710 px,
+so it prints at about 8.9 pt (was 11.5); 5.8 unchanged in size.
 
 ## 8. Outcome decision activity diagram (two parts, connector A)
 
@@ -445,6 +473,11 @@ classpath request and reply at 1.1 (tests compiled in the copy, `prepare_runner`
 to process 3 from where each value is produced (integrity 1.1, alone tally 1.3, deletion checks 1.6, sequence tally
 and status 1.7, budget account 1.8); D5 labelled internal to process 1 with the limits in (1.1) and the account out.
 Printed: context 7.0 pt, level 1 6.1 pt, level 2 5.9 pt.
+
+**Changed after the 5 Dec review (second review; Figure 5.16).** "Pair mode replaces 1.2–1.5" above was wrong: pair
+mode runs 1.3 first and ends as `VICTIM_FAILS_ALONE` if the victim fails alone (`runner/diagnose.py` `_pair_steps`
+l.189–193); only then does one pair scan replace 1.2, 1.4 and 1.5 (l.194–198, confirmation in `runner/search.py`
+`find_pair`); 1.6 and 1.7 are shared through `_certify` (l.219). The level-2 note now says so; flows unchanged.
 
 ## 11. Deployment diagram
 
