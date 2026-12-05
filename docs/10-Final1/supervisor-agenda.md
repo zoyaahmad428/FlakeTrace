@@ -1,12 +1,23 @@
 # Agenda for the next supervision meeting
 
-*v5 · 2026-12-01 (v4 2026-12-01, v3 2026-11-27, v2 2026-11-21, v1 2026-11-13) · Status: the supervisor **confirmed
+*v6 · 2026-12-05 (v5 2026-12-01, v4 2026-12-01, v3 2026-11-27, v2 2026-11-21, v1 2026-11-13) · Status: the supervisor **confirmed
 his suggested replies of 30 Nov on 2026-12-01 (WhatsApp, to M2)**; each row below is now an approval record. v4 recorded
 them as suggestions. v3
 adds what the 23 Nov review already indicates and narrows the meeting to the open questions. Write each answer here
 with the date, in the supervisor's words where possible. An answer recorded here is the approval record
 the handbook's change control asks for. v2 (M2, W31): what changed since v1, one stale question
 corrected, the real-case ranking question added (§9), commitments ticked only where the item exists.*
+
+## v6 (2026-12-05, M2): report v2.0 approved
+
+| Item | His words | Medium | Date | Scope |
+| --- | --- | --- | --- | --- |
+| Report v2.0 | "Approved" (the whole message) | WhatsApp | 2026-12-05 | A PDF of branch `m2/report-second-review` built after the fixes for his second review of 5 Dec. That PDF's commit is the one stamped in its Document Control ("Report source"); **not yet copied here**. The approval covers that build only: no signature, no Form 13, no panel action (A1–A10) and no other finding is accepted by it |
+
+**Still open after this approval** (report Table A.2, "Submission and approval records"): his signature on the
+Anti-Plagiarism page; Form 13, signed by M1, M2 and M3 and countersigned by him; each member's worksheet
+declarations (FT014); the approved scope document (D1); acceptance of the bundle setup instructions (FT009, PR #200);
+the faculty review of the design diagrams (reviewer, date, version not yet known).
 
 ## v4 (2026-12-01, M2): the supervisor's suggested replies of 30 November
 

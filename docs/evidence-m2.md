@@ -2664,3 +2664,23 @@ and the figure shows that. Text updated in `chapter5_design.tex`, `chapter5_data
 (Appendix E).
 **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; pages with 5.6, 5.9, 5.16
 rendered and checked.
+
+## Second review, Item 4: submission and approval records (2026-12-05, FT011/FT013/FT014/FT015/FT022)
+
+- **Approval, as reported by M2 in this session:** the supervisor's WhatsApp message of 2026-12-05 read only
+  "Approved", in reply to a report PDF built from `m2/report-second-review` after the second-review fixes. Its commit
+  is the one in that PDF's Document Control stamp; **not yet copied here** (open). Recorded at that scope only, in
+  `docs/10-Final1/supervisor-agenda.md` v6.
+- **One table, one source:** report Table A.2 (Appendix A.3, "Submission and approval records") gives status, source
+  and date for: worksheet delivered (1 Dec, M3) and accepted (1 Dec); bundle setup acceptance (FT009, open); approved
+  scope document (D1, open); each member's worksheet declarations (FT014, open x3); students' signatures (done in
+  the locally built PDF, 5 Dec; images not committed); the supervisor's approval (5 Dec); his signature (open);
+  Form 13 (open, unsigned); faculty diagram review (open; reviewer, date and version left blank). Chapter 3 (W28/W29
+  rows), Chapter 9 (work remaining; Form 13), Appendix F (5 Dec paragraph), the Anti-Plagiarism page and Document
+  Control point to it.
+- **Registers:** `action-register.md` v8: Panel status changed only for M-4, M-5, FT017 and FT019, whose cells were
+  waiting on report approval; FT013/FT014 note added, still Partly; A1–A10 and FT011/FT022 unchanged.
+  `feedback-register.md` unchanged: no row meets its closing rule (a non-author member's reproduction plus the
+  supervisor's acceptance) because of this approval alone.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; Table A.2's page checked as an
+  image.
