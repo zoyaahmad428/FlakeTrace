@@ -2414,7 +2414,7 @@ own copy of the code, not from the review's description.
   paragraph below it). `docs/10-Final1/supervisor-agenda.md` §4: the "Partly" question replaced by the acceptance
   question.
 - **Verified:** `latexmk -g -pdf main.tex` in `mid-eval-report/` -> exit 0, 212 pages, no undefined or multiply
-  defined references; `grep -rn '	odo{' chapters` -> nothing; Table 3.1 and Appendix A pages checked as images.
+  defined references; `grep -rn '\\todo{' chapters` -> nothing; Table 3.1 and Appendix A pages checked as images.
 - **Limitation:** only A10 is accepted. A1-A9 are `Done` by our judgement; their acceptance is the panel's.
 
 ## Branch protection: `ui` is a required check (2026-12-04)
@@ -2561,7 +2561,7 @@ own copy of the code, not from the review's description.
 
 - **Wilson bounds checked with the project's code:** `py -3 -c "from eval.stats import wilson_interval; ..."` ->
   18/20 0.6990, 19/20 0.7639, 20/20 0.8389 (as the review states); VERIFIED at the default n = 20 needs >= 19/20.
-- **Abstract:** 125 words (`wc -w` on the paragraph, `	exttt{}` stripped), five sentences; first sentence narrowed
+- **Abstract:** 125 words (`wc -w` on the paragraph, `\texttt{}` stripped), five sentences; first sentence narrowed
   to the reviewed tools; "a real fastjson development case".
 - **Checked before writing:** replay is command-line only in the web UI (`ui/web/src/lib/labels.ts`); the
   prior-FYP repository holds titles and summaries (`docs/01-Literature/prior-fyp-comparison.md`); FJ-01/FJ-02 are PoC
@@ -2587,3 +2587,24 @@ own copy of the code, not from the review's description.
   the one printed in the paper); `refs-m2.bib` and `refs-m3.bib` have no DOI fields.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references; chapters scanned for stray tab/CR
   characters from shell escaping (two found and repaired).
+
+## Second review, Item 1: which build each artefact refers to (2026-12-05, FT009/FT017)
+
+- **Problem:** the report named one commit for three different things. They are now separated: (a) this PDF's
+  source, (b) the walkthrough revision, (c) the demonstration revision.
+- **(a) Report source:** a file cannot contain its own commit hash, so `mid-eval-report/scripts/build_info.py` writes
+  the git-ignored `build-info.tex` at build time. It contains `git rev-parse HEAD`, a note when `mid-eval-report/`
+  has uncommitted changes and, in CI, the Report workflow run and artifact. `main.tex` reads the file, with a
+  fallback text when it is missing. `report.yml` runs the script before latexmk.
+  `py mid-eval-report/scripts/build_info.py` -> `commit 3e75ce6e0220c59042b5cf575c410bcd7cf7bcfd with uncommitted
+  changes in mid-eval-report/; built locally` (branch `m2/report-second-review` before its first commit). The CI path
+  (run id, artifact) has not run yet; it runs on this PR.
+- **(b) Walkthrough:** `7dd21c9`, whose code equals `main` at `5121207` (entry of 2026-12-05 above).
+- **(c) Demonstration:** tag `final1-v1`, not yet placed. It goes on the commit that merges the report's last PR. The
+  demo plan, step 0, now requires `git rev-parse final1-v1` and `git rev-parse HEAD` on the demo machine to print the
+  same commit, with both outputs recorded here. **Not yet run.**
+- **Consistent in:** Document Control, §3.5, §7.5.11, Chapter 9 (PDF build bullet), Appendix D ("Revisions").
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; Document Control shows the
+  stamped line.
+- **Repaired:** four earlier shell-escape corruptions in this file and `genai-log-m2.md`, where tab or backspace
+  characters stood in place of `\t`, `\b`, `\todo` and `\texttt`.

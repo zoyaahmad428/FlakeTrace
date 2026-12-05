@@ -1467,7 +1467,7 @@ Ownership checkpoint: why committed bundles cannot be edited; why the OS row sta
 **Asked:** do M3's W41 wording and W41b README items and M1's FT006 wording item, in one PR. **Checked first:**
 M1's entry already bounded (no edit to her file); "no bundle bytes changed" not in the repository; a second
 "real polluter" in the protocol. **Kept:** the A5, protocol, feedback-register and README edits, each dated and
-naming M3's agreement. **Wrong at first:** the README's two cmd lines lost their backslashes (`	`, `` read as
+naming M3's agreement. **Wrong at first:** the README's two cmd lines lost their backslashes (`\t`, `\b` read as
 escapes by the edit script); found by reading the result, fixed. **What I changed:** Got M3's agreement for her files;
 decided to do this in one PR; created the branch; read the diff; ran the commit myself. **Limits:** the FJ-03
 replay was run by us on one machine (`same`, exit 0, after one failed attempt from a half-extracted JDK); M1's own
@@ -1815,7 +1815,7 @@ Ownership checkpoint: why 18 of 20 is CANDIDATE and 19 of 20 can be VERIFIED.
 the deletion-round, invocation, time-cutoff and partial-verification mechanics from the code; VERIFIED's conditions
 with computed Wilson bounds; the real Form 13 status (not yet signed); the evaluation rules in Chapter 10.
 **Checked rather than assumed:** the bibliography author order against the papers themselves -- the review's point
-did not hold, so nothing was changed there. **Wrong in drafts:** shell escaping turned two `	` into tabs; found
+did not hold, so nothing was changed there. **Wrong in drafts:** shell escaping turned two `\t` into tabs; found
 by a scan and repaired.
 
 Ownership checkpoint: what the bundle checker does not check, and why the false-edge rate's denominator is 728.

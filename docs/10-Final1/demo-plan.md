@@ -12,6 +12,11 @@ demo needs (branch `m2/ui-demo`); step 5 is FJ-03 in pair mode from its committe
 > screen as saved; show FJ-03's unconstrained and 400-invocation experiments **separately**; say "given only the
 > target test as input, pair mode constructed a reproducing pair"; keep a labelled backup video.
 
+> **Demonstration revision (supervisor review, 5 Dec, FT009/FT017):** tag `final1-v1`, **not yet placed**. It goes on
+> the commit that merges the report's last pull request into `main`. Resolved commit: *to be recorded here when
+> tagged* (`git rev-parse final1-v1`). The walkthrough revision (`7dd21c9`, code equal to `main` at `5121207`) and each
+> PDF's own source commit are separate; see the report's Document Control.
+
 *Original plan:* 15 minutes for presentation and demo together. The panel scores implementation progress (25),
 demo quality and robustness (15) and testing (10) largely from what it sees here.
 
@@ -22,7 +27,7 @@ stops at a budget, it works on a project we did not write, and each of us unders
 
 | # | Step | In the UI | Shows | Presenter | Time | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | `git describe` → `final1-v1`; the action register on screen | A terminal, then the register | The version; previous actions addressed | M2 | 1 min | — |
+| 0 | Before the panel arrives, on the demo machine: `git rev-parse final1-v1` and `git rev-parse HEAD` must print the same commit (record both outputs and the date in `docs/evidence-m2.md`; if they differ, check out `final1-v1` first). On screen: `git describe` → `final1-v1`; the action register | A terminal, then the register | The version; previous actions addressed | M2 | 1 min | — |
 | 1 | Diagnose fixture F1 live, with a budget | Source → "Use the seeded fixture"; Target → F1, Advanced → budget, Diagnose | The normal case: verdict, tallies, deletion evidence, budget account. The wording "static overlap, not confirmed as the cause" | M2 | 2 min | — |
 | 2 | Open the resource evidence behind step 1 | Evidence graph | Bytecode offsets on both sides; every edge listed; then **F3** (A4): Source → Committed evidence → `20261121T184910Z-odfixture.ToggleVictimTest#expectsNotBothFlagsSet` — 17 earlier tests reduced to 2 polluters; the Diagnosis step's **Deletion checks** panel shows each removed for 20 runs with the victim passing 20/20 (`NEEDED`), 20/20 and 0/20, static overlap only ([[07-Defense/a4-isolation]]) | M1 | 1 min | — |
 | 3 | **The case the Mid build got wrong:** the victim that fails alone differently (fixture N4) | Target → N4, Diagnose | `UNRESOLVED(VICTIM_FAILS_ALONE_DIFFERENTLY)`. Then the regression test, and its failing run on the Mid commit (terminal) | M3 | 2 min | — |
