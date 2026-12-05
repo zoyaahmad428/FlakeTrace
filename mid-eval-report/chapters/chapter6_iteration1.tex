@@ -203,7 +203,7 @@ Objective & Met & Evidence\\
 \midrule
 \endhead
 Victim fails after its polluter, not alone & Yes, as measured at the Mid & F1--F4: 20/20 reproduced; 0 of 20 alone runs failed with the reference signature (Table~\ref{ch8:tab:fixture-results}). The Mid build counted any other failure alone as a pass (FT003); Iteration 2 corrected this (Section~\ref{ch7:sec:tallies})\\
-Order minimised & Yes & F3 at the Mid (run of 11 October): 14 earlier tests reduced to the 2 ground-truth polluters by \texttt{ddmin}. In the Final's run of 20 November the fixture has more tests, and F3's order is 16 earlier tests reduced to the same 2 (Table~\ref{ch8:tab:fixture-results}) (Section~\ref{ch6:sec:ddmin})\\
+Order minimised & Yes & F3 at the Mid (run of 11 October): 14 predecessors reduced to the 2 ground-truth polluters by \texttt{ddmin}. In the Final's run of 20 November the fixture has more tests, and F3's 16 predecessors are reduced to the same 2 (Table~\ref{ch8:tab:fixture-results}) (Section~\ref{ch6:sec:ddmin})\\
 Shared resource named from bytecode & Yes & \texttt{Config.mode}, \texttt{odfixture.turbo}, \texttt{Toggles.flagA}, \texttt{LateFlag.isSet}; for F3 the second resource, \texttt{flagB}, is named only in the report's limitations\\
 Failure reproduced $n$ times with a confidence interval & Yes & $n = 20$, Wilson 95\% interval in every report\\
 Source verified unchanged & Yes & \texttt{source\_integrity.passed} in all seven Mid reports\\

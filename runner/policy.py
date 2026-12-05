@@ -1,6 +1,7 @@
 """Search policy (W25, ADR-014 sections 4-6, Interface 7): the order the single-polluter search tries
-candidates in. The policy chooses the order only; every step after it is the same for all three, so
-two policies on one case reach the same endpoint and their invocations can be compared."""
+candidates in. The policy chooses the order only; every step after it, and the verdict rule, is the same
+for all three. Two policies can still adopt different polluters, and under a budget reach different
+verdicts (FJ-03 at 400 invocations: original BUDGET_EXHAUSTED, random seeds CANDIDATE)."""
 
 import random
 from collections import Counter

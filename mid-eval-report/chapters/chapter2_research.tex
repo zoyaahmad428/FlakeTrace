@@ -378,7 +378,7 @@ finding to classify, not an environment problem to fix.
 
 \paragraph{Failures that need more than one polluter.} Trying each earlier test on its own finds a
 single polluter, but fixture case F3 fails only when two tests have both run before the victim. On
-F3, the one-by-one search ends with no single polluter after 12 runs. FlakeTrace then runs delta
+F3, the one-by-one search ends with no single polluter after 16 runs, one per predecessor (committed bundle of 21 November). FlakeTrace then runs delta
 debugging \cite{zeller2002ddmin} over the earlier tests (ADR-007). Delta debugging returns a
 \emph{1-minimal} set, one from which no single test can be removed, and may miss other
 combinations, so the report never calls the result ``minimum''. FlakeTrace's delta debugging runs

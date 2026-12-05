@@ -2608,3 +2608,28 @@ own copy of the code, not from the review's description.
   stamped line.
 - **Repaired:** four earlier shell-escape corruptions in this file and `genai-log-m2.md`, where tab or backspace
   characters stood in place of `\t`, `\b`, `\todo` and `\texttt`.
+
+## Second review, Item 2: F3 counts, policy and verdict, test-first wording (2026-12-05, FT004/FT007/FT017)
+
+- **F3 counts, from the files:** `eval/reports/f3.json` `original_failing_order` 17 tests, all distinct, the victim
+  once and last -> **16 predecessors**; `reduced_sequence` 3, victim last -> **2 polluters**. The committed bundle
+  `eval/bundles/20261121T184910Z-odfixture.ToggleVictimTest#expectsNotBothFlagsSet/report.json` gives the same 17 / 3.
+  Its `record.jsonl` lines by phase: reproduce 1, alone 20, search 16 (one per predecessor), minimise 9, deletion 40,
+  verify 20. All eight cases have the victim exactly once and last in both lists.
+- **Convention, used everywhere:** predecessors, victim excluded: F3 "16 -> 2". Fixed: §7.5.10 said "17 earlier
+  tests"; Table 8.3 printed 17 -> 3; Appendix C said "order of 17 reduced to 3"; §2 said the search ended "after
+  12 runs" (an old ADR-007 figure, now 16 from the bundle).
+- **Generator test-first:** added `test_order_column_counts_predecessors` to `mid-eval-report/scripts/test_json_to_tex.py`;
+  on the unchanged `json_to_tex.py`: `FAILED (failures=1)`, `'16 $\to$ 2' not found in '... 17 $\to$ 3 ...'`. After
+  counting entries that are not the victim: `Ran 6 tests ... OK`. New column: F1 2->1, F2 7->1, F3 16->2, F4 13->1,
+  N1 10->0, N2 11->0, N3 5->5 (never reproduced, so not reduced), N4 4->0.
+- **Policy and verdict:** "the policy changes only which candidate is tried first, never the verdict" was false
+  under a budget. Bundles `eval/bundles/20261127T*` read back (`report.json` `outcome`, `budget`): original
+  UNRESOLVED BUDGET_EXHAUSTED, 170/524 pairs, 360 spent; random seed 1/2/3 CANDIDATE at 76/184/258 (polluters
+  `test_writer_1/_2/_3`); seed-2 repeat (`T130117Z`) 184 and `test_writer_2` again. §7.5.6, §8.7 and the
+  `runner/policy.py` docstring now say: same verdict rule, different evidence and verdicts possible under a budget.
+  `py -m unittest runner.tests.test_policy` -> 20 tests OK (docstring only).
+- **Test-first wording:** §8.1 said every Mid defect was fixed test-first; §8.5 says FT003/FT004/FT005 only, FT010's
+  test came with its fix, FT006/FT021 are new controls. §8.1 now says exactly that. §7.5's opening now names the
+  code work packages with a recorded failing-first run here (W18, W20, W22-W25, W35); W39 is a measurement.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references.

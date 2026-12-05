@@ -57,7 +57,7 @@ FR-4 one-by-one search, shuffled orders & ADR-008; search activity & \path{runne
 FR-4 ranked and random policies & ADR-014 & \path{runner/policy.py}; \texttt{rank\_candidates} & \path{runner/tests/test_policy.py}; \texttt{RankCandidatesTest}; comparison (\pr{150}, \pr{165}) & Implemented\\
 FR-4 pair mode & ADR-016 & \texttt{find\_pair}, \texttt{\_pair\_steps} & \texttt{TestFindPair}, \texttt{TestPairMode}; \texttt{TestPairModeW35}; FJ-03 bundles & Implemented\\
 FR-4 cost-aware adaptive policy & --- & --- & --- & Pending, FYP-2\\
-FR-5 minimisation (\texttt{ddmin}) & ADR-007 & \path{runner/minimise.py} & \path{runner/tests/test_minimise.py}; F3: 16 earlier tests (a 17-test order with the victim) $\to$ 2 polluters & Implemented\\
+FR-5 minimisation (\texttt{ddmin}) & ADR-007 & \path{runner/minimise.py} & \path{runner/tests/test_minimise.py}; F3: 16 predecessors $\to$ 2 polluters & Implemented\\
 FR-5 deletion checks & ADR-011; diagnosis steps & \path{runner/deletion.py} \texttt{check\_deletions} & \path{runner/tests/test_deletion.py}; \texttt{TestDeletionChecksW20}; F3 bundle, both \texttt{NEEDED} & Implemented\\
 FR-5 repeated verification, Wilson interval & ADR-004, 010 & \path{runner/verify.py}, \path{eval/stats.py} & \path{eval/tests/test_stats.py} (against \texttt{statsmodels}) & Implemented\\
 FR-6 typed outcomes, separate assurance & ADR-010; outcome activity & \path{eval/outcome.py} \texttt{decide} & \texttt{TestDecisionTableRows}; N4 \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE\_DIFFERENTLY)} & Implemented\\

@@ -43,6 +43,13 @@ class TestFixtureTable(unittest.TestCase):
         f3 = next(line for line in table.splitlines() if line.startswith("F3 & "))
         self.assertIn("+1 more edge", f3)
 
+    def test_order_column_counts_predecessors(self):
+        # Supervisor second review (5 Dec): F3 read "17 -> 3" here but "16 earlier tests" in the text.
+        table = generate(REPO / "eval" / "reports")
+        f3 = next(line for line in table.splitlines() if line.startswith("F3 & "))
+        self.assertIn(r"16 $\to$ 2", f3)
+        self.assertIn("victim excluded", table)
+
     def test_caption_dates_the_runs(self):
         table = generate(REPO / "eval" / "reports")
         self.assertIn("runs of 20 November 2026", table)

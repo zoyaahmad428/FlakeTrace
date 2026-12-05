@@ -21,7 +21,7 @@ Table~\ref{ch8:tab:fixture-results} in Chapter~8 gives the summary for all eight
 \endhead
 F1 & \texttt{assertEquals(0, Config.mode)}; fails once the polluter has set it to 1 & 20/20 reproduced (Wilson 0.84--1.00), 0/20 alone; order of 3 tests reduced to 2 \\
 F2 & \texttt{assertFalse(FeatureFlags.\allowbreak{}isTurboEnabled())}; the helper reads \texttt{odfixture.turbo}, not the test method & 20/20 reproduced, 0/20 alone; order of 8 reduced to 2 \\
-F3 & \texttt{assertFalse(Toggles.flagA \&\&\allowbreak{} Toggles.flagB)}; true only once both polluters have run & 20/20 reproduced, 0/20 alone; order of 17 reduced to 3 (both polluters and the victim); both kept tests \texttt{NEEDED} \\
+F3 & \texttt{assertFalse(Toggles.flagA \&\&\allowbreak{} Toggles.flagB)}; true only once both polluters have run & 20/20 reproduced, 0/20 alone; 16 predecessors reduced to the 2 polluters; both kept tests \texttt{NEEDED} \\
 F4 & \texttt{assertFalse(LateFlag.isSet)}; the polluter class sorts after the victim, so the discovered order never fails & Reproduced through shuffle seed 6, after 7 shuffled orders; 20/20 reproduced, 0/20 alone; order of 14 reduced to 2 \\
 N1 & \texttt{assertEquals(2, 1)}; always false & 20/20 alone failures with the same failure; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
 N2 & A random boolean (\texttt{new Random().nextBoolean()}) gates the assertion; intermittent by design & 6/20 alone failures in the Final report (run of 20 November 2026, \path{eval/reports/n2.json}); the Mid's run of 11 October counted 9/20; the count varies from run to run by design; \texttt{UNRESOLVED (VICTIM\_FAILS\_ALONE)} \\
