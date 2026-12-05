@@ -11,6 +11,8 @@
 *.toc
 *.synctex.gz
 main.pdf
+# Build stamp (scripts/build_info.py): which commit a PDF is built from; differs per build, never committed
+build-info.tex
 # Members' signature images: added locally for the submitted PDF, never committed
 figures/signatures/
 # NOT ignored on purpose: tables/generated/*.tex (committed so Overleaf can build without Python)

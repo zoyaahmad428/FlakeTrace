@@ -2414,7 +2414,7 @@ own copy of the code, not from the review's description.
   paragraph below it). `docs/10-Final1/supervisor-agenda.md` §4: the "Partly" question replaced by the acceptance
   question.
 - **Verified:** `latexmk -g -pdf main.tex` in `mid-eval-report/` -> exit 0, 212 pages, no undefined or multiply
-  defined references; `grep -rn '	odo{' chapters` -> nothing; Table 3.1 and Appendix A pages checked as images.
+  defined references; `grep -rn '\\todo{' chapters` -> nothing; Table 3.1 and Appendix A pages checked as images.
 - **Limitation:** only A10 is accepted. A1-A9 are `Done` by our judgement; their acceptance is the panel's.
 
 ## Branch protection: `ui` is a required check (2026-12-04)
@@ -2561,7 +2561,7 @@ own copy of the code, not from the review's description.
 
 - **Wilson bounds checked with the project's code:** `py -3 -c "from eval.stats import wilson_interval; ..."` ->
   18/20 0.6990, 19/20 0.7639, 20/20 0.8389 (as the review states); VERIFIED at the default n = 20 needs >= 19/20.
-- **Abstract:** 125 words (`wc -w` on the paragraph, `	exttt{}` stripped), five sentences; first sentence narrowed
+- **Abstract:** 125 words (`wc -w` on the paragraph, `\texttt{}` stripped), five sentences; first sentence narrowed
   to the reviewed tools; "a real fastjson development case".
 - **Checked before writing:** replay is command-line only in the web UI (`ui/web/src/lib/labels.ts`); the
   prior-FYP repository holds titles and summaries (`docs/01-Literature/prior-fyp-comparison.md`); FJ-01/FJ-02 are PoC
@@ -2587,3 +2587,116 @@ own copy of the code, not from the review's description.
   the one printed in the paper); `refs-m2.bib` and `refs-m3.bib` have no DOI fields.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, no undefined references; chapters scanned for stray tab/CR
   characters from shell escaping (two found and repaired).
+
+## Second review, Item 1: which build each artefact refers to (2026-12-05, FT009/FT017)
+
+- **Problem:** the report named one commit for three different things. They are now separated: (a) this PDF's
+  source, (b) the walkthrough revision, (c) the demonstration revision.
+- **(a) Report source:** a file cannot contain its own commit hash, so `mid-eval-report/scripts/build_info.py` writes
+  the git-ignored `build-info.tex` at build time. It contains `git rev-parse HEAD`, a note when `mid-eval-report/`
+  has uncommitted changes and, in CI, the Report workflow run and artifact. `main.tex` reads the file, with a
+  fallback text when it is missing. `report.yml` runs the script before latexmk.
+  `py mid-eval-report/scripts/build_info.py` -> `commit 3e75ce6e0220c59042b5cf575c410bcd7cf7bcfd with uncommitted
+  changes in mid-eval-report/; built locally` (branch `m2/report-second-review` before its first commit). The CI path
+  (run id, artifact) has not run yet; it runs on this PR.
+- **(b) Walkthrough:** `7dd21c9`, whose code equals `main` at `5121207` (entry of 2026-12-05 above).
+- **(c) Demonstration:** tag `final1-v1`, not yet placed. It goes on the commit that merges the report's last PR. The
+  demo plan, step 0, now requires `git rev-parse final1-v1` and `git rev-parse HEAD` on the demo machine to print the
+  same commit, with both outputs recorded here. **Not yet run.**
+- **Consistent in:** Document Control, §3.5, §7.5.11, Chapter 9 (PDF build bullet), Appendix D ("Revisions").
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; Document Control shows the
+  stamped line.
+- **Repaired:** four earlier shell-escape corruptions in this file and `genai-log-m2.md`, where tab or backspace
+  characters stood in place of `\t`, `\b`, `\todo` and `\texttt`.
+
+## Second review, Item 2: F3 counts, policy and verdict, test-first wording (2026-12-05, FT004/FT007/FT017)
+
+- **F3 counts, from the files:** `eval/reports/f3.json` `original_failing_order` 17 tests, all distinct, the victim
+  once and last -> **16 predecessors**; `reduced_sequence` 3, victim last -> **2 polluters**. The committed bundle
+  `eval/bundles/20261121T184910Z-odfixture.ToggleVictimTest#expectsNotBothFlagsSet/report.json` gives the same 17 / 3.
+  Its `record.jsonl` lines by phase: reproduce 1, alone 20, search 16 (one per predecessor), minimise 9, deletion 40,
+  verify 20. All eight cases have the victim exactly once and last in both lists.
+- **Convention, used everywhere:** predecessors, victim excluded: F3 "16 -> 2". Fixed: §7.5.10 said "17 earlier
+  tests"; Table 8.3 printed 17 -> 3; Appendix C said "order of 17 reduced to 3"; §2 said the search ended "after
+  12 runs" (an old ADR-007 figure, now 16 from the bundle).
+- **Generator test-first:** added `test_order_column_counts_predecessors` to `mid-eval-report/scripts/test_json_to_tex.py`;
+  on the unchanged `json_to_tex.py`: `FAILED (failures=1)`, `'16 $\to$ 2' not found in '... 17 $\to$ 3 ...'`. After
+  counting entries that are not the victim: `Ran 6 tests ... OK`. New column: F1 2->1, F2 7->1, F3 16->2, F4 13->1,
+  N1 10->0, N2 11->0, N3 5->5 (never reproduced, so not reduced), N4 4->0.
+- **Policy and verdict:** "the policy changes only which candidate is tried first, never the verdict" was false
+  under a budget. Bundles `eval/bundles/20261127T*` read back (`report.json` `outcome`, `budget`): original
+  UNRESOLVED BUDGET_EXHAUSTED, 170/524 pairs, 360 spent; random seed 1/2/3 CANDIDATE at 76/184/258 (polluters
+  `test_writer_1/_2/_3`); seed-2 repeat (`T130117Z`) 184 and `test_writer_2` again. §7.5.6, §8.7 and the
+  `runner/policy.py` docstring now say: same verdict rule, different evidence and verdicts possible under a budget.
+  `py -m unittest runner.tests.test_policy` -> 20 tests OK (docstring only).
+- **Test-first wording:** §8.1 said every Mid defect was fixed test-first; §8.5 says FT003/FT004/FT005 only, FT010's
+  test came with its fix, FT006/FT021 are new controls. §8.1 now says exactly that. §7.5's opening now names the
+  code work packages with a recorded failing-first run here (W18, W20, W22-W25, W35); W39 is a measurement.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references.
+
+## Second review, Item 3: three diagram conditions traced to the code (2026-12-05, FT004/FT007/FT021)
+
+Code paths read first, on `m2/report-second-review` (code identical to `main` at `3e75ce6`):
+- **Refused deletion check:** `runner/deletion.py` `check_deletions` l.57-59: when `can_afford(m * len(kept), len(kept))`
+  is false, that check and the rest of the round are `NOT_RUN` and the function returns, with nothing dropped and no
+  further round. `runner/diagnose.py` `_certify` l.313-315 passes `affords("deletion", cost, keep=n*(kept+1))`; the
+  verification after it still runs (l.316-333) -> POLLUTER_FOUND; `eval/report.py` l.218 (NOT_RUN -> incomplete),
+  l.237-238 -> `eval/outcome.py` l.308-313: CANDIDATE [DELETION_EVIDENCE_INCOMPLETE, BUDGET_EXHAUSTED]. Covered by
+  `runner/tests/test_diagnose.py` `test_two_kept_tests_one_deletion_check_fits` (NEEDED, NOT_RUN; verify 20) and
+  `test_short_verify_when_the_hold_back_cannot_be_paid` (both NOT_RUN; verify 13 of 20).
+- **Victim-alone precheck, pair mode:** `_pair_steps` l.189-193: `repeat_without_reference` on the victim alone; a
+  real failure -> VICTIM_FAILS_ALONE before any pair; then `find_pair` l.194-198; `_certify` l.219.
+- **Copy deletion:** `runner/workspace.py` `workspace`: in-place yields the project, nothing deleted (l.30-32); copy:
+  `mkdtemp`, `copytree` (failure -> `WorkspaceError`, l.42-44, exit 1 in `runner/cli.py` l.134-135); `finally`
+  `rmtree` (l.46-47), also on error; if the folder still exists, a stderr warning names it (l.48-50). Default
+  `--workspace copy` (`cli.py` l.56); the `with` block is `run_diagnose` l.130, so extraction happens before deletion.
+- **Every budget path:** see `docs/10-Final1/diagram-rationale.md` §7, "Changed after the 5 Dec review". The alone
+  runs cannot be refused (`check_budget` l.95-109 and the explore cap at limit - 3n, `runner/budget.py` l.97).
+
+Figures changed (PlantUML, `java -DPLANTUML_LIMIT_SIZE=8192 -jar plantuml.jar -tpng`, each exit 0, each PNG inspected):
+5.9 `certify_activity` (refusal exits the rounds with a `break`, a note that verification follows and the report is
+CANDIDATE); 5.8 `search_activity` (budget guard names the re-check); 5.16 `dfd_level2_diagnose` (pair-mode note:
+1.3 first, then the pair scan replaces 1.2, 1.4, 1.5); 5.6 `diagnose_sequence` (`opt [workspace = copy]`, "also after
+an error", `opt [deletion failed]` warning, `break [copy failed]` exit 1). 5.6 width 2,420 -> 2,458 px (a longer
+self-message label had made it 2,587; shortened), about 6.3 pt printed.
+**Finding:** the review asked for an "immediate stop" on a refused check; the code stops only the deletion rounds,
+and the figure shows that. Text updated in `chapter5_design.tex`, `chapter5_data_behaviour.tex` (Figure 5.16) and `appendix_diagrams.tex`
+(Appendix E).
+**Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; pages with 5.6, 5.9, 5.16
+rendered and checked.
+
+## Second review, Item 4: submission and approval records (2026-12-05, FT011/FT013/FT014/FT015/FT022)
+
+- **Approval, as reported by M2 in this session:** the supervisor's WhatsApp message of 2026-12-05 read only
+  "Approved", in reply to a report PDF built from `m2/report-second-review` after the second-review fixes. Its commit
+  is the one in that PDF's Document Control stamp; **not yet copied here** (open). Recorded at that scope only, in
+  `docs/10-Final1/supervisor-agenda.md` v6.
+- **One table, one source:** report Table A.2 (Appendix A.3, "Submission and approval records") gives status, source
+  and date for: worksheet delivered (1 Dec, M3) and accepted (1 Dec); bundle setup acceptance (FT009, open); approved
+  scope document (D1, open); each member's worksheet declarations (FT014, open x3); students' signatures (done in
+  the locally built PDF, 5 Dec; images not committed); the supervisor's approval (5 Dec); his signature (open);
+  Form 13 (open, unsigned); faculty diagram review (open; reviewer, date and version left blank). Chapter 3 (W28/W29
+  rows), Chapter 9 (work remaining; Form 13), Appendix F (5 Dec paragraph), the Anti-Plagiarism page and Document
+  Control point to it.
+- **Registers:** `action-register.md` v8: Panel status changed only for M-4, M-5, FT017 and FT019, whose cells were
+  waiting on report approval; FT013/FT014 note added, still Partly; A1–A10 and FT011/FT022 unchanged.
+  `feedback-register.md` unchanged: no row meets its closing rule (a non-author member's reproduction plus the
+  supervisor's acceptance) because of this approval alone.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references; Table A.2's page checked as an
+  image.
+
+## Second review, checks before the PR (2026-12-05)
+
+- `grep -rn '\\todo{' mid-eval-report/chapters` -> 0. "17 predecessors" / "17 earlier" -> 0. "never changes the
+  verdict" / "never the verdict" -> 1 left in §5.5 (ranking), corrected to the §7.5.6 wording -> 0.
+- Retired wording (`1-minimal`, `sandbox`, `never modified`, `passes alone`, `certified polluter`, "the cause"):
+  every remaining hit read; each is the problem definition, delta debugging in the literature, the proposal's
+  historical name or a finding's title. None changed.
+- Abstract: 125 words (`\texttt{}` unwrapped, whitespace split), 5 sentences.
+- Overfull boxes > 10 pt (from `main.log`, each warning attributed to the last file opened) in Chapters 3, 5, 7, 8:
+  13 before -> 0 after. Fixes: break points in long `\texttt` names (§7.5.10, §7.5.11, Tables 8.4 and 8.6);
+  Table 8.4's columns rebalanced with 3 pt column padding; Table 8.3's "Alone" header given break points in
+  `json_to_tex.py` (its test now ignores the break hints: `py -m unittest mid-eval-report/scripts/test_json_to_tex.py`
+  -> 6 OK). Still overfull, outside the review's chapters: front matter, Chapters 1, 4, 9 and Appendices A-C
+  (45 boxes, mostly Appendix B's traceability table). Not fixed here.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references.

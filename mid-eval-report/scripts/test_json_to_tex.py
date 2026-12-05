@@ -32,7 +32,7 @@ class TestFixtureTable(unittest.TestCase):
     def test_alone_column_shows_all_four_counts(self):
         # Form 5 review (4 Dec): "Alone fail 0/20" hid N4's 20 different-signature failures.
         table = generate(REPO / "eval" / "reports")
-        self.assertIn("Alone: pass/match/other/infra", table)
+        self.assertIn("Alone: pass/match/other/infra", table.replace(r"\allowbreak{}", ""))
         self.assertNotIn("Alone fail", table)
         n4 = next(line for line in table.splitlines() if line.startswith("N4 & "))
         self.assertIn("0/0/20/0", n4)
@@ -42,6 +42,13 @@ class TestFixtureTable(unittest.TestCase):
         table = generate(REPO / "eval" / "reports")
         f3 = next(line for line in table.splitlines() if line.startswith("F3 & "))
         self.assertIn("+1 more edge", f3)
+
+    def test_order_column_counts_predecessors(self):
+        # Supervisor second review (5 Dec): F3 read "17 -> 3" here but "16 earlier tests" in the text.
+        table = generate(REPO / "eval" / "reports")
+        f3 = next(line for line in table.splitlines() if line.startswith("F3 & "))
+        self.assertIn(r"16 $\to$ 2", f3)
+        self.assertIn("victim excluded", table)
 
     def test_caption_dates_the_runs(self):
         table = generate(REPO / "eval" / "reports")

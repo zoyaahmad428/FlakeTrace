@@ -15,6 +15,10 @@ dev -> cli : diagnose(project, victim, options)
 activate cli
 cli -> ws : open(project, copy or in-place)
 activate ws
+break copy failed (WorkspaceError)
+  ws --> cli : error
+  cli --> dev : error, exit 1
+end
 ws --> cli : work folder
 cli -> diag : diagnose(work folder, victim, n, search mode, budget)
 activate diag
@@ -28,7 +32,16 @@ opt runner status = POLLUTER_FOUND
   end
 end
 cli -> ws : close()
-ws -> ws : delete the copy
+note right of ws
+  also after an error
+  (finally)
+end note
+opt workspace = copy
+  ws -> ws : delete the copy
+  opt deletion failed (a file still in use)
+    ws --> dev : warning on stderr: copy left,\ndelete it by hand
+  end
+end
 deactivate ws
 cli -> rep : assemble_report(runs, resource fields)
 alt runner status handled (every status this build emits)

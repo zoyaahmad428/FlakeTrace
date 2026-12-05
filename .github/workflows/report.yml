@@ -38,6 +38,9 @@ jobs:
           git diff --exit-code -- mid-eval-report/tables/generated \
             || { echo "::error::The report's tables no longer match eval/reports; run mid-eval-report/scripts/json_to_tex.py"; exit 1; }
 
+      - name: Stamp the source commit and run into the PDF (supervisor review, 5 Dec)
+        run: python mid-eval-report/scripts/build_info.py
+
       - name: Compile with latexmk
         uses: xu-cheng/latex-action@v3
         with:

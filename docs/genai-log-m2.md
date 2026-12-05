@@ -1467,7 +1467,7 @@ Ownership checkpoint: why committed bundles cannot be edited; why the OS row sta
 **Asked:** do M3's W41 wording and W41b README items and M1's FT006 wording item, in one PR. **Checked first:**
 M1's entry already bounded (no edit to her file); "no bundle bytes changed" not in the repository; a second
 "real polluter" in the protocol. **Kept:** the A5, protocol, feedback-register and README edits, each dated and
-naming M3's agreement. **Wrong at first:** the README's two cmd lines lost their backslashes (`	`, `` read as
+naming M3's agreement. **Wrong at first:** the README's two cmd lines lost their backslashes (`\t`, `\b` read as
 escapes by the edit script); found by reading the result, fixed. **What I changed:** Got M3's agreement for her files;
 decided to do this in one PR; created the branch; read the diff; ran the commit myself. **Limits:** the FJ-03
 replay was run by us on one machine (`same`, exit 0, after one failed attempt from a half-extracted JDK); M1's own
@@ -1815,7 +1815,30 @@ Ownership checkpoint: why 18 of 20 is CANDIDATE and 19 of 20 can be VERIFIED.
 the deletion-round, invocation, time-cutoff and partial-verification mechanics from the code; VERIFIED's conditions
 with computed Wilson bounds; the real Form 13 status (not yet signed); the evaluation rules in Chapter 10.
 **Checked rather than assumed:** the bibliography author order against the papers themselves -- the review's point
-did not hold, so nothing was changed there. **Wrong in drafts:** shell escaping turned two `	` into tabs; found
+did not hold, so nothing was changed there. **Wrong in drafts:** shell escaping turned two `\t` into tabs; found
 by a scan and repaired.
 
 Ownership checkpoint: what the bundle checker does not check, and why the false-edge rate's denominator is 728.
+
+## 2026-12-05 — Supervisor's second review: build identity, F3 counts, diagram conditions, submission records
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** the four items of the supervisor's second review (5 Dec) as one PR with one commit per item, then the
+checks. **Kept:** `mid-eval-report/scripts/build_info.py`, which stamps each PDF with its own commit (a file cannot
+hold its own hash) and the CI step that runs it; the three-revision wording (PDF source, walkthrough, planned
+`final1-v1`); the predecessor count in `json_to_tex.py` with its test, written first and seen failing on "17 -> 3";
+the policy/verdict wording and the `runner/policy.py` docstring, from the FJ-03 bundles read back; Figures 5.6, 5.8,
+5.9 and 5.16 redrawn from the code with line references; Table A.2 of submission records; layout fixes for the
+overfull boxes in Chapters 7 and 8. **I decided:** "16 predecessors -> 2" as the one convention; to record the
+supervisor's "Approved" at its scope only (the PDF built after the fixes), not as a signature or an acceptance of
+other findings; which registers really changed. **Checked rather than assumed:** the review asked Figure 5.9 for an
+"immediate stop" on a refused deletion check; the code stops only the deletion rounds and verification still runs,
+so the figure shows that. **Wrong in drafts:** a "12 runs" figure in Chapter 2 was stale (the bundle shows 16); a
+longer label in 5.6 widened it to about 6.0 pt (shortened); a `{}` inside a Python f-string would not have
+compiled (doubled); a worksheet-acceptance medium I had added had no source (removed); shell heredocs again
+collapsed backslashes, so edits were made with the Edit tool and scanned for tab characters.
+
+Ownership checkpoint: why a policy cannot change the verdict rule but can change the verdict under a budget; what a
+refused deletion check does to the rounds, the verification and the report; why the copy is deleted even after an
+error.

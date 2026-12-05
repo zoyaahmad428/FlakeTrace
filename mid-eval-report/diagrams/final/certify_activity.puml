@@ -6,8 +6,20 @@ start
 if () then ([polluters kept])
   partition "Deletion rounds" {
     repeat
-      :For each kept test: remove it and run the rest\n+ victim n times (one kept test: reuse the\nalone runs); a check the budget refuses, and\nthe rest of its round, are NOT_RUN;
-    repeat while ([a check said NOT_NEEDED:\ndrop that test, next round]) is ([else])
+      :For each kept test in turn: remove it and run\nthe rest + victim n times (one kept test:\nreuse the alone runs);
+      if () then ([the budget refuses a check])
+        :That check and the rest of its round are\nNOT_RUN; nothing is dropped; the rounds end;
+        note right
+          The diagnosis does not stop here:
+          verification follows, and a NOT_RUN
+          check makes the report CANDIDATE
+          (DELETION_EVIDENCE_INCOMPLETE,
+          BUDGET_EXHAUSTED), never VERIFIED
+        end note
+        break
+      else ([every check of the round fits])
+      endif
+    repeat while ([a check said NOT_NEEDED:\ndrop the first, next round]) is ([else])
   }
 else ([none kept])
 endif
