@@ -2700,3 +2700,20 @@ rendered and checked.
   -> 6 OK). Still overfull, outside the review's chapters: front matter, Chapters 1, 4, 9 and Appendices A-C
   (45 boxes, mostly Appendix B's traceability table). Not fixed here.
 - **Build:** `latexmk -g -pdf main.tex` -> exit 0, 234 pages, no undefined references.
+
+## Tag `final1-v1` placed; supervisor's line removed from the Anti-Plagiarism page (2026-12-05)
+
+- **Tag (run by M2 on `main` after PR #215 merged):** `git rev-parse final1-v1` -> `ebeed03ea82a1be15dcaedc06ce36add180609d5`;
+  `git rev-parse HEAD` -> `857bfeb5f73d322c00c4479ab824c594ae6d15f8`. They differ because the tag is annotated: `ebeed03`
+  is the tag object. `git cat-file -t ebeed03` -> `tag`; `git rev-parse "final1-v1^{commit}"` -> `857bfeb…` (= HEAD, the
+  merge of PR #215); `git ls-remote --tags origin final1-v1` -> `ebeed03… refs/tags/final1-v1` (pushed).
+- **Code at the tag vs the walkthrough:** `git diff --stat 5121207 857bfeb -- . ':!mid-eval-report' ':!docs'` ->
+  `.github/workflows/report.yml` (+3, the stamp step) and `runner/policy.py` (docstring only). §7.5.11 says so.
+- **Report updated** from "planned, not yet placed" to the placed tag: Document Control, §3.5, Table 3.2 (W30/W33),
+  §3.7, §7.5.11, Chapter 9 (work remaining; PDF build), Appendix D. Demo plan step 0 now compares
+  `final1-v1^{commit}` with `HEAD`.
+- **Team decision (M2, 5 Dec):** the supervisor's signature line removed from the Anti-Plagiarism page (the page is the
+  students' declaration; his approval of 5 Dec is the record). Table A.2, Appendix A (FT013/FT014), Chapter 3, Chapter 9,
+  Appendix F, `action-register.md` and `supervisor-agenda.md` updated. `mid-eval-report/CLAUDE.md` §3 still quotes the
+  handbook rule that the supervisor signs this declaration; not changed, because it records the handbook.
+- **Demo-machine check:** not yet run.
