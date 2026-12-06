@@ -1,74 +1,99 @@
 % ===========================================================================
 % OWNER: M2 (Abdul Raffay)
-% GRADED BY: Form 5 report matches the system; honest panel statuses (FT022)
-% DRAW FROM: docs/10-Final1/action-register.md (v7, 2026-12-05: team status, evaluator disposition, evidence, carry-forward; Form 10 p. 45),
-%            docs/10-Final1/supervisor-agenda.md, figures/shared/proposal_gantt.jpeg
+% GRADED BY: Form 5 report matches the system; honest panel statuses (FT022); Form 10 included as an appendix (supervisor, 6 Dec)
+% DRAW FROM: docs/10-Final1/action-register.md (v8: A1-A10, Mid findings), docs/10-Final1/feedback-register.md,
+%            docs/10-Final1/supervisor-agenda.md, FYP Handbook 2026 p. 45 (Form 10 layout), figures/shared/proposal_gantt.jpeg
 % Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
 % ===========================================================================
-\chapter{Action Register}\label{app:action-register}
-% Each action is an unbreakable table; ragged bottom stops LaTeX stretching the gaps between them.
+\chapter{Form 10 --- Panel Action Register}\label{app:action-register}
+% Each action note is an unbreakable table; ragged bottom stops LaTeX stretching the gaps between them.
 \begingroup\raggedbottom
-This appendix is generated from the live register, \path{docs/10-Final1/action-register.md}, version 8 of 5 December 2026. As in the handbook's Form 10 (p.~45), each proposal action has two separate statuses. \emph{Status} (\emph{Open}, \emph{Partly}, \emph{Done} or \emph{Rejected}) is our judgement that the required work is done. \emph{Panel status} (\emph{Accepted} or \emph{Carry forward}) is the panel's or the supervisor's acceptance; until they accept an action it reads \emph{Awaiting approval}. Work left for FYP-2 is listed under \emph{Still open}, not hidden in the status. The Mid findings in Section~\ref{app:sec:findings} keep one column, in which \emph{Done} means the supervisor has accepted the finding. Pull-request numbers are links.
+The handbook's Form~10 (FYP Handbook 2026, p.~45): ``Use this as the carried record of panel/supervisor feedback. Students update it before every evaluation. Panel only checks status and evidence link, not long explanations.'' Table~\ref{app:tab:form10} is that form for the panel's comments at the proposal defence, A1--A10, in the handbook's columns, taken from the live register \path{docs/10-Final1/action-register.md} (version 9, 6 December 2026). \emph{Status} (\emph{Open}, \emph{Done}, \emph{Partly} or \emph{Rejected}) is our judgement that the required work is done. \emph{Panel status} is the handbook's \emph{Accepted} or \emph{Carry forward}; where neither has been given yet, the register says \emph{Awaiting approval}. Longer explanations are in Section~\ref{app:sec:action-notes}; the supervisor's findings from the Mid evaluation, which are not panel comments, are in Section~\ref{app:sec:findings}. Pull-request numbers are links.
 
-\section{Actions from the proposal defence}
-\textbf{Decision:} Approved with Minor Modifications (proposal defence, F26-214, 11 September 2026). Actions A1--A6 are \textbf{our transcription} of the panel's written comments; the original panel sheet has not been shared with us. A7--A10 come from sections 7--10 of the post-defence improvement and execution plan.
+\section{The register}\label{app:sec:form10}
+\textbf{Decision:} Approved with Minor Modifications (proposal defence, F26-214, 11 September 2026). Actions A1--A6 are \textbf{our transcription} of the panel's written comments; the original panel sheet has not been shared with us. A7--A10 are written up in sections 7--10 of the post-defence improvement and execution plan. \emph{Due by}: the register sets ``Final'' for A1--A9, the FYP-1 Final of 9--10 December 2026; for A10 it sets the next supervision meeting, with no date agreed.
 
-\newcommand{\registeraction}[7]{%
+\begin{landscape}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}@{}}
+\caption{Form 10 --- Panel Action Register (A1--A10; \texttt{docs/10-Final1/action-register.md}, v9, 6 December 2026)}\label{app:tab:form10}\\
+\toprule
+Action ID & Raised at & Required action/ criticism & Owner(s) & Due by & Status & Evidence link/ note & Panel status\\
+\midrule
+\endfirsthead
+\toprule
+Action ID & Raised at & Required action/ criticism & Owner(s) & Due by & Status & Evidence link/ note & Panel status\\
+\midrule
+\endhead
+A1 & Proposal defence, 11 Sep 2026 & Detect the problem without application logs & M2 & FYP-1 Final (9--10 Dec 2026) & Done & W23 (\pr{143}, \pr{146}, \pr{147}); bundle reproduced by M1 (\pr{159}); \path{eval/tests/test_committed_bundles.py} & Awaiting approval\\
+A2 & Proposal defence, 11 Sep 2026 & Say whether trace instructions are injected & M1 & FYP-1 Final (9--10 Dec 2026) & Done & ADR-001; \path{docs/04-Implementation/evidence-collector.md} \S3a & Awaiting approval\\
+A3 & Proposal defence, 11 Sep 2026 & Say whether the code is modified & M2 & FYP-1 Final (9--10 Dec 2026) & Done & \path{runner/integrity.py}; W22 (\pr{104}); reset control (FT021) & Awaiting approval\\
+A4 & Proposal defence, 11 Sep 2026 & Explain how the code block is isolated & M2, M1 & FYP-1 Final (9--10 Dec 2026) & Done & Section~\ref{ch7:sec:a4}; \path{docs/07-Defense/a4-isolation.md}; \pr{106}, \pr{121} & Awaiting approval\\
+A5 & Proposal defence, 11 Sep 2026 & Show diverse applicable scenarios & M3 & FYP-1 Final (9--10 Dec 2026) & Done (FYP-1 scope) & \path{docs/07-Defense/a5-scenario-table.md}; Table~\ref{ch8:tab:fixture-results} & Awaiting approval\\
+A6 & Proposal defence, 11 Sep 2026 & Do more research to improve the solution & M1 & FYP-1 Final (9--10 Dec 2026) & Done (FYP-1 scope) & \pr{165}; \path{docs/07-Defense/a6-baseline-m1.md}, \path{-m2.md}, \path{-m3.md} & Awaiting approval\\
+A7 & Proposal defence, 11 Sep 2026 & Record the execution environment of every run & M2 & FYP-1 Final (9--10 Dec 2026) & Done & W22 (\pr{104}), reproduced by M1 (\pr{108}); \pr{159}, \pr{174} & Awaiting approval\\
+A8 & Proposal defence, 11 Sep 2026 & Reproduction confidence with uncertainty & M3 & FYP-1 Final (9--10 Dec 2026) & Done & ADR-010; \path{eval/outcome.py}, \texttt{wilson\_interval} & Awaiting approval\\
+A9 & Proposal defence, 11 Sep 2026 & An evidence report & M3, all & FYP-1 Final (9--10 Dec 2026) & Done & W19, W23, W24; \path{eval/tests/test_committed_bundles.py} & Awaiting approval\\
+A10 & Proposal defence, 11 Sep 2026 & A bounded resource decision & Supervisor, all & Not agreed (register: next meeting) & Done & \path{docs/07-Defense/decisions/resource-family-boundaries.md}; \path{supervisor-agenda.md} (D2--D3) & Accepted (supervisor, 1 Dec 2026)\\
+\bottomrule
+\end{longtable}}
+\noindent\footnotesize\emph{Rule} (handbook, p.~45): ``later evaluation forms should not repeat every old comment. They should score whether this register was addressed with evidence.''
+\end{landscape}
+
+\section{Notes on the actions}\label{app:sec:action-notes}
+\newcommand{\registeraction}[4]{%
   \subsection*{#1 --- #2}
   \begin{tabular}{@{}>{\bfseries}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.76\textwidth}@{}}
-  Owner & #3\\
-  Status & #4\\
-  Panel status & #5\\
-  Evidence & #6\\
-  Still open & #7\\
+  Evidence & #3\\
+  Still open & #4\\
   \end{tabular}}
 
-\registeraction{A1}{Detect the problem without application logs}{M2}{Done}{Awaiting approval}
+\registeraction{A1}{Detect the problem without application logs}
 {No fixture test logs anything; every verdict comes from test order, outcomes, failure signatures and bytecode. Evidence bundles make a verdict portable (W23, \pr{143}, \pr{146}, \pr{147}); Member 1 reproduced a bundle on her own machine (\pr{159}).}
 {---}
 
-\registeraction{A2}{Say whether trace instructions are injected}{M1}{Done}{Awaiting approval}
+\registeraction{A2}{Say whether trace instructions are injected}
 {No: evidence is read from compiled classes with \texttt{javap} (ADR-001). Static evidence is a potential overlap, not a confirmed mechanism: every report says \texttt{static-only}, resource level \texttt{STATIC\_OVERLAP} or \texttt{NONE}.}
 {FYP-2: runtime evidence and the intervention check (ADR-001's fallback, ADR-015); neither is built.}
 
-\registeraction{A3}{Say whether the code is modified}{M2}{Done}{Awaiting approval}
+\registeraction{A3}{Say whether the code is modified}
 {The project's files are hashed around a diagnosis, the top-level \path{target/} and \path{.git/} excluded (\path{runner/integrity.py}); by default the diagnosis runs in a disposable copy (W22, \pr{104}); the reset boundary is measured by a control (FT021). Member 3 re-ran the control on a third machine (22 November). For trusted projects only.}
 {FYP-2: the hardened container.}
 
-\registeraction{A4}{Explain how the code block is isolated}{M2, M1}{Done}{Awaiting approval}
+\registeraction{A4}{Explain how the code block is isolated}
 {The failing sequence is isolated and each kept test is shown needed under the repeated-removal rule (W18--W20, \pr{106}, \pr{121}); the resource is reported only as a static overlap (FT005). Explained on fixture F3's committed bundle in Section~\ref{ch7:sec:a4} and in \path{docs/07-Defense/a4-isolation.md}; also shown live at the Final. (Completion condition changed on 4 December 2026 by team decision; it previously required the supervisor's acceptance.)}
 {FYP-2: confirming the resource (ADR-015).}
 
-\registeraction{A5}{Show diverse applicable scenarios}{M3}{Done (FYP-1 scope)}{Awaiting approval}
+\registeraction{A5}{Show diverse applicable scenarios}
 {Eight fixture cases (F1--F4, N1--N4) and two FT005 controls end to end; one real case, FJ-03, through the whole pipeline in order and pair mode. Two resource kinds supported (static fields, system properties). Scenario table: \path{docs/07-Defense/a5-scenario-table.md}.}
 {FYP-2 (supervisor, C4): the filesystem, brittle tests, a second project and a held-out set.}
 
-\registeraction{A6}{Do more research to improve the solution}{M1}{Done (FYP-1 scope)}{Awaiting approval}
+\registeraction{A6}{Do more research to improve the solution}
 {Research sections in the ADRs; the live \texttt{original}/\texttt{ranked}/\texttt{random} comparison on FJ-03 (\pr{165}); each member's nearest-baseline note (W40, citing only sources that member opened): \path{docs/07-Defense/a6-baseline-m1.md}, \path{-m2.md}, \path{-m3.md}, used in the related work (Chapter~2).}
 {FYP-2: a measured comparison with published tools (iFixFlakies, RankF).}
 
-\registeraction{A7}{Record the execution environment of every run}{M2}{Done}{Awaiting approval}
+\registeraction{A7}{Record the execution environment of every run}
 {Each record holds the tool commit, JDK, Maven, Python, JUnit, JVM timezone, locale and encoding, lifecycle and workspace (W22, \pr{104}, reproduced by Member 1 in \pr{108}); each bundle states the reset assumptions and checksums.}
 {---}
 
-\registeraction{A8}{Reproduction confidence with uncertainty}{M3}{Done}{Awaiting approval}
+\registeraction{A8}{Reproduction confidence with uncertainty}
 {Wilson intervals over the sequence and alone tallies feed the verdict table directly (ADR-010, \path{eval/outcome.py}).}
 {---}
 
-\registeraction{A9}{An evidence report}{M3, all}{Done}{Awaiting approval}
+\registeraction{A9}{An evidence report}
 {A schema-valid report for every status, including \texttt{INCONSISTENT} and \texttt{BUDGET\_EXHAUSTED}; bundles, \texttt{verify} and \texttt{replay}; all 29 committed bundles pass \texttt{verify} in CI.}
 {---}
 
-\registeraction{A10}{A bounded resource decision}{Supervisor, all}{Done}{Accepted (supervisor, 1 December 2026)}
-{Static fields and system properties now, the filesystem committed for FYP-2, the rest reported as unsupported (\path{docs/07-Defense/decisions/resource-family-boundaries.md}).}
+\registeraction{A10}{A bounded resource decision}
+{Static fields and system properties now, the filesystem committed for FYP-2, the rest reported as unsupported (\path{docs/07-Defense/decisions/resource-family-boundaries.md}). Decided by the supervisor on 1 December 2026 (WhatsApp, to Member~2).}
 {---}
 
 \section{Findings from the Mid evaluation}\label{app:sec:findings}
-Table~\ref{app:tab:findings} gives every finding of the Mid committee with four separate entries: the \emph{team status} (our judgement that the work is done), the \emph{evaluator disposition} (what the supervisor has accepted, and when), the evidence, and what carries forward. ``Accepted 1 Dec'' means the supervisor confirmed his recommendation on 1 December 2026 (WhatsApp, to Member 2), at the scope he stated (\path{docs/10-Final1/supervisor-agenda.md}, v5; \path{supervisor-response-2026-11-30.md}).
+These are the Mid committee's official comments (M-1 to M-5) and the supervisor's findings on the Mid (FT003--FT022, received on 13 November 2026); they are not panel comments, so they are kept apart from Form~10 (FT001 and FT002 are baseline records, not actions: \path{docs/10-Final1/feedback-register.md}). Table~\ref{app:tab:findings} gives each with four separate entries: the \emph{team status} (our judgement that the work is done), the \emph{evaluator disposition} (what the supervisor has accepted, and when), the evidence, and what carries forward. ``Accepted 1 Dec'' means the supervisor confirmed his recommendation on 1 December 2026 (WhatsApp, to Member 2), at the scope he stated (\path{docs/10-Final1/supervisor-agenda.md}, v5; \path{supervisor-response-2026-11-30.md}).
 
-{\footnotesize
+{\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}}
-\caption{Mid findings: team status, evaluator disposition, evidence and what carries forward (\texttt{docs/10-Final1/action-register.md}, v8, 5 December 2026)}\label{app:tab:findings}\\
+\caption{Mid findings: team status, evaluator disposition, evidence and what carries forward (\texttt{docs/10-Final1/action-register.md}, v9, 6 December 2026)}\label{app:tab:findings}\\
 \toprule
 ID & Required action & Team status & Evaluator disposition & Evidence & Carries forward\\
 \midrule
@@ -90,7 +115,7 @@ FT016 & Clipped table in the worksheet & Done & Accepted 1 Dec in the delivered 
 FT017 & Stale status text & Done in this report & Report approved 5 Dec (Section~\ref{app:sec:records}) & Stale lines and clipped listings fixed 4--5 Dec (Chapters 3, 6, 7, 8) & ---\\
 FT019 & Template and abstract interpretation & Done & Interpretation confirmed 1 Dec (R2, R3); report approved 5 Dec & Abstract of 125 words on its own page & ---\\
 FT011, FT022 & Scope authority and honest panel statuses & Partly & Scope boundary confirmed 1 Dec (D2--D3); bring the approved scope document (D1) & This appendix; Table~\ref{ch3:tab:register} & Approved scope document (D1)\\
-FT013, FT014 & Signatures and personal confirmations & Partly & --- & Students' signatures on the two declaration pages (locally built PDF); report approved 5 Dec; no member's worksheet confirmation recorded (Section~\ref{app:sec:records}) & Members' confirmations; Form~13\\
+FT013, FT014 & Signatures and personal confirmations & Partly & --- & Students' signatures on the two declaration pages (locally built PDF); report approved 5 Dec; no member's worksheet confirmation recorded (Section~\ref{app:sec:records}) & Members' worksheet confirmations\\
 FT018 & One Java practitioner workflow check & Open & Move to Iteration 3 accepted 1 Dec (D6, amended) & Protocol, case and task ready (W32) & The check itself: Iteration 3\\
 FT020 & Cross-member handover & Open & --- & Nothing recorded & To be agreed\\
 M-1, M-2, M-3 & Verification defects; budget-aware planning; real-project validation & As the FT rows above & As the FT rows above & --- & ---\\
@@ -104,7 +129,7 @@ Table~\ref{app:tab:records} is the one place that states each submission record:
 
 {\footnotesize
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}}
-\caption{Submission and approval records (status on 5 December 2026)}\label{app:tab:records}\\
+\caption{Submission and approval records (status on 6 December 2026)}\label{app:tab:records}\\
 \toprule
 Record & Status & Source & Date\\
 \midrule
@@ -123,12 +148,14 @@ Member 3's worksheet attestation (FT014) & Open --- awaiting Member~3's complete
 Students' signatures on this report & Done in the locally built PDF: all three on the Students' Submission and Anti-Plagiarism pages. The signature images are not committed, so a CI-built PDF shows blank lines & \path{action-register.md} (FT013) & 5 Dec 2026\\
 Supervisor's approval of this report & Received: ``Approved'' (WhatsApp), on a PDF of branch \texttt{m2/report-second-review} built after the second-review fixes; that PDF's commit is the one stamped in its Document Control, not yet copied into the register & \path{supervisor-agenda.md} (v6) & 5 Dec 2026\\
 Supervisor's line on the Anti-Plagiarism page & Removed by team decision: the page is the students' declaration; his approval is the record above & this report, Anti-Plagiarism page & 5 Dec 2026\\
-Tool, API and GenAI disclosure sheet (Form~13) & Open --- not signed: awaiting the three members' signatures and the supervisor's countersignature; to be submitted with this report and the AI usage logs & Chapter~9, Section~\ref{ch9:sec:genai} & ---\\
+Form~10, panel action register & Done: included as Appendix~\ref{app:action-register} in the handbook's layout, as the supervisor asked & this appendix & 6 Dec 2026\\
+Form~13, tool, API and GenAI disclosure sheet & Included as Appendix~\ref{app:form13}; signed and dated by all three members in the locally built PDF. The signature images are not committed, so a CI-built PDF shows blank lines & Appendix~\ref{app:form13} & 6 Dec 2026\\
+AI usage log, submitted with Form~13 & Open --- awaiting the supervisor's countersignature on the log (handbook, C.8.4, p.~64), once submitted with Form~13 & \path{docs/genai-log-m1.md}, \path{-m2.md}, \path{-m3.md} & ---\\
 Faculty review of the design diagrams & Open --- reviewer: \rule{2.2cm}{0.4pt}, date: \rule{1.4cm}{0.4pt}, version: \rule{1.4cm}{0.4pt} & Appendix~\ref{app:diagrams} & ---\\
 \bottomrule
 \end{longtable}}
 
-\noindent\textbf{Still to complete, per person.} Member~1, Member~2 and Member~3: each their own worksheet declarations (FT014) and their signature on Form~13. Supervisor: his countersignature on Form~13. The team: the approved scope document (D1).
+\noindent\textbf{Still to complete, per person.} Member~1, Member~2 and Member~3: each their own worksheet declarations (FT014). Supervisor: his countersignature on the AI usage log submitted with Form~13 (handbook, C.8.4); Form~13 itself has no supervisor line. The team: the approved scope document (D1).
 
 \section{Original proposal plan}\label{app:proposal-gantt}
 Figure~\ref{app:fig:proposal-gantt} is the Gantt chart presented at the proposal defence, kept unchanged as the original plan. Its features are the rows of the plan-versus-actual chart in Chapter~3 (Figure~\ref{ch3:fig:gantt}).

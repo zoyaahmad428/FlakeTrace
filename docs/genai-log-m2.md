@@ -1842,3 +1842,20 @@ collapsed backslashes, so edits were made with the Edit tool and scanned for tab
 Ownership checkpoint: why a policy cannot change the verdict rule but can change the verdict under a budget; what a
 refused deletion check does to the rounds, the verification and the report; why the copy is deleted even after an
 error.
+
+## 2026-12-06 — Forms 10 and 13 as report appendices
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3
+
+**Asked:** Forms 10 and 13 as appendices in the handbook's layout, at the supervisor's request. **Kept:** Form 10 as a
+landscape table of A1–A10 with the register's values; the Mid findings as their own table; a new Form 13 appendix
+with one row per GenAI tool and area and one per external component, versions read from the repository files.
+**I decided:** panel comments are A1–A10 only, all raised at the defence; the Mid findings stay as a separate table;
+the supervisor's line stays off the Anti-Plagiarism page; the components' categories (proposed for M1 and M3 to
+confirm). **Checked rather than assumed:** the brief said to remove the supervisor's countersignature everywhere; the
+handbook (C.8.4, p. 64) says he countersigns the AI usage log submitted with Form 13, so only the Form 13 wording was
+corrected. **Wrong in drafts:** two contribution phrases not backed by the registers (removed); shifted appendix
+letters typed by hand (replaced by references); `\path` in a caption stopped the build (`\texttt`).
+
+Ownership checkpoint: what Support, Core-assist and Core-replacement mean (C.14), why `javap` is Core-assist and Maven
+is Support, and what the supervisor signs (the log, not Form 13).
