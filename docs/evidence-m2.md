@@ -2718,6 +2718,41 @@ rendered and checked.
   handbook rule that the supervisor signs this declaration; not changed, because it records the handbook.
 - **Demo-machine check:** not yet run.
 
+## Forms 10 and 13 as report appendices (2026-12-06, supervisor's request)
+
+- **Request (supervisor, 6 Dec, as relayed by M2):** "Please ensure Forms #10 and #13 are completed and included in your
+  report as appendices." M1 and M3 agreed that M2 makes these report changes in their files; their review is requested.
+- **Source read:** `FYP-Handbook-2026.pdf` (M2's copy, not committed), pp. 45-46 (Form 10 and Form 13 layouts, Form 13's
+  intro and declaration), p. 64 (C.8.4: "The log is submitted with the dependency disclosure sheet and countersigned by
+  your supervisor"), p. 70 (C.14 category definitions). Form 10's Panel status options are only "Accepted / Carry
+  forward"; "Awaiting approval" is our register's value, stated as such. Form 13 has a Member 1-3 signature table only.
+- **Correction:** the report and agenda said the supervisor countersigns Form 13. Wrong: Form 13 has no supervisor line;
+  he countersigns the AI usage log submitted with it (C.8.4). Fixed in Chapter 9, Appendix A (records table, per-person
+  list), `supervisor-agenda.md`, `action-register.md` (v9). `docs/00-Meta/ai-usage-log.md` and
+  `mid-eval-report/CLAUDE.md` §8 already said "the log ... countersigned" and are correct as they stand.
+- **Form 10 (Appendix A):** A1-A10 only (M2's decision: panel comments are A1-A10, all raised at the proposal defence,
+  11 Sep 2026; A7-A10 written up in sections 7-10 of the post-defence plan). Values from `action-register.md`: Due by
+  "Final" -> "FYP-1 Final (9-10 Dec 2026)" (A1-A9); A10 "Not agreed (register: next meeting)". Mid findings kept as their
+  own table (not Form 10). Landscape longtable (`pdflscape` added in `main.tex`).
+- **Form 13 (Appendix B, new `appendix_form13.tex`):** GenAI rows per tool and area from both registers (counted by
+  member, tool and level: Mid 75 rows, after the Mid 140; every row L3) and Chapter 9's per-artefact table; external
+  components with versions read from `Dockerfile` (`maven:3.9.9-eclipse-temurin-8` by digest), `eval/requirements.txt`
+  (`jsonschema==4.26.0`), `ui/web/package.json`, `fixtures/od-fixture/pom.xml` (JUnit 4.13.2, Surefire 2.22.2),
+  `ci.yml` (JDK 8 Temurin, Python 3.11, Node 22, action versions), `report.yml`, `fast-nuces-bs.cls` (v0.3), FJ-03
+  bundles' `replay.md` (fastjson `e05e9c5`). PlantUML is not pinned (1.2026.10 installed locally). Categories against
+  C.14; `javap` is Core-assist, every other external component Support; the L-level crosswalk is labelled as our
+  interpretation; nothing is Core-replacement. Classification proposed by M2 for M1 and M3 to confirm.
+- **Appendix letters:** Form 13 shifts B-F to C-G; hard-coded "Appendices A and D", "E and F", "Appendix B" in
+  Chapter 9's GenAI table replaced by `\ref`s; no hard-coded letter left in printed text.
+- **Build:** `latexmk -g -pdf main.tex` -> exit 0, 242 pages, no undefined references; no overfull box > 10 pt in
+  Appendices A and B or Chapters 3, 5, 7, 8, 9 (Appendix A's Mid-findings table fixed with 3 pt column padding).
+  Form 10: Appendix A from printed p. 165, the table on p. 166; Form 13: Appendix B from p. 175, the table on p. 176.
+  Landscape pages and the signature page checked as images.
+- **Follow-up (M2, same day):** two explanatory notes removed from Appendix B at M2's request; Form 13 dated 6 Dec 2026
+  for all three members, signed with the members' signature images in the locally built PDF (images not committed, so a
+  CI build shows blank lines); Table A.3, the FT013/FT014 row, `action-register.md` and `supervisor-agenda.md` updated
+  from "awaiting signatures" to signed. Build: exit 0, no undefined references.
+
 ## `--budget-seconds` on a real run (2026-12-07)
 
 - **Requirement:** ADR-014 / W24: the time limit stops exploration; verification still runs. Built and unit-tested

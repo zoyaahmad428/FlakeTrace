@@ -1,0 +1,62 @@
+% ===========================================================================
+% OWNER: M2 (Abdul Raffay), compiled for all three members; each member checks their own rows
+% GRADED BY: Form 5 tool / GenAI disclosure (10); Form 13 included as an appendix (supervisor, 6 Dec)
+% DRAW FROM: docs/08-MidEval/genai-register.md, docs/10-Final1/genai-register.md, Chapter 9 (ch9:tab:genai, ch9:tab:external),
+%            Dockerfile, eval/requirements.txt, ui/web/package.json and package-lock.json, fixtures/od-fixture/pom.xml,
+%            .github/workflows/ci.yml and report.yml, fast-nuces-bs.cls, FYP Handbook 2026 pp. 46 (Form 13), 64 (C.8.4), 70 (C.14)
+% Rules: mid-eval-report/CLAUDE.md. Do not edit a file you do not own.
+% ===========================================================================
+\chapter{Form 13 --- External Tool / API / GenAI Disclosure Sheet}\label{app:form13}
+The handbook's Form~13 (FYP Handbook 2026, p.~46): ``Student-submitted sheet. It should be updated before every evaluation. It is not a prompt journal; it is a contribution boundary document.'' Table~\ref{app:tab:form13} is that sheet in the handbook's columns, status on 6 December 2026. It lists every generative-AI tool per area of work, from \path{docs/08-MidEval/genai-register.md} (to the Mid) and \path{docs/10-Final1/genai-register.md} (after it), and every external tool, API, template and subject project FlakeTrace depends on, with the version pinned in the repository. Per-artefact detail is in Table~\ref{ch9:tab:genai}; session-level detail in \path{docs/genai-log-m1.md}, \path{-m2.md} and \path{-m3.md}.
+
+\textbf{Categories} (handbook, C.14, p.~70): \emph{Support} is ``Tooling, infrastructure, scaffolding, boilerplate, standard libraries, UI kits, build and deployment tooling, and anything else that does not touch the claimed contribution''; \emph{Core-assist} is ``A component that contributes to a part of the system relevant to the complex computing problem''; \emph{Core-replacement} is ``A component that supplies the contribution itself''. For generative AI, the handbook does not map its levels L1--L4 to these categories; \textbf{our interpretation} is L1--L2 $\rightarrow$ Support, L3 $\rightarrow$ Core-assist, L4 $\rightarrow$ Core-replacement.
+\begin{landscape}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\caption{Form 13 --- External Tool / API / GenAI Disclosure Sheet (6 December 2026)}\label{app:tab:form13}\\
+\toprule
+Tool/ API/ model/ template used & Used in which part? & Support/ core category & Student contribution beyond tool & Validation/ risk control\\
+\midrule
+\endfirsthead
+\toprule
+Tool/ API/ model/ template used & Used in which part? & Support/ core category & Student contribution beyond tool & Validation/ risk control\\
+\midrule
+\endhead
+\multicolumn{5}{@{}l}{\textbf{Generative AI} (one row per tool and area; level from the registers)}\\
+Claude Opus 5.5 in Claude Code (Member~2) & Runner, command line, CI, evidence bundles and replay, budget, search policies, pair mode, web UI: code and tests, Iterations 1 and 2 & Core-assist (L3) & Designed each step in an ADR or interface before code; chose the design options (tallies beside the old fields, the disposable copy as default, pair mode's adoption rule); read every diff and made every commit & Tests seen failing first, with the failing output in \path{docs/evidence-m2.md}; mutation checks; CI on JDK~8; real runs on the fixture and FJ-03; reproduced by Member~1 or Member~3; rejected outputs recorded in the registers\\
+Claude Opus 5.5 in Claude Code (Member~2) & Design diagrams, report v1.0 and v2.0 & Core-assist (L3) & Chose Larman's notation and what each diagram shows; approved each sketch; asked for the missing views and layout fixes & Every box and arrow traced to the code with line references (\path{docs/10-Final1/diagram-rationale.md}); printed size measured\\
+Claude Opus 5.5 in Claude Code (Member~2) & Report text: front matter, Chapters 3, 5.1--5.5, 6 and 7 (frames and runner sections), 9 (frame), Appendices~\ref{app:action-register}, \ref{app:form13} and~\ref{app:repository} & Core-assist (L3) & Approved an outline before each section; chose the scope and the decisions to highlight; read and committed each section & Every claim traced to a repository file; each build compiled and its pages checked\\
+Claude Fable 5.2 (Member~2) & Post-Mid planning documents: \path{docs/10-Final1/}, ADR-010 to ADR-015 as proposals, the real-case protocol (13 Nov) & Core-assist (L3) & Read the Mid result and review documents myself; kept ADR-010 to ADR-015 proposed until agreed; accepted the FJ-03 correction & FT003 and FT004 reproduced on \texttt{main} by a scratch script; code statements read from source; links checked by script. Corrected: a first real case that was brittle (FJ-01), replaced by FJ-03\\
+Claude Code (Member~1) & Evidence extractor (\path{evidence/}), its tests and measurements & Core-assist (L3) & Corrected an annotation constant-pool bug found on JDK~8, a first mutation script that changed nothing and an ADR-006 draft that wrongly said callers need no change & 39 tests in CI on JDK~8; fixture ground truth; fastjson runs (\path{docs/evidence-m1.md})\\
+Claude Code (Member~1) & Report text and diagrams, v1.0: Chapters 1, 2, 5.6--5.8, own sections of Chapters 6, 8, 9; Conclusion; Appendices~\ref{app:diagrams} and~\ref{app:meetings} & Support (L2) & Approved an outline per file; chose the claims; confirmed opening every cited paper & Every number traced to a repository file; Wilson bounds recomputed with \texttt{eval.stats}\\
+Claude Sonnet 5 (Member~3) & Evaluation, statistics, outcome decision, schema, fixtures (\path{eval/}, \path{fixtures/}) & Core-assist (L3) & Corrected a Wilson test tolerance, a schema \texttt{oneOf} bug and three wrong claims in one README & Wilson values checked against \texttt{statsmodels}; 85 tests (\path{docs/evidence-m3.md})\\
+Claude Sonnet 5 (Member~3) & Report text and diagrams, v1.0: Chapters 4, 7 (module), 8; Appendix~\ref{app:requirements} & Support (L2) & Approved an outline per section; drafted only from committed evidence; corrected FR-1/FR-4 status and the 18/20 threshold & Each claim checked against the code or evidence file; evaluation suite re-run, 85/85\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{External tools, APIs, templates and subjects} (versions as pinned in the repository)}\\
+JDK~8 (Temurin): \texttt{java}, \texttt{javac} (\path{.github/workflows/ci.yml}) & Runs each test order in a fresh JVM; compiles the test harness & Support & The order runner, the harness and its lifecycle modes (\path{runner/}) & Lifecycle control compared with Maven Surefire (FT006); reset control (FT021); CI on JDK~8\\
+\texttt{javap} (JDK~8) & Bytecode listings read by the static resource evidence (\path{evidence/extract.py}) & Core-assist & Parsing the listings, the write and read sets, the call-depth walk, the edges and the ranking are Member~1's & Self-test and FT005 control projects; 39 tests. Limits stated in every report: JDK and third-party calls not followed, reflection and virtual dispatch not resolved. Fallback (runtime evidence): not built, FYP-2\\
+Apache Maven (3.9.9 in the image) with Surefire 2.22.2 (fixture \path{pom.xml}) & Compiles the analysed project and lists its test classpath; Surefire is the lifecycle reference & Support & Calling Maven and reading its output (\path{runner/}) & Lifecycle control under Surefire in CI\\
+JUnit 4.13.2 (fixture and controls); JUnit~3 in fastjson & The analysed project's own test framework, driven by the harness & Support & Class-grouped and per-method execution (ADR-012) & JUnit~3 and \texttt{suite()} named as per-method (ADR-012 \S2)\\
+Python 3 (3.11 in CI) with \texttt{jsonschema} 4.26.0 and its pinned dependencies (\path{eval/requirements.txt}) & Runs FlakeTrace; validates every report against the schema & Support & The schema (\path{eval/schema/report.schema.json}) and the outcome decision & Schema tests in CI\\
+Node.js 22 (CI); React 19.3.0, Vite 8.3.0, TypeScript 5.9.3, Vitest 5.0.4 and others pinned in \path{ui/web/package-lock.json} & The web UI only; not needed for the command line & Support & The UI's screens and its backend, which runs the command line as a subprocess (ADR-009) & \texttt{npm test} and the \texttt{ui} job, including one real F1 run, in CI\\
+Docker image \texttt{maven:\allowbreak{}3.9.9-\allowbreak{}eclipse-\allowbreak{}temurin-8}, pinned by digest (\path{Dockerfile}) & Reproducibility image (W27), not isolation & Support & The image definition and its pinned Python dependencies & F1 run in the image on a second machine (Member~1, 25 Nov)\\
+PlantUML with Graphviz (not pinned in the repository) & Drawing the design diagrams & Support & What each diagram shows; sources in \path{mid-eval-report/diagrams/final/} & Each figure traced to code (\path{docs/10-Final1/diagram-rationale.md})\\
+FAST-NUCES BS-FYP thesis class v0.3 (\path{fast-nuces-bs.cls}) and \path{tikz-uml.sty} & This report's template & Support & All report content & Template conventions kept; export defects fixed (M-5)\\
+GitHub Actions: \texttt{checkout@v4}, \texttt{setup-java@v5}, \texttt{setup-python@v5}, \texttt{setup-node@v4}, \texttt{upload-artifact@v4}, \texttt{xu-cheng/\allowbreak{}latex-action@v3} & CI for the code (five jobs) and the report PDF & Support & The workflows (\path{.github/workflows/}) and the required checks & Branch protection requires the five code jobs (Appendix~\ref{app:repository})\\
+fastjson (Apache-2.0), commit \texttt{e05e9c5}; json-iterator (MIT) & Real subject projects: FJ-03, and the proof of concept's depth measurements; analysed, not included & Support & The case selection, the runs and their interpretation (Chapter~8) & Committed FJ-03 bundles pass \texttt{verify}; the subject commit is recorded in each bundle\\
+\bottomrule
+\end{longtable}}
+\end{landscape}
+
+\noindent\textbf{Student declaration} (handbook, p.~46): ``We confirm that the above disclosure is accurate to the best of our knowledge. Hiding core tool/ API/ GenAI use may lead to mark deduction, re-defense, re-scoping or academic integrity action.''
+
+\medskip
+\noindent\begin{tabular}{@{}p{0.45\textwidth}p{0.32\textwidth}p{0.17\textwidth}@{}}
+\toprule
+Member & Signature & Date\\
+\midrule
+Member 1: \studentone & \signature{m1} & 6 Dec 2026\\[0.6cm]
+Member 2: \studenttwo & \signature{m2} & 6 Dec 2026\\[0.6cm]
+Member 3: \studentthree & \signature{m3} & 6 Dec 2026\\
+\bottomrule
+\end{tabular}
