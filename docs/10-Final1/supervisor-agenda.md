@@ -14,11 +14,17 @@ corrected, the real-case ranking question added (§9), commitments ticked only w
 | --- | --- | --- | --- | --- |
 | Report v2.0 | "Approved" (the whole message) | WhatsApp | 2026-12-05 | A PDF of branch `m2/report-second-review` built after the fixes for his second review of 5 Dec. That PDF's commit is the one stamped in its Document Control ("Report source"); **not yet copied here**. The approval covers that build only: no signature, no Form 13, no panel action (A1–A10) and no other finding is accepted by it |
 
-**Still open after this approval** (report Table A.2, "Submission and approval records"): Form 13, signed by M1, M2 and M3 and countersigned by him; each member's worksheet
+**Still open after this approval** (report Appendix A, "Submission and approval records"): his countersignature on
+the AI usage log submitted with Form 13 (handbook C.8.4, p. 64; Form 13 itself has no supervisor line, corrected
+2026-12-06 against handbook p. 46); each member's worksheet
 declarations (FT014); the approved scope document (D1); acceptance of the bundle setup instructions (FT009, PR #200);
 the faculty review of the design diagrams (reviewer, date, version not yet known). The supervisor's line on the
 Anti-Plagiarism page was removed by team decision on 2026-12-05 (the page is the students' declaration); this
 approval is his record.
+
+**2026-12-06, supervisor's request:** "Please ensure Forms #10 and #13 are completed and included in your report as
+appendices. Both forms are available in your FYP hand book." Done in the report: Form 10 is Appendix A (A1–A10 in the
+handbook's layout), Form 13 is Appendix B, signed and dated 6 Dec 2026 by M1, M2 and M3 in the locally built PDF.
 
 ## v4 (2026-12-01, M2): the supervisor's suggested replies of 30 November
 
