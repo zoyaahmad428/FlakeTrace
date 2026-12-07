@@ -2,6 +2,7 @@ import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, Check, Circle, CircleCheck, CircleX, Copy, LoaderCircle, TriangleAlert } from "lucide-react";
 import { shortName } from "../lib/format";
+import { STEPS } from "../state";
 
 export type Tone = "neutral" | "action" | "polluter" | "resource" | "victim" | "verified" | "candidate" | "unresolved";
 
@@ -103,16 +104,17 @@ export function Field({ label, hint, htmlFor, children }: { label: string; hint?
   );
 }
 
-export function Switch({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: string; description?: string }) {
+export function Switch({ checked, onChange, label, description, icon }: { checked: boolean; onChange: (v: boolean) => void; label: string; description?: string; icon?: ReactNode }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-start gap-3 rounded-lg border border-line bg-surface p-3.5 text-left transition-colors hover:border-line-strong"
+      className={`flex w-full items-center gap-3 rounded-lg border p-3.5 text-left transition-colors ${checked ? "border-action/40 bg-action-soft" : "border-line bg-surface hover:border-line-strong"}`}
     >
-      <span className={`mt-0.5 inline-flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${checked ? "bg-action" : "bg-line-strong"}`}>
+      {icon && <span className={`grid size-9 shrink-0 place-items-center rounded-md ${checked ? "bg-action text-white" : "bg-sunken text-ink-3"}`}>{icon}</span>}
+      <span className={`inline-flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${checked ? "bg-action" : "bg-line-strong"}`}>
         <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 36 }} className={`size-5 rounded-full bg-white shadow ${checked ? "ml-auto" : ""}`} />
       </span>
       <span className="min-w-0">
@@ -209,7 +211,7 @@ export function Terminal({ text, wrap = false, className = "" }: { text: string;
 export function ScreenHeader({ index, title, children }: { index: number; title: string; children?: ReactNode }) {
   return (
     <div className="mb-6">
-      <p className="mb-1 text-sm font-medium text-ink-3 tabular">Step {index} of 9</p>
+      <p className="mb-1 text-sm font-medium text-ink-3 tabular">Step {index} of {STEPS.length}</p>
       <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-ink">{title}</h1>
       {children && <p className="mt-2 max-w-[70ch] text-[1.02rem] leading-relaxed text-ink-2">{children}</p>}
     </div>

@@ -20,7 +20,7 @@ export default function ExportScreen() {
   };
   return (
     <>
-      <ScreenHeader index={9} title="Export">
+      <ScreenHeader index={8} title="Export">
         The report's content, as the runner wrote it.
       </ScreenHeader>
       <Panel
@@ -34,7 +34,7 @@ export default function ExportScreen() {
       >
         <Terminal text={json} className="max-h-[60vh]" />
       </Panel>
-      <FlowNav back={() => go("evosuite")} />
+      <FlowNav back={() => go("verify")} />
     </>
   );
 }

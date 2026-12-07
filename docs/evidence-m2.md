@@ -2717,3 +2717,40 @@ rendered and checked.
   Appendix F, `action-register.md` and `supervisor-agenda.md` updated. `mid-eval-report/CLAUDE.md` §3 still quotes the
   handbook rule that the supervisor signs this declaration; not changed, because it records the handbook.
 - **Demo-machine check:** not yet run.
+
+## `--budget-seconds` on a real run (2026-12-07)
+
+- **Requirement:** ADR-014 / W24: the time limit stops exploration; verification still runs. Built and unit-tested
+  (`runner/tests/test_budget.py::test_seconds_stop_exploration_only`, fake clock) but never run for real (M1's W24
+  entry: "`--budget-seconds` was not run"). Needed before the UI keeps it as a working field.
+- **Predicted before running:** 5 s → `UNRESOLVED (BUDGET_EXHAUSTED)`, nothing blamed; 600 s → `VERIFIED`, limit not hit.
+- **Runs** (Windows 11, JDK 21.0.9, Maven 3.10.0, tool `757ad02`, records in a scratch folder), F1
+  `odfixture.ConfigVictimTest#expectsDefaultMode`:
+  - `--budget-seconds 5` → exit 0, `UNRESOLVED (BUDGET_EXHAUSTED)`, polluters `[]`; report `budget`: `limit_seconds 5.0`,
+    `wall_seconds 8.075`, `exhausted_phase search`, spent reproduce 3, alone 20 (23 invocations).
+  - `--budget-seconds 600` → exit 0, `VERIFIED`, polluter `ConfigPolluterTest#pollute`, 20/20 (lower bound 0.839),
+    `wall_seconds 17.359`, `exhausted false`.
+- **Limitations / found:** the clock is checked before each run, so a run already started finishes (8.1 s for a 5 s
+  limit). The printed `budget:` summary line says "no limit" when only `--budget-seconds` is set (it reads the
+  invocation limit only); the report JSON is correct. Not fixed yet.
+
+## UI: demo clean-up (2026-12-07)
+
+- **Requirement:** M2's list for the Final demo: fewer panels and explanation lines, the pre-run material under one
+  collapsed section, the budget as its own section, EvoSuite removed.
+- **Changed** (`ui/web/src`): Source — tools panel, pom.xml hint and the container / GitHub-zip cards removed; the
+  "Choose the failing test" button right after the project; "Already run (for the demo)" collapsed section with
+  Open a report and Committed evidence. Target — budget section (invocations, seconds) after the failing test; Replays
+  without the Wilson box; seed, shuffled orders, lifecycle, workspace removed (the CLI defaults apply); no hints in the
+  advanced options; evidence bundle as a switch. Diagnosis — ADR-011 caption and the "how reproduced" panel removed.
+  Certificate — source-integrity caveat and the Limitations panel removed; integrity shown as a pass/fail card.
+  Graph — teardown card removed; runtime evidence "NOT BUILT YET — PLANNED FOR FYP-II"; its multi-polluter note now
+  points to `resource_edges` (it pointed to the removed Limitations panel). Not-built cards no longer print a source.
+  EvoSuite step removed (8 steps; the header counts them instead of a typed 9).
+- **Test-first:** `src/lib/labels.test.ts` rewritten to the new labels → 2 failed, 2 passed; after → passed.
+- **Verified:** `npm run typecheck` → no errors; `npx vitest run` → `Tests 61 passed`; `npm run build` → built;
+  `py -3 -m unittest ui.tests.test_server` → `Ran 49 tests … OK`; every changed page opened in Chrome through the real
+  backend (playwright-core in a scratch folder, not added to the project), F3's committed bundle loaded, screenshots
+  checked.
+- **Limitations:** the limitations and the integrity caveat are no longer on screen; they stay in the report JSON
+  (Export step) and in the bundle.

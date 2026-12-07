@@ -1842,3 +1842,15 @@ collapsed backslashes, so edits were made with the Edit tool and scanned for tab
 Ownership checkpoint: why a policy cannot change the verdict rule but can change the verdict under a budget; what a
 refused deletion check does to the rounds, the verification and the report; why the copy is deleted even after an
 error.
+
+## 2026-12-07 — UI demo clean-up; `--budget-seconds` run
+
+**Tool:** Claude Code (Claude Opus 5.5) · **Level:** L3 · **Branch:** `m2/ui-demo-cleanup`
+
+**Asked:** my list of UI removals and moves for the demo. **Kept:** every change on the list. **What I changed:**
+chose to keep `--budget-seconds` as a working field after asking whether it works, and had it run for real first
+(it had only a fake-clock test); chose the section name. **Corrected by the AI's checks:** greying the seconds budget as
+"planned" would have been false; the graph's note pointed to the Limitations panel I removed; the header still said
+"of 9". **Rejected:** none.
+
+Ownership checkpoint: why the time limit stopped at 8 s, not 5 s; where the removed limitations can still be read.

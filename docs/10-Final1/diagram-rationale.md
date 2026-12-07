@@ -186,7 +186,7 @@ interface, so search, minimisation and deletion checks never know whether they a
 the command-line interface as the integrator that joins diagnosis, evidence and report (the "CLI does controller
 work" deviation of diagram 4, made visible). *5c* shows ADR-009: the web UI reaches FlakeTrace only through the HTTP
 API, and the backend never imports the diagnosis code; it runs the command line as a subprocess, so the CLI stays the
-single authority. The Repair, Verify and EvoSuite screens show only "not built" labels and are left out. Only
+single authority. The Repair and Verify screens show only "not built" labels and are left out (the EvoSuite screen was removed on 2026-12-07). Only
 selected collaborators are drawn (private helpers omitted). **Changed since the Mid:** no component-level views
 existed; the budget and recording wrappers, bundles, replay's bundle check and the web UI are Iteration 2 work.
 
@@ -216,7 +216,7 @@ javap connector no longer crosses the schema and decision sockets (9.0 pt). 5c: 
 (POST diagnose, GET jobs/{id}, `ui/web/src/state.tsx`) and the loaded report; the source screen's loads (GET reports,
 report, bundles, bundle with verification; POST check-bundle, validate; `ui/web/src/screens/Source.tsx`) and the
 backend reading `eval/reports` and `eval/bundles`; result screens (Diagnosis, Certificate, Export) read the loaded
-report. Placeholder screens (Graph, Repair, EvoSuite, Verify: `NotBuilt`) not drawn (6.0 pt).
+report. Placeholder screens (Graph, Repair, Verify: `NotBuilt`) not drawn (6.0 pt).
 
 ## 6. `diagnose` design sequence diagrams (6a, 6b)
 
