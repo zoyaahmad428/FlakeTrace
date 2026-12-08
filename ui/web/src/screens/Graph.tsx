@@ -32,7 +32,7 @@ export default function GraphScreen() {
               />
               {v.polluters.length > 1 && (
                 <Status state="warn">
-                  This report holds one shared resource for {v.polluters.length} polluters; the limitations on the Certificate step name any others.
+                  This report holds one shared resource for {v.polluters.length} polluters; every edge found is listed in the report's resource_edges (Export step).
                 </Status>
               )}
             </>
@@ -40,10 +40,9 @@ export default function GraphScreen() {
             <p className="text-ink-2">{v.resourceNote}</p>
           )}
         </Panel>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <NotBuilt item={UNBUILT.filesystem} />
           <NotBuilt item={UNBUILT.runtime} />
-          <NotBuilt item={UNBUILT.teardown} />
         </div>
       </div>
       <FlowNav back={() => go("result")} next={() => go("repair")} nextLabel="Next" />

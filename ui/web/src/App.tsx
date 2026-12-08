@@ -10,7 +10,6 @@ import CertificateScreen from "./screens/Certificate";
 import GraphScreen from "./screens/Graph";
 import RepairScreen from "./screens/Repair";
 import VerifyScreen from "./screens/Verify";
-import EvoSuiteScreen from "./screens/EvoSuite";
 import ExportScreen from "./screens/Export";
 
 const SCREENS: Record<StepId, ComponentType> = {
@@ -21,7 +20,6 @@ const SCREENS: Record<StepId, ComponentType> = {
   graph: GraphScreen,
   repair: RepairScreen,
   verify: VerifyScreen,
-  evosuite: EvoSuiteScreen,
   export: ExportScreen,
 };
 

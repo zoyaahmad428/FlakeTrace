@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { ChevronDown, History } from "lucide-react";
 import { useStore } from "../state";
 import { api, isBackendDown, type ReportEntry } from "../lib/api";
 import { bundleRow, committedLabel, type BundleEntry, type VerifyResult } from "../lib/bundles";
@@ -7,10 +8,8 @@ import { UNBUILT } from "../lib/labels";
 import { NotBuilt } from "../components/NotBuilt";
 import { Badge, Button, Field, FlowNav, Panel, ScreenHeader, Status, TestName, inputClass } from "../components/ui";
 
-const TOOLS = ["java", "javac", "javap", "mvn"];
-
 export default function SourceScreen() {
-  const { s, go, setForm, load, refreshHealth } = useStore();
+  const { s, go, setForm, load } = useStore();
   const [reports, setReports] = useState<ReportEntry[]>([]);
   const [openError, setOpenError] = useState<string | null>(null);
 
@@ -81,46 +80,26 @@ export default function SourceScreen() {
       <ScreenHeader index={1} title="Source">
         Pick the Maven project to diagnose live, or open a report FlakeTrace already wrote.
       </ScreenHeader>
-      <div className="grid gap-5">
-        <Panel title="Tools on this machine">
-          {s.healthError ? (
-            <>
-              <Status state="error" className="">{s.healthError}</Status>
-              <Button size="sm" className="mt-3" onClick={refreshHealth}>Check again</Button>
-            </>
-          ) : !s.health ? (
-            <Status state="busy" className="">Checking the backend</Status>
-          ) : (
-            <ul className="grid gap-1.5 font-mono text-[0.88rem]">
-              {TOOLS.map((tool) => (
-                <li key={tool} className="flex gap-3">
-                  <span className="w-14 shrink-0">{tool}</span>
-                  {s.health!.tools[tool] ? <span className="text-ink-2 [overflow-wrap:anywhere]">{s.health!.tools[tool]}</span> : <Badge tone="unresolved">not found</Badge>}
-                </li>
-              ))}
-              <li className="flex gap-3">
-                <span className="w-14 shrink-0">python</span>
-                <span className="text-ink-2">{s.health.python}</span>
-              </li>
-            </ul>
-          )}
-        </Panel>
+      <Panel title="Project for a live run">
+        <Field label="Maven project folder (contains pom.xml)" htmlFor="project">
+          <input id="project" className={inputClass} value={s.form.project} onChange={(e) => setForm({ project: e.target.value })} />
+        </Field>
+        {s.health && (
+          <Button size="sm" className="mt-3" onClick={() => setForm({ project: s.health!.fixture })}>
+            Use the seeded fixture
+          </Button>
+        )}
+      </Panel>
+      <FlowNav next={() => go("target")} nextLabel="Choose the failing test" />
 
-        <Panel title="Project for a live run">
-          <Field label="Maven project folder (contains pom.xml)" htmlFor="project" hint="If pom.xml is missing, the runner says so on the Target step.">
-            <input id="project" className={inputClass} value={s.form.project} onChange={(e) => setForm({ project: e.target.value })} />
-          </Field>
-          {s.health && (
-            <Button size="sm" className="mt-3" onClick={() => setForm({ project: s.health!.fixture })}>
-              Use the seeded fixture
-            </Button>
-          )}
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <NotBuilt item={UNBUILT.container} />
-            <NotBuilt item={UNBUILT.remoteSource} />
-          </div>
-        </Panel>
-
+      <details className="group mt-8 rounded-xl border border-line bg-surface">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <History className="size-5 text-ink-3" aria-hidden />
+          <span className="font-semibold text-ink">Already run (for the demo)</span>
+          <span className="text-sm text-ink-3">open a report or a committed evidence bundle</span>
+          <ChevronDown className="ml-auto size-5 text-ink-3 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="grid gap-5 border-t border-line p-5">
         <Panel title="Open a report">
           {reports.length > 0 && (
             <ul className="mb-4 grid gap-2">
@@ -194,8 +173,8 @@ export default function SourceScreen() {
             <NotBuilt item={UNBUILT.replay} />
           </div>
         </Panel>
-      </div>
-      <FlowNav next={() => go("target")} nextLabel="Choose the failing test" />
+        </div>
+      </details>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { finishedRunLoad, keepsWhatIsOpen, type Loaded } from "./lib/job";
 import { outcomeText, resourceName, testName } from "./lib/report";
 import { plural, shortName } from "./lib/format";
 
-export type StepId = "source" | "target" | "diagnosis" | "result" | "graph" | "repair" | "verify" | "evosuite" | "export";
+export type StepId = "source" | "target" | "diagnosis" | "result" | "graph" | "repair" | "verify" | "export";
 
 export const STEPS: { id: StepId; label: string }[] = [
   { id: "source", label: "Source" },
@@ -15,7 +15,6 @@ export const STEPS: { id: StepId; label: string }[] = [
   { id: "graph", label: "Evidence graph" },
   { id: "repair", label: "Repair" },
   { id: "verify", label: "Verify" },
-  { id: "evosuite", label: "EvoSuite" },
   { id: "export", label: "Export" },
 ];
 

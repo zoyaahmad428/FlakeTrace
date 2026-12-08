@@ -1,3 +1,4 @@
+import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useStore } from "../state";
 import { WILSON_FLOOR, toView } from "../lib/report";
 import { Badge, FlowNav, Missing, Panel, ScreenHeader, Status, TONE, Terminal } from "../components/ui";
@@ -63,19 +64,21 @@ export default function CertificateScreen() {
           <p className="font-mono text-[0.9rem] [overflow-wrap:anywhere]">{v.signature}</p>
           {v.stackTrace && <Terminal className="mt-3" text={v.stackTrace} />}
         </Panel>
-        <Panel title="Source integrity" aside={<Badge tone={v.integrityPassed ? "verified" : "unresolved"}>{v.integrityPassed ? "passed" : "failed"}</Badge>}>
-          <p className="text-ink-2">{v.integrity}</p>
-          <p className="mt-2 text-sm text-ink-3">
-            Checks only that the project's files outside target/ and .git/ have the same SHA-256 before and after the diagnosis. A file
-            changed and restored during the run, or outside the project, is not seen. Tests run without a sandbox.
-          </p>
-        </Panel>
-        <Panel title="Limitations" aside={v.instrumentation}>
-          <ul className="list-disc space-y-1 pl-5 text-ink-2">
-            {v.limitations.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
+        <Panel title="Source integrity">
+          <div className={`flex items-center gap-4 rounded-lg border p-4 ${v.integrityPassed ? "border-verified/30 bg-verified-soft" : "border-unresolved/30 bg-unresolved-soft"}`}>
+            <span className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${v.integrityPassed ? "bg-verified" : "bg-unresolved"}`}>
+              {v.integrityPassed ? <ShieldCheck className="size-6" aria-hidden /> : <ShieldAlert className="size-6" aria-hidden />}
+            </span>
+            <div className="min-w-0">
+              <p className={`text-lg font-semibold ${v.integrityPassed ? "text-verified" : "text-unresolved"}`}>
+                {v.integrityPassed ? "Project files unchanged" : "Project files changed"}
+              </p>
+              <p className="mt-0.5 text-ink-2">{v.integrity}</p>
+            </div>
+            <Badge tone={v.integrityPassed ? "verified" : "unresolved"} className="ml-auto">
+              {v.integrityPassed ? "passed" : "failed"}
+            </Badge>
+          </div>
         </Panel>
       </div>
       <FlowNav back={() => go("diagnosis")} next={() => go("graph")} nextLabel="See the evidence" />
